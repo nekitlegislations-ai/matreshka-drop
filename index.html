@@ -1,33 +1,258 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Matreshka DROP</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#10091e;--panel:#211333;--purple:#9b50ff;--gold:#ffcf65;--text:#fff7ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#3b1760 0%,var(--bg) 60%);color:var(--text);font-family:system-ui,-apple-system,sans-serif;padding:14px 14px 90px}
-.top{display:flex;justify-content:space-between;align-items:center;background:#241333;border:1px solid #6c3a9c;border-radius:16px;padding:12px 14px}.balance{color:var(--gold);font-weight:800}.hero{text-align:center;padding:24px 12px 20px}.duck{font-size:76px;filter:drop-shadow(0 0 15px #b15cff)}h1{margin:4px 0;color:var(--gold);letter-spacing:2px;font-size:27px}.sub{color:#d7bfea}.section{font-weight:800;margin:18px 2px 10px}.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}.game{background:linear-gradient(145deg,#32194d,#1e102e);border:1px solid #70419b;border-radius:18px;padding:16px 10px;text-align:center;min-height:112px}.game .emoji{font-size:34px}.game strong{display:block;margin-top:8px}.notice{background:#241333;border-radius:15px;border:1px solid #5b337d;padding:18px;text-align:center;color:#e6d3f6}.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:#160c23;border-top:1px solid #603584}.nav button{background:transparent;color:#d9c2ed;border:0;font-size:11px;padding:7px 2px}.nav button.active{color:var(--gold);font-weight:800}.button{background:linear-gradient(90deg,#8c3dff,#bd69ff);border:0;border-radius:14px;color:white;font-weight:800;padding:13px;width:100%;margin-top:10px}.hide{display:none}.tilegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}.tile{background:#3a2055;border:1px solid #8154aa;border-radius:9px;aspect-ratio:1;font-size:22px;color:white}.field{width:100%;background:#170d24;border:1px solid #70419b;color:white;padding:12px;border-radius:10px;margin:7px 0}
-</style></head>
+:root{--bg:#101923;--panel:#1b2b38;--gold:#ffd36b;--text:#fff;--muted:#b9c9d2;--green:#43b98b;--red:#e66b70}
+*{box-sizing:border-box}
+body{margin:0;padding:0 0 86px;min-height:100vh;background:linear-gradient(180deg,#244653,#101923 75%);color:var(--text);font-family:system-ui,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;padding:15px;background:#132631;border-bottom:1px solid #536e79;position:sticky;top:0;z-index:5}
+.brand{font-size:12px;letter-spacing:2px;color:var(--muted)}
+.balance{color:var(--gold);font-weight:900}
+.screen{padding:15px}.hide{display:none!important}
+.hero{text-align:center;padding:25px 12px;min-height:235px;border-radius:22px;border:1px solid #62818a;background:radial-gradient(ellipse at 50% 30%,#659c91,#28535b 55%,#142b38);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.duck{font-size:82px;filter:drop-shadow(0 8px 12px #0008)}
+h1{color:var(--gold);font-size:26px;margin:8px 0}.subtitle{color:#d7e5e6;font-size:13px}
+.section-title{color:var(--gold);font-weight:900;font-size:17px;margin:22px 2px 12px}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.game{padding:14px 7px;border-radius:16px;background:linear-gradient(145deg,#294451,#1a2934);border:1px solid #47616b;text-align:center;min-height:105px}
+.game .emoji{font-size:30px}.game b{display:block;margin-top:7px;font-size:13px}
+.panel{background:var(--panel);border:1px solid #3c5662;border-radius:17px;padding:15px;margin:12px 0}
+button{border:0;border-radius:12px;padding:13px 15px;background:var(--gold);color:#18232b;font-weight:900;font-size:15px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#304957;color:white;border:1px solid #55717d}
+button.green{background:var(--green);color:#08251c}
+button.red{background:var(--red);color:#301014}
+button.full{width:100%;margin-top:9px}
+.row{display:flex;gap:9px}.row>*{flex:1}
+input{width:100%;padding:13px;border-radius:11px;border:1px solid #58717b;background:#101c25;color:white;font-size:16px;margin:8px 0}
+.muted{color:var(--muted);font-size:13px}.big{font-size:28px;font-weight:900;color:var(--gold);text-align:center;margin:15px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px;background:#111e28;border-top:1px solid #435b65;z-index:10}
+.nav button{background:#223744;color:#d9e7eb;padding:12px 5px;font-size:13px}
+.nav button.active{background:var(--gold);color:#18232b}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}
+.tile{padding:0;aspect-ratio:1;background:#355463;color:white;border:1px solid #66818c;font-size:22px}
+.tile.open{background:#1b785e}.tile.bomb{background:#9e3941}
+.center{text-align:center}.back{margin-bottom:10px}
+</style>
+</head>
 <body>
-<div class="top"><div>🪙 Баланс</div><div class="balance" id="balance">1 000 000 DROP</div></div>
-<section id="home"><div class="hero"><div class="duck">🦆👑</div><h1>MATRESHKA DROP</h1><div class="sub">Добро пожаловать в игровое пространство!</div></div><div class="notice">Выбирай игру и испытай удачу<br><small>Игровые очки — без денежной стоимости</small></div><div class="section">🎮 ИГРЫ</div><div class="games"><div class="game" onclick="show('games')"><div class="emoji">💣</div><strong>MINES</strong></div><div class="game" onclick="show('games')"><div class="emoji">🚀</div><strong>CRASH</strong></div><div class="game" onclick="show('games')"><div class="emoji">🔼🔽</div><strong>HIGHER / LOWER</strong></div></div></section>
-<section id="games" class="hide"><div class="section">🎮 ИГРЫ</div><div class="games"><div class="game" onclick="startMines()"><div class="emoji">💣</div><strong>MINES</strong></div><div class="game" onclick="startCrash()"><div class="emoji">🚀</div><strong>CRASH</strong></div><div class="game" onclick="startHL()"><div class="emoji">🔼🔽</div><strong>HIGHER / LOWER</strong></div></div><div id="gamearea"></div></section>
-<section id="bonus" class="hide"><div class="hero"><div class="duck">🦆</div><h1>БОНУСЫ</h1></div><div class="notice">Данная функция в разработке.<br>Следите за обновлениями!</div></section>
-<section id="menu" class="hide"><div class="section">☰ МЕНЮ</div><div class="notice">Заявки на пополнение и вывод в демо-режиме.<br>История и поддержка появятся в следующих версиях.</div><button class="button" onclick="alert('Демо-функция')">Пополнение</button><button class="button" onclick="alert('Демо-функция')">Вывод</button><button class="button" onclick="alert('Поддержка будет подключена')">Поддержка</button></section>
-<nav class="nav"><button class="active" onclick="show('home',this)">Главное меню</button><button onclick="show('games',this)">Игры</button><button onclick="show('bonus',this)">Бонусы</button><button onclick="show('menu',this)">Меню</button></nav>
+<header class="top">
+  <div><div class="brand">MATRESHKA</div><strong>DROP</strong></div>
+  <div class="balance">🪙 <span id="balance">0</span> DROP</div>
+</header>
+
+<main>
+<section id="home" class="screen">
+  <div class="hero">
+    <div class="duck">🦆</div>
+    <h1>MATRESHKA DROP</h1>
+    <div class="subtitle">Поймай удачу на своём пруду</div>
+  </div>
+  <div class="section-title">ИГРЫ</div>
+  <div class="games">
+    <div class="game"><div class="emoji">📈</div><b>Краш</b></div>
+    <div class="game"><div class="emoji">💣</div><b>Мины</b></div>
+    <div class="game"><div class="emoji">🔢</div><b>Больше-меньше</b></div>
+  </div>
+  <div class="panel center" style="margin-top:16px">
+    <div class="muted">Твой баланс</div>
+    <div class="big"><span id="homeBalance">0</span> DROP</div>
+    <div class="muted">Игровые очки. Пополнение и вывод пока недоступны.</div>
+  </div>
+</section>
+
+<section id="play" class="screen hide">
+  <div class="section-title">ВЫБЕРИ ИГРУ</div>
+  <div class="panel">
+    <div class="row"><div><div class="emoji">📈</div><b>Краш</b><div class="muted">Забери выигрыш до краша</div></div><button onclick="startGame('crash')">Играть</button></div>
+  </div>
+  <div class="panel">
+    <div class="row"><div><div class="emoji">💣</div><b>Мины</b><div class="muted">Открывай клетки и избегай мин</div></div><button onclick="startGame('mines')">Играть</button></div>
+  </div>
+  <div class="panel">
+    <div class="row"><div><div class="emoji">🔢</div><b>Больше-меньше</b><div class="muted">Угадай, какое число выпадет</div></div><button onclick="startGame('higher')">Играть</button></div>
+  </div>
+  <div id="gameArea" class="panel hide"></div>
+</section>
+
+<section id="withdraw" class="screen hide">
+  <div class="section-title">ПОПОЛНЕНИЕ И ВЫВОД</div>
+  <div class="panel">
+    <h3>Пополнение</h3><p class="muted">Функция временно недоступна.</p>
+    <button class="full secondary" onclick="development()">Пополнить — в разработке</button>
+  </div>
+  <div class="panel">
+    <h3>Вывод</h3><p class="muted">Функция временно недоступна.</p>
+    <button class="full secondary" onclick="development()">Вывести — в разработке</button>
+  </div>
+</section>
+
+<section id="settings" class="screen hide">
+  <div class="section-title">НАСТРОЙКИ</div>
+  <div class="panel">
+    <h3>Настройки приложения</h3>
+    <p class="muted">Matreshka DROP · демонстрационная версия</p>
+    <button class="full secondary" onclick="toggleSound()">Звук: <span id="soundState">выключен</span></button>
+  </div>
+  <div class="panel">
+    <h3>Админ-панель</h3>
+    <p class="muted">Доступ будет подключён через защищённый сервер. Код доступа нельзя безопасно проверять внутри HTML.</p>
+    <button class="full secondary" onclick="alert('Админ-панель пока не подключена к серверу.')">Открыть админ-панель</button>
+  </div>
+</section>
+</main>
+
+<nav class="nav">
+  <button id="navPlay" class="active" onclick="showPage('play')">🎮 Играть</button>
+  <button id="navWithdraw" onclick="showPage('withdraw')">💳 Вывод</button>
+  <button id="navSettings" onclick="showPage('settings')">⚙️ Настройки</button>
+</nav>
+
 <script>
-const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-let balance=1000000;let current=120;let mines=0,opened=0,stake=1000;
-const fmt=n=>Math.floor(n).toLocaleString('ru-RU')+' DROP';function upd(){document.getElementById('balance').textContent=fmt(balance)}
-function show(id,btn){['home','games','bonus','menu'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else document.querySelectorAll('.nav button')[['home','games','bonus','menu'].indexOf(id)].classList.add('active')}
-function startMines(){document.getElementById('gamearea').innerHTML='<div class="notice">MINES · демо-игра<br><input class="field" id="stake" type="number" value="1000" min="1000"><select class="field" id="minecount"><option>2</option><option>4</option><option>8</option><option>10</option></select><button class="button" onclick="playMines()">Начать раунд</button><div class="tilegrid" id="tiles"></div><button class="button" onclick="cashMines()">Забрать выигрыш</button></div>'}
-function playMines(){stake=Number(document.getElementById('stake').value);mines=Number(document.getElementById('minecount').value);if(stake<1000||stake>balance)return alert('Проверь ставку');balance-=stake;upd();opened=0;let arr=Array.from({length:25},(_,i)=>i);arr.sort(()=>Math.random()-.5);let bomb=new Set(arr.slice(0,mines));let html='';for(let i=0;i<25;i++)html+=`<button class="tile" onclick="openTile(this,${bomb.has(i)})">?</button>`;document.getElementById('tiles').innerHTML=html;window.minesLive=true}
-function openTile(el,b){if(!window.minesLive||el.textContent!=='?')return;if(b){el.textContent='💣';window.minesLive=false;alert('Мина! Ставка проиграна в демо-раунде.')}else{el.textContent='💎';opened++;el.style.background='#6a348a'}}
-function cashMines(){if(!window.minesLive||opened===0)return alert('Сначала открой безопасную клетку');let mult=1+opened*.18;balance+=Math.floor(stake*mult);upd();window.minesLive=false;alert('Демо-выигрыш x'+mult.toFixed(2))}
-function startCrash(){document.getElementById('gamearea').innerHTML='<div class="notice">🚀 CRASH · демо<br><input class="field" id="cstake" type="number" value="1000"><input class="field" id="target" type="number" value="2" step=".1"><button class="button" onclick="crashStart()">Старт (авто-кэшаут)</button><div id="mult" style="font-size:35px;color:var(--gold);padding:15px">1.00x</div></div>'}
-function crashStart(){let s=Number(document.getElementById('cstake').value),t=Number(document.getElementById('target').value);if(s<1000||s>balance||t<1.1)return alert('Проверь параметры');balance-=s;upd();let m=1,crashAt=1.1+Math.random()*4;let el=document.getElementById('mult');let timer=setInterval(()=>{m+=.04;el.textContent=m.toFixed(2)+'x';if(m>=t&&t<crashAt){clearInterval(timer);balance+=Math.floor(s*t);upd();el.textContent='КЭШАУТ '+t.toFixed(2)+'x'}else if(m>=crashAt){clearInterval(timer);el.textContent='CRASH 💥';alert('Раунд завершён без кэшаута (демо)')}},100)}
-function startHL(){current=Math.floor(Math.random()*999)+1;document.getElementById('gamearea').innerHTML=`<div class="notice">HIGHER / LOWER · демо<br><div style="font-size:40px;color:var(--gold)" id="number">${current}</div><input class="field" id="hstake" type="number" value="1000"><button class="button" onclick="guess('higher')">Выше 🔼</button><button class="button" onclick="guess('lower')">Ниже 🔽</button><div id="result"></div></div>`}
-function guess(g){let s=Number(document.getElementById('hstake').value);if(s<1000||s>balance)return alert('Проверь ставку');let next=Math.floor(Math.random()*999)+1;balance-=s;if((g==='higher'&&next>current)||(g==='lower'&&next<current)){balance+=s*2;document.getElementById('result').textContent='Верно! x2 · '+next}else document.getElementById('result').textContent='Не угадал · '+next;current=next;document.getElementById('number').textContent=current;upd()}
-upd();
-</script></body></html>
+const tg = window.Telegram && window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand();}
+let balance = 0;
+let soundOn = false;
+let mines = [];
+let opened = [];
+let crashTimer = null;
+let crashValue = 1;
+let crashStopped = false;
+
+function updateBalance(){
+  document.getElementById('balance').textContent = balance.toLocaleString('ru-RU');
+  document.getElementById('homeBalance').textContent = balance.toLocaleString('ru-RU');
+}
+function showPage(page){
+  ['home','play','withdraw','settings'].forEach(id=>document.getElementById(id).classList.add('hide'));
+  document.getElementById(page).classList.remove('hide');
+  ['navPlay','navWithdraw','navSettings'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  const nav = {play:'navPlay',withdraw:'navWithdraw',settings:'navSettings'};
+  document.getElementById(nav[page]).classList.add('active');
+  if(page!=='play') stopCrash();
+}
+function development(){alert('Функция в разработке.');}
+function toggleSound(){
+  soundOn=!soundOn;
+  document.getElementById('soundState').textContent=soundOn?'включен':'выключен';
+}
+function startGame(type){
+  stopCrash();
+  const area=document.getElementById('gameArea');
+  area.classList.remove('hide');
+  if(type==='crash') renderCrash(area);
+  if(type==='mines') renderMines(area);
+  if(type==='higher') renderHigher(area);
+}
+function stakeInput(){
+  return '<label class="muted">Ставка (DROP)</label><input id="stake" type="number" min="1" step="1" value="0">';
+}
+function getStake(){
+  const n=Number(document.getElementById('stake').value);
+  if(!Number.isFinite(n)||n<=0||!Number.isInteger(n)){alert('Укажи целую ставку больше нуля.');return 0;}
+  if(n>balance){alert('Недостаточно DROP на балансе.');return 0;}
+  return n;
+}
+function renderCrash(area){
+  area.innerHTML='<button class="secondary back" onclick="document.getElementById(\'gameArea\').classList.add(\'hide\');stopCrash()">← Назад к играм</button><h2>📈 Краш</h2><p class="muted">Забери ставку до того, как множитель обвалится.</p>'+stakeInput()+'<div class="big" id="crashNumber">1.00x</div><div class="muted center" id="crashStatus">Нажми «Начать раунд»</div><button class="full" id="crashStart" onclick="beginCrash()">Начать раунд</button><button class="full green" id="cashout" disabled onclick="cashout()">Забрать выигрыш</button>';
+}
+function beginCrash(){
+  const stake=getStake();if(!stake)return;
+  balance-=stake;updateBalance();
+  crashValue=1;crashStopped=false;
+  const crashAt=1.15+Math.random()*4.5;
+  document.getElementById('crashStart').disabled=true;
+  document.getElementById('cashout').disabled=false;
+  document.getElementById('crashStatus').textContent='Раунд идёт…';
+  crashTimer=setInterval(()=>{
+    crashValue+=0.025+crashValue*0.012;
+    document.getElementById('crashNumber').textContent=crashValue.toFixed(2)+'x';
+    if(crashValue>=crashAt){
+      stopCrash();crashStopped=true;
+      document.getElementById('crashNumber').textContent='💥 КРАШ';
+      document.getElementById('crashStatus').textContent='Ставка проиграна.';
+      document.getElementById('cashout').disabled=true;
+      document.getElementById('crashStart').disabled=false;
+    }
+  },100);
+  window.currentCrashStake=stake;
+}
+function cashout(){
+  if(!crashTimer)return;
+  stopCrash();
+  const win=Math.floor(window.currentCrashStake*crashValue);
+  balance+=win;updateBalance();
+  document.getElementById('crashStatus').textContent='Ты забрал '+win+' DROP!';
+  document.getElementById('cashout').disabled=true;
+  document.getElementById('crashStart').disabled=false;
+}
+function stopCrash(){if(crashTimer){clearInterval(crashTimer);crashTimer=null;}}
+function renderMines(area){
+  area.innerHTML='<button class="secondary back" onclick="document.getElementById(\'gameArea\').classList.add(\'hide\')">← Назад к играм</button><h2>💣 Мины</h2><p class="muted">Открой клетки. Найди монеты и не попади на мину.</p>'+stakeInput()+'<label class="muted">Количество мин</label><input id="mineCount" type="number" min="1" max="24" value="5"><button class="full" onclick="beginMines()">Начать игру</button><div id="mineBoard" class="tiles"></div><div id="mineStatus" class="muted center"></div>';
+}
+function beginMines(){
+  const stake=getStake();if(!stake)return;
+  let count=Number(document.getElementById('mineCount').value);
+  if(!Number.isInteger(count)||count<1||count>24){alert('Выбери от 1 до 24 мин.');return;}
+  balance-=stake;updateBalance();
+  mines=[];opened=[];window.mineStake=stake;window.mineMultiplier=1;
+  while(mines.length<count){let n=Math.floor(Math.random()*25);if(!mines.includes(n))mines.push(n);}
+  const board=document.getElementById('mineBoard');board.innerHTML='';
+  for(let i=0;i<25;i++){
+    const b=document.createElement('button');b.className='tile';b.textContent='?';b.onclick=()=>openMine(i,b);board.appendChild(b);
+  }
+  document.getElementById('mineStatus').textContent='Открывай клетки. После каждой монеты множитель растёт.';
+}
+function openMine(i,button){
+  if(opened.includes(i)||!mines.length)return;
+  opened.push(i);
+  if(mines.includes(i)){
+    button.textContent='💣';button.classList.add('bomb');
+    document.querySelectorAll('.tile').forEach((b,j)=>{if(mines.includes(j)){b.textContent='💣';b.classList.add('bomb');}b.disabled=true;});
+    document.getElementById('mineStatus').textContent='Мина! Ставка проиграна.';
+    mines=[];return;
+  }
+  button.textContent='🪙';button.classList.add('open');button.disabled=true;
+  window.mineMultiplier+=0.22;
+  document.getElementById('mineStatus').textContent='Текущий выигрыш: '+Math.floor(window.mineStake*window.mineMultiplier)+' DROP';
+  const cash=document.createElement('button');cash.className='full green';cash.textContent='Забрать выигрыш';cash.onclick=()=>{
+    balance+=Math.floor(window.mineStake*window.mineMultiplier);updateBalance();
+    document.getElementById('mineStatus').textContent='Выигрыш зачислен!';
+    document.querySelectorAll('.tile').forEach(b=>b.disabled=true);mines=[];
+    cash.remove();
+  };
+  const old=document.getElementById('mineCash');if(old)old.remove();
+  cash.id='mineCash';document.getElementById('mineBoard').after(cash);
+}
+function renderHigher(area){
+  area.innerHTML='<button class="secondary back" onclick="document.getElementById(\'gameArea\').classList.add(\'hide\')">← Назад к играм</button><h2>🔢 Больше-меньше</h2><p class="muted">Угадай, будет следующее число больше или меньше текущего.</p>'+stakeInput()+'<div class="big" id="higherNumber">50</div><div class="row"><button onclick="guessHigher(\'higher\')">Больше ⬆️</button><button class="secondary" onclick="guessHigher(\'lower\')">Меньше ⬇️</button></div><div id="higherStatus" class="muted center" style="margin-top:12px">Начни раунд, выбрав направление.</div><button class="full secondary" onclick="newHigher()">Новый раунд</button>';
+  newHigher();
+}
+let higherCurrent=50,higherStake=0,higherStarted=false;
+function newHigher(){
+  higherCurrent=10+Math.floor(Math.random()*81);
+  document.getElementById('higherNumber').textContent=higherCurrent;
+  document.getElementById('higherStatus').textContent='Введи ставку и выбери направление.';
+  higherStarted=false;higherStake=0;
+}
+function guessHigher(direction){
+  if(!higherStarted){
+    higherStake=getStake();if(!higherStake)return;
+    balance-=higherStake;updateBalance();higherStarted=true;
+  }
+  let next=1+Math.floor(Math.random()*99);
+  document.getElementById('higherNumber').textContent=next;
+  if(next===higherCurrent){document.getElementById('higherStatus').textContent='Ничья! Ставка возвращена.';balance+=higherStake;}
+  else if((direction==='higher'&&next>higherCurrent)||(direction==='lower'&&next<higherCurrent)){
+    let win=higherStake*2;balance+=win;document.getElementById('higherStatus').textContent='Верно! Выигрыш: '+win+' DROP.';
+  }else{document.getElementById('higherStatus').textContent='Не угадал. Ставка проиграна.';}
+  updateBalance();higherStarted=false;
+}
+updateBalance();
+</script>
+</body>
+</html>
