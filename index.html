@@ -168,7 +168,7 @@ function startGame(type){
  const result=document.getElementById('gameResult'),hint=document.getElementById('gameHint'),controls=document.getElementById('gameControls');
  result.textContent='Готов?';hint.textContent='Демо-режим · без реальных платежей';controls.innerHTML='';
  if(type==='crash'){
-  controls.innerHTML='<button onclick="runCrash()">Запустить раунд</button><button class="secondary" onclick="toast(\\'Ставки появятся после подключения серверной логики\\')">Правила</button>';
+  controls.innerHTML='<button onclick="runCrash()">Запустить раунд</button><button class="secondary" onclick="toast(&quot;Ставки появятся после подключения серверной логики&quot;)">Правила</button>';
  }else if(type==='mines'){
   mineCount=0;mineSafe=0;controls.innerHTML='<button onclick="openMine()">Открыть клетку</button><button class="secondary" onclick="cashMines()">Забрать результат</button>';
  }else{
