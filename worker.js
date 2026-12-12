@@ -81,6 +81,83 @@ if(u.pathname==="/api/game/double/cashout"&&req.method==="POST"){
  const current=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
  return json({session:updated,balance:current?.balance??0,payout:row.current_payout});
 }
+
+if(u.pathname==="/api/casino/active"&&req.method==="GET"){
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS casino_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL,mine_layout TEXT,picked_cells TEXT NOT NULL DEFAULT '[]')").run();
+ const row=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1").bind(id).first();
+ return json({session:row||null});
+}
+if(u.pathname==="/api/casino/start"&&req.method==="POST"){
+ const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),sid=String(b.sessionId||""),mineCount=Number(b.mineCount||15);
+ const names={crash:"CRASH",mines:"MINES",higher:"COIN FLIP",plinko:"PLINKO",double:"DOUBLE UP"};
+ if(!names[game])return json({error:"Неизвестная игра"},400);
+ if(!Number.isSafeInteger(stake)||stake<20||stake>1000000)return json({error:"Ставка должна быть целым числом от 20 до 1 000 000 кредитов"},400);
+ if(!/^[a-f0-9-]{36}$/i.test(sid))return json({error:"Некорректный номер раунда"},400);
+ if(game==="mines"&&(!Number.isInteger(mineCount)||mineCount<3||mineCount>24))return json({error:"Выбери от 3 до 24 мин"},400);
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS casino_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL,mine_layout TEXT,picked_cells TEXT NOT NULL DEFAULT '[]')").run();
+ const prior=await env.DB.prepare("SELECT * FROM casino_rounds WHERE id=?").bind(sid).first();
+ if(prior){if(prior.user_id!==id)return json({error:"Номер раунда уже использован"},409);const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();return json({session:{...prior,mine_layout:undefined},balance:bal?.balance??0,replayed:true})}
+ const user=await env.DB.prepare("SELECT balance,balance_locked FROM users WHERE id=?").bind(id).first();
+ if(!user)return json({error:"Аккаунт не найден"},404);
+ if(user.balance_locked)return json({error:"Баланс временно заблокирован"},403);
+ if(user.balance<stake)return json({error:"Недостаточно кредитов"},400);
+ const now=new Date().toISOString();
+ let layout=null;
+ if(game==="mines"){
+  const cells=Array.from({length:25},(_,i)=>i);
+  for(let i=cells.length-1;i>0;i--){const a=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[cells[i],cells[a]]=[cells[a],cells[i]]}
+  layout=JSON.stringify(cells.slice(0,mineCount).sort((a,b)=>a-b));
+ }
+ await env.DB.batch([
+  env.DB.prepare("INSERT INTO casino_rounds(id,user_id,game,stake,current_payout,step,status,created_at,mine_layout,picked_cells) SELECT ?,?,?,?,?,0,'active',?,?,? FROM users WHERE id=? AND balance>=? AND balance_locked=0 AND NOT EXISTS(SELECT 1 FROM casino_rounds WHERE user_id=? AND status='active') ON CONFLICT(id) DO NOTHING").bind(sid,id,game,stake,stake,now,layout,"[]",id,stake,id),
+  env.DB.prepare("UPDATE users SET balance=balance-?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 AND EXISTS(SELECT 1 FROM casino_rounds WHERE id=? AND user_id=? AND status='active')").bind(stake,now,id,stake,sid,id),
+  env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM casino_rounds WHERE id=? AND user_id=?").bind("casino-start:"+sid,id,-stake,names[game]+" · ставка "+stake+" кредитов",now,sid,id)
+ ]);
+ const row=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
+ const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
+ if(!row)return json({error:"У тебя уже есть активный раунд или недостаточно средств"},409);
+ return json({session:row,balance:bal?.balance??0});
+}
+if(u.pathname==="/api/casino/step"&&req.method==="POST"){
+ const b=await req.json(),sid=String(b.sessionId||""),cell=Number(b.cell);
+ const row=await env.DB.prepare("SELECT * FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
+ if(!row)return json({error:"Раунд не найден"},404);
+ if(row.status!=="active")return json({session:{...row,mine_layout:undefined},continued:false,won:false});
+ if(row.step>=20)return json({error:"Достигнут лимит раунда. Забери выплату."},409);
+ let picked=JSON.parse(row.picked_cells||"[]"),won=false,nextPicked=picked;
+ if(row.game==="mines"){
+  if(!Number.isInteger(cell)||cell<0||cell>24)return json({error:"Выбери ячейку на поле"},400);
+  if(picked.includes(cell))return json({error:"Эта ячейка уже открыта"},409);
+  nextPicked=[...picked,cell];
+  const mines=JSON.parse(row.mine_layout||"[]");
+  won=!mines.includes(cell);
+ }else{
+  won=crypto.getRandomValues(new Uint32Array(1))[0]<1717986918;
+ }
+ const expected=Number(row.step)||0;
+ const result=await env.DB.prepare("UPDATE casino_rounds SET current_payout=CASE WHEN ?=1 THEN current_payout*2 ELSE 0 END,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END,picked_cells=? WHERE id=? AND user_id=? AND status='active' AND step=?").bind(won?1:0,won?1:0,JSON.stringify(nextPicked),sid,id,expected).run();
+ const applied=Number(result.meta?.changes||0)>0;
+ const updated=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
+ return json({session:updated,continued:updated?.status==="active",won:applied?won:updated?.status==="active",replayed:!applied,cell:row.game==="mines"?cell:undefined,probability:row.game==="mines"?null:40});
+}
+if(u.pathname==="/api/casino/cashout"&&req.method==="POST"){
+ const b=await req.json(),sid=String(b.sessionId||"");
+ const row=await env.DB.prepare("SELECT * FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
+ if(!row)return json({error:"Раунд не найден"},404);
+ if(row.status==="cashed"){const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();return json({session:{...row,mine_layout:undefined},balance:bal?.balance??0,payout:row.current_payout,replayed:true})}
+ if(row.status!=="active"||row.step<1)return json({error:"Сначала выиграй хотя бы один шаг"},409);
+ const now=new Date().toISOString();
+ await env.DB.batch([
+  env.DB.prepare("UPDATE casino_rounds SET status='paying' WHERE id=? AND user_id=? AND status='active' AND step>0").bind(sid,id),
+  env.DB.prepare("UPDATE users SET balance=balance+(SELECT current_payout FROM casino_rounds WHERE id=? AND user_id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM casino_rounds WHERE id=? AND user_id=? AND status='paying')").bind(sid,id,now,id,sid,id),
+  env.DB.prepare("UPDATE casino_rounds SET status='cashed' WHERE id=? AND user_id=? AND status='paying'").bind(sid,id),
+  env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',current_payout,?,? FROM casino_rounds WHERE id=? AND user_id=? AND status='cashed'").bind("casino-cashout:"+sid,id,"Выигрыш в "+row.game+" · ×"+(row.current_payout/row.stake)+" · "+row.current_payout+" кредитов",now,sid,id)
+ ]);
+ const updated=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
+ const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
+ if(updated?.status!=="cashed")return json({error:"Не удалось завершить выплату. Обнови баланс и проверь историю."},409);
+ return json({session:updated,balance:bal?.balance??0,payout:row.current_payout});
+}
 if(u.pathname==="/api/game/play"&&req.method==="POST"){
 
 const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),roundId=String(b.roundId||"");
