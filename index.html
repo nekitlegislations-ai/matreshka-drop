@@ -542,3 +542,94 @@ if(tg?.initData){$('loginBtn').textContent='Войти через Telegram';logi
 @media(max-width:600px){#home .neon-casino{min-height:560px}#home .slot-row{top:105px;right:0;width:100%;height:225px;gap:7px;opacity:.96}#home .slot-machine{height:165px;padding:7px 5px}#home .slot-machine.slot-main{height:205px}#home .casino-welcome{width:100%;padding:225px 22px 30px;margin:0;text-align:center}#home .casino-welcome p{margin-left:auto;margin-right:auto}#home .casino-sign{font-size:19px}}
 @media(max-width:380px){#home .slot-row{transform:scale(.92);transform-origin:top center}#home .casino-welcome{padding-top:210px}}
 </style>
+<style>
+
+/* PREMIUM CASINO REDESIGN — architectural layout, sculpted metal, no emoji art */
+:root{--bg:#08070b;--panel:#141116;--gold:#d8b46c;--gold-hi:#f7e2ad;--muted:#a59ba7;--line:#ffffff18}
+html,body{background:#08070b;color:#f5f0e9}
+body{background:radial-gradient(ellipse at 50% -18%,#63432238,transparent 48%),radial-gradient(ellipse at 100% 58%,#38204a2b,transparent 35%),#08070b}
+body:before{opacity:.26;background-image:linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px);background-size:64px 64px}
+#app{max-width:1120px;padding:22px 30px 116px}
+header{height:74px;padding:0 4px 17px;border-bottom:1px solid #ffffff14;margin-bottom:28px}
+.brand-icon{border-radius:13px;background:linear-gradient(145deg,#49351d,#17120c);border:1px solid #d6b36a88;box-shadow:inset 0 1px #fff4,0 8px 24px #0008}
+.brand-icon .m-symbol{color:#e6c77e!important;font-family:Georgia,serif;font-size:30px;font-weight:900;text-shadow:0 2px 0 #63431d,0 0 16px #e4bb6a88}
+.brand-name{font-size:14px;letter-spacing:2px}.brand-sub{letter-spacing:3px;color:#b79b69}
+.balance-pill{background:linear-gradient(145deg,#211b14,#100e0c);border:1px solid #c8a15b55;border-radius:10px;padding:9px 15px}
+.balance-pill b{color:#f2d89e}
+.avatar-btn{border-radius:10px;background:#1a1719;border:1px solid #ffffff22}
+#home .neon-casino{min-height:490px;border-radius:8px;border:1px solid #a7834b77;background:radial-gradient(ellipse at 50% 105%,#b07b3440,transparent 43%),linear-gradient(110deg,#161217,#20191a 52%,#100e11);box-shadow:0 30px 80px #000b,inset 0 1px #fff2}
+#home .neon-casino:after{content:"";position:absolute;inset:12px;border:1px solid #d6b36a35;pointer-events:none}
+#home .casino-lights{height:5px;background:#d7b56b22}
+#home .casino-lights i,#home .casino-lights i:nth-child(2n),#home .casino-lights i:nth-child(3n){width:5px;height:5px;background:#f0d39a;box-shadow:0 0 9px #e8c47a;animation:none}
+#home .casino-sign{padding-top:27px;font-family:Georgia,serif;font-size:clamp(22px,4vw,34px);letter-spacing:5px;color:#f2dfb6;text-shadow:0 2px 0 #553d20,0 4px 18px #d5a75566}
+#home .casino-sign b{color:#d9b66f;text-shadow:0 2px #4c3216,0 0 20px #d5a75566}
+#home .sign-star{color:#d9b66f}
+#home .casino-tagline{font-size:8px;letter-spacing:6px;color:#b9a17c}
+#home .slot-row{top:105px;height:265px;right:4%;width:57%;gap:13px;perspective:1200px}
+#home .slot-machine{position:relative;width:29%;height:205px;padding:12px 9px 10px;border-radius:12px 12px 18px 18px;border:1px solid #b98d49;background:linear-gradient(110deg,#100e10 0%,#423024 13%,#1d1716 28%,#080809 50%,#38271d 82%,#100d0d 100%);box-shadow:inset 0 0 0 3px #090808,inset 0 0 0 4px #d0a65a66,0 18px 28px #000c,0 0 20px #d2a14b24;transform:rotateY(-10deg) translateZ(-12px)}
+#home .slot-machine:before{content:"";position:absolute;left:8px;right:8px;top:31px;height:4px;background:linear-gradient(90deg,#65421c,#f7df9e,#8c6029);box-shadow:0 0 12px #dcb96b66}
+#home .slot-machine:after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:65%;height:10px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#100d0b,#9c753e,#17110d);box-shadow:0 7px 10px #000b}
+#home .slot-machine.slot-main{height:244px;width:35%;padding-top:15px;transform:translateY(-8px) translateZ(30px);border-color:#e3c17b;box-shadow:inset 0 0 0 3px #090808,inset 0 0 0 4px #e3c17b88,0 25px 35px #000d,0 0 26px #dcb56a44}
+#home .slot-machine.slot-cyan{border-color:#9c8050;box-shadow:inset 0 0 0 3px #090808,inset 0 0 0 4px #9c805066,0 18px 28px #000c}
+#home .slot-machine.slot-pink{border-color:#9c8050;transform:rotateY(10deg) translateZ(-12px);box-shadow:inset 0 0 0 3px #090808,inset 0 0 0 4px #9c805066,0 18px 28px #000c}
+#home .slot-top{font-family:Georgia,serif;font-size:clamp(7px,1vw,10px);letter-spacing:1.4px;color:#f1d89d;text-shadow:0 1px #3a2410}
+#home .slot-reels{height:58%;gap:3px;padding:5px;border-radius:5px;background:linear-gradient(90deg,#6e5a3b,#fff1c8 12%,#b7a17c 50%,#fff2d0 88%,#58452c);box-shadow:0 4px 10px #000b,inset 0 1px 5px #0009}
+#home .slot-reels i{position:relative;overflow:hidden;border-radius:3px;background:linear-gradient(145deg,#fff9e9,#c8b99a 50%,#f6ead1);color:#4d351d;font-family:Georgia,serif;font-size:0!important;text-shadow:none}
+#home .slot-reels i:after{content:"";width:24px;height:24px;border:2px solid #a47b3e;transform:rotate(45deg);box-shadow:inset 0 0 0 3px #e4c888,0 2px 5px #5a3b1a55;background:radial-gradient(circle,#fff8dc,#d6ac5f 65%,#80521f)}
+#home .slot-reels i:nth-child(2):after{width:28px;height:28px;border-radius:50%;transform:none;border:4px double #93682d;background:radial-gradient(circle at 30% 25%,#fff5ce,#d8b66e 50%,#76501f);box-shadow:0 2px 8px #61431d88}
+#home .slot-controls{justify-content:center;gap:12px;padding-top:5px}
+#home .slot-controls b{width:7px;height:7px;background:radial-gradient(circle at 30% 25%,#fff,#c9a35e 55%,#5a3c1b);box-shadow:0 1px 3px #000}
+#home .casino-floor-glow{background:#c08a3d33;filter:blur(58px)}
+#home .lobby-heading{margin:38px 3px 17px;padding-bottom:13px;border-bottom:1px solid #ffffff16}
+#home .lobby-heading h2{font-family:Georgia,serif;font-size:25px;font-weight:500;letter-spacing:.3px}
+#home .text-link{color:#d9bd82;letter-spacing:1px}
+#home .feature-grid{gap:17px}
+#home .feature-card{padding:10px;border-radius:8px;border:1px solid #92744966;background:linear-gradient(145deg,#211c1a,#100e10 72%);box-shadow:0 15px 35px #0008;transition:transform .3s,border-color .3s,box-shadow .3s}
+#home .feature-card:hover{transform:translateY(-6px);border-color:#e2c17c;box-shadow:0 22px 42px #000b,0 0 20px #c39b5130}
+#home .feature-art{height:190px;margin:0 0 14px;border-radius:5px;border:1px solid #ffffff14;background:radial-gradient(ellipse at 50% 60%,#73522a44,transparent 55%),linear-gradient(145deg,#28201b,#0d0b0b)}
+#home .color-crash .feature-art{background:radial-gradient(ellipse at 50% 60%,#825b2c55,transparent 58%),linear-gradient(145deg,#292019,#0d0b0b)}
+#home .color-mines .feature-art{background:radial-gradient(ellipse at 50% 60%,#3e665c55,transparent 58%),linear-gradient(145deg,#192522,#0d0b0b)}
+#home .color-coin .feature-art{background:radial-gradient(ellipse at 50% 60%,#84632f55,transparent 58%),linear-gradient(145deg,#2b2117,#0d0b0b)}
+#home .game-emoji{font-size:0!important;filter:none;animation:none}
+#home .crash-art .game-emoji:after{content:"";display:block;width:94px;height:42px;background:linear-gradient(165deg,#fff5d8,#c5a36b 45%,#63441e);clip-path:polygon(0 42%,55% 30%,75% 0,83% 0,76% 32%,100% 37%,100% 51%,72% 58%,61% 100%,53% 100%,55% 61%,10% 66%);filter:drop-shadow(0 8px 8px #000)}
+#home .crash-art .game-emoji:before{content:"";position:absolute;width:135px;height:75px;border-bottom:2px solid #d5b16b;transform:rotate(-25deg);border-radius:50%;filter:drop-shadow(0 0 7px #d5b16b)}
+#home .crash-art>b{color:#f0d79e;text-shadow:0 2px 12px #d2a65c}
+#home .gem-grid{width:72%;gap:7px;transform:perspective(500px) rotateX(18deg) rotateZ(-7deg)}
+#home .gem-grid i{background:linear-gradient(145deg,#3b4744,#131c1b);border:1px solid #8eaa9877;box-shadow:inset 0 1px #fff2,0 5px 8px #0008}
+#home .gem-grid i.gem{font-size:0!important;background:linear-gradient(145deg,#d9f4e7,#58a78a 35%,#164e40 75%,#c2e6d7);clip-path:polygon(50% 0,95% 30%,80% 100%,20% 100%,5% 30%);border:0;box-shadow:0 0 16px #68c5a177;position:relative}
+#home .gem-grid i.gem:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#fff9 32%,transparent 42%)}
+#home .coin-pair i{font-size:0!important;border:7px double #f0d99c;background:radial-gradient(circle at 30% 25%,#fff1c1,#c08b3d 45%,#68431e 78%,#e0bb70);box-shadow:inset 0 0 0 4px #90642e,inset 0 0 18px #fff6,0 15px 20px #000b}
+#home .coin-pair i:after{content:"";width:27px;height:27px;border:2px solid #80551f;border-radius:50%;box-shadow:inset 0 0 0 3px #e9c77f,0 0 0 2px #f7e5b3;background:radial-gradient(circle at 35% 30%,#fff6d8,#b9873f);display:block}
+#home .coin-pair i+ i:after{border-radius:4px;transform:rotate(45deg)}
+#home .feature-meta{padding:0 7px 8px}
+#home .feature-meta h3{font-family:Georgia,serif;font-size:15px;letter-spacing:1.7px;color:#f0d9aa!important}
+#home .feature-meta p{font-size:10px;color:#b9adb4}
+#games .games-showcase{border:1px solid #a7834b66;border-radius:9px;background:linear-gradient(120deg,#1c1717,#100d10);box-shadow:0 20px 50px #0009}
+#games .games-showcase h1{background:none;color:#f0d9aa;-webkit-text-fill-color:#f0d9aa;font-family:Georgia,serif;font-weight:500;letter-spacing:2px}
+#games .games-showcase p{color:#b9adb4}
+#games .games-showcase-art.game-machines{background:radial-gradient(ellipse at 50% 100%,#b17c3a33,transparent 50%),linear-gradient(145deg,#1d1715,#0b090a);border:1px solid #a7834b44}
+#games .showcase-machine{border-radius:11px 11px 16px 16px;background:linear-gradient(110deg,#100e10,#4a3522 16%,#211815 40%,#090808 60%,#3a291d 85%,#100d0d);border:1px solid #c5a15e!important;box-shadow:inset 0 0 0 3px #090808,inset 0 0 0 4px #d1ad6b66,0 18px 28px #000c!important}
+#games .showcase-machine strong{font-family:Georgia,serif;color:#f0d9aa!important;letter-spacing:1px}
+#games .showcase-machine b{font-size:0!important;background:radial-gradient(circle at 30% 25%,#fff0bd,#d2a85d 48%,#75491d)!important;border:3px double #f2dca6;box-shadow:inset 0 0 0 3px #966b31,0 5px 9px #0009;color:transparent!important}
+#games .showcase-machine b:after{content:"";display:block;width:15px;height:15px;border:2px solid #80551f;transform:rotate(45deg);box-shadow:inset 0 0 0 2px #f2dca6}
+#games .showcase-machine.machine-center b:after{border-radius:50%;transform:none}
+#games .games-showcase-art{border-radius:6px}
+#home .casino-welcome{display:none!important}
+@media(max-width:680px){
+ #app{padding:14px 14px 104px}
+ #home .neon-casino{min-height:455px}
+ #home .slot-row{top:100px;height:225px;width:100%;right:0;gap:6px}
+ #home .slot-machine{height:165px;width:29%;padding:9px 6px}
+ #home .slot-machine.slot-main{height:198px;width:35%}
+ #home .slot-reels{height:55%}
+ #home .casino-sign{font-size:20px;letter-spacing:3px}
+ #home .casino-tagline{font-size:7px;letter-spacing:3px}
+ #home .feature-grid{grid-template-columns:1fr;gap:12px}
+ #home .feature-card{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:12px;padding:9px}
+ #home .feature-art{height:116px;margin:0}
+ #home .feature-meta{padding:8px}
+ #home .feature-meta h3{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#home .feature-card{transition:none}}
+
+</style>
