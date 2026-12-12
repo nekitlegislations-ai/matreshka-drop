@@ -59,7 +59,7 @@ footer{text-align:center;color:#5e586b;font-size:8px;letter-spacing:1.8px;margin
 </div></div>
 <nav id="nav" class="bottom-nav hidden"><div class="nav-inner"><button class="nav-btn active" data-page="home" onclick="showPage('home')"><span>⌂</span>Главная</button><button class="nav-btn" data-page="games" onclick="showPage('games')"><span>♠</span>Игры</button><button class="nav-btn" data-page="wallet" onclick="showPage('wallet')"><span>◉</span>Баланс</button><button class="nav-btn" data-page="profile" onclick="showPage('profile')"><span>♙</span>Профиль</button></div></nav><div id="toast" class="toast"></div>
 <script>
-const API='https://matreshka-drop-bot.nekit-legislations.workers.dev';
+const API='https://matreshka-drop-api.nekit-legislations.workers.dev';
 const tg=window.Telegram?.WebApp;let initData='',player=null,historyFilter='all',currentGame='crash';
 try{tg?.ready();tg?.expand();tg?.setHeaderColor?.('#090812');tg?.setBackgroundColor?.('#090812')}catch(e){}
 const $=id=>document.getElementById(id);const fmt=n=>Math.floor(Number(n)||0).toLocaleString('ru-RU');
