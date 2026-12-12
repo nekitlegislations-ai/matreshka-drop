@@ -509,7 +509,55 @@ function simulatePlinkoPhysics(wantWin){
  for(let f=0;f<100;f++){const t=(f+1)/100;x=w/2+(w*(target+.5)/10-w/2)*t;y=13+(h-56)*t;path.push({x:Math.max(9,Math.min(w-9,x)),y})}
  return{path,bin:target};
 }
+
+let doubleSession=null,doubleBusy=false;
+function drawDouble(){
+ doubleSession=null;
+ $('gameBoard').innerHTML='<div class="casino-table"><div class="premium-head"><span>DOUBLE UP · MULTIPLIER TABLE</span><span>48% НА УДВОЕНИЕ</span></div><div id="doubleTable"><div><div class="double-orb"><div><strong id="doubleMultiplier">×1.00</strong><small>ТЕКУЩАЯ ВЫПЛАТА</small></div></div><div class="double-meta"><div class="double-chip">СТАВКА<b id="doubleStake">— DROP</b></div><div class="double-chip">ЗАБРАТЬ СЕЙЧАС<b id="doublePayout">— DROP</b></div></div><div class="double-track" id="doubleTrack"><span class="current">×1</span><span>×2</span><span>×4</span><span>×8</span><span>×16</span><span>×32</span><span>×64</span><span>×128</span></div></div></div><div class="premium-foot">48% CHANCE · SERVER-SETTLED · CASH OUT ANY TIME</div></div>';
+ $('gameControls').innerHTML='<button class="primary" id="doubleStart" onclick="startDouble()">НАЧАТЬ · СПИСАТЬ СТАВКУ</button>';
+ $('gameResult').textContent='Начни раунд, затем решай: удваивать или забрать выплату.';
+}
+function drawDoubleActive(row){
+ doubleSession=row;
+ const mult=row.current_payout/row.stake;
+ $('doubleMultiplier').textContent='×'+mult.toLocaleString('ru-RU',{maximumFractionDigits:2});
+ $('doubleStake').textContent=fmt(row.stake)+' DROP';
+ $('doublePayout').textContent=fmt(row.current_payout)+' DROP';
+ const marks=[...$('doubleTrack').children];
+ marks.forEach((el,i)=>{const level=2**i;el.classList.toggle('passed',level<mult);el.classList.toggle('current',level===mult)});
+ $('gameControls').innerHTML='<div class="double-actions"><button class="double-risk" id="doubleRisk" onclick="stepDouble()">РИСКНУТЬ · ×'+fmt(mult*2)+'</button><button class="double-cash" id="doubleCash" onclick="cashoutDouble()">ЗАБРАТЬ '+fmt(row.current_payout)+' DROP</button></div>';
+ $('gameResult').innerHTML='<div class="premium-result win"><small>ВЫПЛАТА ДОСТУПНА</small><strong>'+fmt(row.current_payout)+' DROP</strong><span>Множитель ×'+mult+' · можно забрать сейчас или продолжить.</span></div>';
+}
+async function startDouble(){
+ if(doubleBusy)return;
+ const stake=Number($('stake').value);
+ if(!Number.isSafeInteger(stake)||stake<20||stake>1000000){toast('Ставка от 20 до 1 000 000 DROP');return}
+ if(stake>currentBalance()){toast('Недостаточно DROP');return}
+ doubleBusy=true;
+ try{const d=await api('/api/game/double/start','POST',{stake,sessionId:crypto.randomUUID()});setCurrentBalance(d.balance);drawDoubleActive(d.session);loadHistory()}
+ catch(e){toast(e.message)}finally{doubleBusy=false}
+}
+async function stepDouble(){
+ if(!doubleSession||doubleBusy)return;
+ doubleBusy=true;$('doubleRisk').disabled=true;$('doubleCash').disabled=true;
+ try{
+  const d=await api('/api/game/double/step','POST',{sessionId:doubleSession.id});
+  doubleSession=d.session;
+  if(d.won){drawDoubleActive(d.session);$('doubleMultiplier').animate([{transform:'scale(.7)',filter:'brightness(2)'},{transform:'scale(1.12)',filter:'brightness(1.6)'},{transform:'scale(1)',filter:'none'}],650);toast('Успех! Выплата удвоена.')}
+  else{$('doubleMultiplier').textContent='×0';$('doublePayout').textContent='0 DROP';$('gameControls').innerHTML='<button class="primary" onclick="drawDouble()">НОВЫЙ РАУНД</button>';$('gameResult').innerHTML='<div class="premium-result loss"><small>РАУНД ЗАВЕРШЁН</small><strong>ВЫПЛАТА СГОРЕЛА</strong><span>В следующий раз повезёт.</span></div>';loadHistory()}
+ }catch(e){toast(e.message);if(doubleSession)drawDoubleActive(doubleSession)}
+ finally{doubleBusy=false}
+}
+async function cashoutDouble(){
+ if(!doubleSession||doubleBusy)return;
+ doubleBusy=true;$('doubleRisk').disabled=true;$('doubleCash').disabled=true;
+ try{const d=await api('/api/game/double/cashout','POST',{sessionId:doubleSession.id});setCurrentBalance(d.balance);doubleSession=null;$('gameControls').innerHTML='<button class="primary" onclick="drawDouble()">НОВЫЙ РАУНД</button>';$('gameResult').innerHTML='<div class="premium-result win"><small>ВЫИГРЫШ ЗАБРАН</small><strong>+'+fmt(d.payout)+' DROP</strong><span>Средства зачислены на баланс.</span></div>';toast('Выигрыш зачислен на баланс');loadHistory()}
+ catch(e){toast(e.message);if(doubleSession)drawDoubleActive(doubleSession)}
+ finally{doubleBusy=false}
+}
+
 async function startGame(){
+ if(currentGame==='double'){toast('Управляй раундом кнопками DOUBLE UP');return}
  const r=await settle();if(!r)return;
  if(currentGame==='crash'){
   const target=r.won?4.75:1.15+Math.random()*2.8,t=performance.now(),path=$('crashPath'),v=$('crashValue');
