@@ -28,7 +28,7 @@ if(admin)return json({error:"Администраторский аккаунт �
 const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),roundId=String(b.roundId||"");
 const gameNames={crash:"CRASH",mines:"MINES",higher:"ОРЁЛ ИЛИ РЕШКА",plinko:"PLINKO"};
 if(!gameNames[game])return json({error:"Неизвестная игра"},400);
-if(!Number.isSafeInteger(stake)||stake<10||stake>1000000)return json({error:"Ставка должна быть от 10 до 1 000 000 DROP"},400);
+if(!Number.isSafeInteger(stake)||stake<20||stake>1000000||stake%4!==0)return json({error:"Ставка должна быть кратна 4 и находиться в диапазоне 20–1 000 000 DROP"},400);
 if(!/^[a-f0-9-]{36}$/i.test(roundId))return json({error:"Некорректный номер раунда"},400);
 await env.DB.prepare("CREATE TABLE IF NOT EXISTS game_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,won INTEGER NOT NULL,payout INTEGER NOT NULL,net INTEGER NOT NULL,created_at TEXT NOT NULL,settled INTEGER NOT NULL DEFAULT 0)").run();
 try{await env.DB.prepare("ALTER TABLE game_rounds ADD COLUMN settled INTEGER NOT NULL DEFAULT 0").run()}catch{}
