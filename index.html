@@ -392,7 +392,7 @@ header{position:relative;z-index:4}
 </div></div>
 <nav id="nav" class="bottom-nav hidden"><div class="nav-inner"><button class="nav-btn active" data-page="home" onclick="showPage('home')"><span>⌂</span>Главная</button><button class="nav-btn" data-page="games" onclick="showPage('games')"><span>♠</span>Игры</button><button class="nav-btn" data-page="wallet" onclick="showPage('wallet')"><span>◉</span>Баланс</button><button class="nav-btn" data-page="profile" onclick="showPage('profile')"><span>♙</span>Профиль</button></div></nav><div id="toast" class="toast"></div>
 <script>
-const API='https://matreshka-drop-api.nekit-legislations.workers.dev';
+const API='https://matreshka-drop.nekit-legislations.workers.dev';
 let authToken=localStorage.getItem('md_auth_token')||'',player=null,historyFilter='all',currentGame='crash',guestMode=false;
 const $=id=>document.getElementById(id);const fmt=n=>Math.floor(Number(n)||0).toLocaleString('ru-RU');
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2800)}
