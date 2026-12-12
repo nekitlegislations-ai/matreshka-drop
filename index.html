@@ -275,6 +275,47 @@ footer{color:#806d91}
 @media(max-width:420px){.casino-hero.duck-hero{min-height:450px;height:58vh}.duck-stage{min-height:430px}.hero-duck{width:120%;height:84%}}
 @media(prefers-reduced-motion:reduce){.hero-duck,.duck-glow,.duck-shadow{animation:none!important}}
 
+
+/* Full-screen duck world: the mascot is the environment, not a separate card */
+header{position:relative;z-index:4}
+#home{position:relative;isolation:isolate;min-height:100vh;padding-bottom:24px}
+#home .duck-hero{position:fixed;inset:0;width:100vw;height:100svh;min-height:560px;max-width:none;margin:0;padding:0;z-index:0;pointer-events:none;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 38%,#6a3a22 0%,#3b1b42 28%,#180e27 62%,#09070f 100%);box-shadow:none;display:grid;place-items:center}
+#home .duck-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#ffd36b30,transparent 35%),radial-gradient(ellipse at 50% 100%,#9f4bdf35,transparent 58%),linear-gradient(180deg,#09070f30 0%,#09070f00 35%,#09070fbb 78%,#09070f 100%);z-index:0}
+#home .duck-stage{width:100vw;height:100svh;min-height:560px;max-width:none;perspective:1500px}
+#home .hero-duck{width:min(112vw,1120px);height:94%;max-height:940px;object-fit:contain;filter:drop-shadow(0 28px 40px #000b) drop-shadow(0 0 42px #f4b83a45);animation:duckFloat 5.2s ease-in-out infinite}
+#home .duck-glow{width:min(78vw,780px);height:55%;left:11%;top:24%;background:#ffbf4a45;filter:blur(100px)}
+#home .duck-shadow{width:min(55vw,600px);bottom:7%;height:8%;background:#030108dd;filter:blur(28px)}
+#home .lobby-heading,#home .feature-grid,#home .balance-banner,#home footer{position:relative;z-index:2}
+#home .lobby-heading{margin-top:calc(100svh - 225px);padding:18px 18px 12px;border:1px solid #e8c78245;border-bottom:0;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#160d20dd,#160d20a8);backdrop-filter:blur(18px);box-shadow:0 -16px 55px #0005}
+#home .lobby-heading h2{color:#fff1cf;text-shadow:0 0 22px #ffc75c55}
+#home .lobby-heading .eyebrow{color:#f4ce79}
+#home .feature-grid{padding:0 14px 14px;border:1px solid #e8c78245;border-top:0;border-radius:0 0 24px 24px;background:linear-gradient(180deg,#160d20a8,#100a18ed);backdrop-filter:blur(18px);grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#home .feature-card{min-height:210px;padding:13px;border:1px solid #e7bd704f;border-radius:18px;background:linear-gradient(145deg,#39233bdc,#171020eF);box-shadow:inset 0 1px #fff3,0 12px 30px #0008}
+#home .feature-card>small{color:#f2d18a;font-size:7px;letter-spacing:1.2px}
+#home .feature-art{height:112px;margin:9px 0 11px;border-color:#e8c78244;background:radial-gradient(ellipse at 50% 75%,#c58a3444,transparent 70%),linear-gradient(145deg,#402644,#1a1025)}
+#home .feature-meta h3{font-size:13px;color:#ffedc5}
+#home .feature-meta p{font-size:9px;color:#d0bbca}
+#home .balance-banner{margin-top:12px;border-color:#e7c78266;background:linear-gradient(100deg,#4b2b35ed,#21132beF);box-shadow:0 14px 38px #0009,inset 0 1px #fff3}
+#home .balance-banner>b,#home .balance-banner>i{color:#ffdc8d}
+#home footer{color:#b69bba}
+@media(max-width:760px){
+ #home .duck-hero,#home .duck-stage{min-height:520px}
+ #home .hero-duck{width:128vw;height:84%;max-height:760px}
+ #home .lobby-heading{margin-top:calc(100svh - 190px);padding:14px 13px 10px}
+ #home .feature-grid{grid-template-columns:1fr;padding:0 10px 10px;gap:8px}
+ #home .feature-card{min-height:126px;display:grid;grid-template-columns:92px 1fr;grid-template-rows:auto 1fr;column-gap:12px;align-items:center}
+ #home .feature-card>small{grid-column:1/-1}
+ #home .feature-art{grid-row:2;grid-column:1;height:78px;margin:4px 0}
+ #home .feature-meta{grid-row:2;grid-column:2}
+ #home .feature-meta h3{font-size:12px}
+ #home .feature-meta p{font-size:9px}
+}
+@media(max-width:420px){
+ #home .lobby-heading{margin-top:calc(100svh - 170px)}
+ #home .hero-duck{width:142vw;height:80%}
+}
+@media(prefers-reduced-motion:reduce){#home .hero-duck{animation:none!important}}
+
 </style></head>
 <body><div id="app">
 <section id="auth"><div class="auth-card"><div class="logo-mark"><div class="m-symbol" role="img" aria-label="MATRESHKA DROP">M</div></div><div class="eyebrow">CASINO</div><h1>MATRESHKA DROP</h1><p>Игровое пространство DROP</p><button class="primary" id="loginBtn" onclick="login()">Продолжить через Telegram</button><button class="back" style="width:100%;margin-top:10px" onclick="guestLogin()">Войти без авторизации</button><div class="auth-note">Можно войти как гость без привязки Telegram</div></div></section>
