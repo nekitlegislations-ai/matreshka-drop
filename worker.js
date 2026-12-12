@@ -30,16 +30,22 @@ const gameNames={crash:"CRASH",mines:"MINES",higher:"ОРЁЛ ИЛИ РЕШКА"
 if(!gameNames[game])return json({error:"Неизвестная игра"},400);
 if(!Number.isSafeInteger(stake)||stake<10||stake>1000000)return json({error:"Ставка должна быть от 10 до 1 000 000 DROP"},400);
 if(!/^[a-f0-9-]{36}$/i.test(roundId))return json({error:"Некорректный номер раунда"},400);
-await env.DB.prepare("CREATE TABLE IF NOT EXISTS game_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,won INTEGER NOT NULL,payout INTEGER NOT NULL,net INTEGER NOT NULL,created_at TEXT NOT NULL)").run();
+await env.DB.prepare("CREATE TABLE IF NOT EXISTS game_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,won INTEGER NOT NULL,payout INTEGER NOT NULL,net INTEGER NOT NULL,created_at TEXT NOT NULL,settled INTEGER NOT NULL DEFAULT 0)").run();
+try{await env.DB.prepare("ALTER TABLE game_rounds ADD COLUMN settled INTEGER NOT NULL DEFAULT 0").run()}catch{}
 const prior=await env.DB.prepare("SELECT * FROM game_rounds WHERE id=?").bind(roundId).first();
-if(prior){if(prior.user_id!==id)return json({error:"Номер раунда уже использован"},409);const current=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();return json({round:{id:prior.id,game:prior.game,stake:prior.stake,won:!!prior.won,payout:prior.payout,net:prior.net,multiplier:prior.won?4.75:0},balance:current?.balance??0,replayed:true})}
+if(prior){if(prior.user_id!==id)return json({error:"Номер раунда уже использован"},409);if(!prior.settled)return json({error:"Раунд обрабатывается. Повтори запрос через секунду."},409);const current=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();return json({round:{id:prior.id,game:prior.game,stake:prior.stake,won:!!prior.won,payout:prior.payout,net:prior.net,multiplier:prior.won?4.75:0},balance:current?.balance??0,replayed:true})}
 const rng=new Uint32Array(1);crypto.getRandomValues(rng);
 const won=rng[0]<858993459,payout=won?Math.floor(stake*4.75):0,net=payout-stake,now=new Date().toISOString();
-const updated=await env.DB.prepare("UPDATE users SET balance=balance+?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 RETURNING balance").bind(net,now,id,stake).first();
-if(!updated){const check=await env.DB.prepare("SELECT balance,balance_locked FROM users WHERE id=?").bind(id).first();if(!check)return json({error:"Аккаунт не найден"},404);if(check.balance_locked)return json({error:"Баланс временно заблокирован"},403);return json({error:"Недостаточно DROP"},400)}
-await env.DB.prepare("INSERT INTO game_rounds(id,user_id,game,stake,won,payout,net,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(roundId,id,game,stake,won?1:0,payout,net,now).run();
-await env.DB.prepare("INSERT INTO transactions(id,user_id,type,amount,description,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),id,"game",net,gameNames[game]+" · ставка "+stake+" DROP · "+(won?"выигрыш "+payout+" DROP":"проигрыш"),now).run();
-return json({round:{id:roundId,game,stake,won,payout,net,multiplier:won?4.75:0},balance:updated.balance,probability:20,rtp:95});
+await env.DB.batch([
+env.DB.prepare("INSERT INTO game_rounds(id,user_id,game,stake,won,payout,net,created_at,settled) SELECT ?,?,?,?,?,?,?,?,0 FROM users WHERE id=? AND balance>=? AND balance_locked=0 ON CONFLICT(id) DO NOTHING").bind(roundId,id,game,stake,won?1:0,payout,net,now,id,stake),
+env.DB.prepare("UPDATE users SET balance=balance+?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 AND EXISTS(SELECT 1 FROM game_rounds WHERE id=? AND user_id=? AND settled=0)").bind(net,now,id,stake,roundId,id),
+env.DB.prepare("UPDATE game_rounds SET settled=1 WHERE id=? AND user_id=? AND settled=0").bind(roundId,id),
+env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,?,?, ?,? FROM game_rounds WHERE id=? AND user_id=? AND settled=1").bind(roundId,id,"game",net,gameNames[game]+" · ставка "+stake+" DROP · "+(won?"выигрыш "+payout+" DROP":"проигрыш"),now,roundId,id)
+]);
+const result=await env.DB.prepare("SELECT * FROM game_rounds WHERE id=?").bind(roundId).first();
+if(!result||result.user_id!==id||!result.settled){const check=await env.DB.prepare("SELECT balance,balance_locked FROM users WHERE id=?").bind(id).first();if(check?.balance_locked)return json({error:"Баланс временно заблокирован"},403);return json({error:"Недостаточно DROP"},400)}
+const current=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
+return json({round:{id:result.id,game:result.game,stake:result.stake,won:!!result.won,payout:result.payout,net:result.net,multiplier:result.won?4.75:0},balance:current?.balance??0,probability:20,rtp:95});
 }
 if(u.pathname==="/api/transactions"&&req.method==="GET"){const r=await env.DB.prepare("SELECT id,type,amount,description,created_at FROM transactions WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(id).all();return json({transactions:r.results||[]})}
 if(u.pathname==="/api/admin/players"&&req.method==="GET"){if(!admin)return json({error:"Доступ запрещён"},403);const q=String(u.searchParams.get("q")||"").trim(),like="%"+q+"%";const r=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked,created_at FROM users WHERE (?='' OR id LIKE ? OR nickname LIKE ? OR username LIKE ? OR server_number LIKE ?) ORDER BY created_at DESC LIMIT 300").bind(q,like,like,like,like).all();return json({players:r.results||[]})}
