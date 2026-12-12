@@ -22,3 +22,16 @@ All game outcomes and balance updates are server-side. Initial balance is 1000 v
 
 ## Important deployment note
 The frontend is configured for `https://matreshka-drop-bot.nekit-legislations.workers.dev`. The Worker source and D1 schema are prepared here, but the live Worker must be updated and its D1 binding/secrets configured in Cloudflare before authentication and API features work. Preserve existing bot webhook routes while deploying this API.
+
+## First deployment (one-time)
+1. In Cloudflare, create a D1 database named `matreshka-drop-db`.
+2. Run the SQL from `schema.sql` against that database (Cloudflare Dashboard → D1 → Console).
+3. Copy the D1 database ID into `wrangler.toml`, replacing `REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID`.
+4. Deploy this folder as a new Worker named `matreshka-drop-api` (for example with Wrangler: `npx wrangler deploy`). Do not overwrite `matreshka-drop-bot`.
+5. Add Worker secrets `BOT_TOKEN` and `ADMIN_ID`. `BOT_TOKEN` is the bot token from BotFather; `ADMIN_ID` is your own numeric Telegram ID. Keep both private. With Wrangler: `npx wrangler secret put BOT_TOKEN` and `npx wrangler secret put ADMIN_ID`.
+6. Confirm `https://matreshka-drop-api.nekit-legislations.workers.dev/health` returns `{"ok":true,"service":"matreshka-drop-api"}`.
+7. Open the GitHub Pages app inside the Telegram bot's Mini App button.
+
+The API hostname is already set in `index.html`. If Cloudflare assigns a different workers.dev hostname, update the `API` constant in `index.html`.
+
+The Worker starts each new account with 1000 virtual DROP and logs that initial grant. The current game endpoint is a simple server-authoritative round prototype; it is not a full multi-step Crash/Mines/card-table engine yet. There are no cash deposits or real-money withdrawals.
