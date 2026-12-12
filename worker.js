@@ -24,10 +24,81 @@ await env.DB.prepare("UPDATE users SET welcome_credit_granted=1 WHERE balance>0 
 await env.DB.prepare("UPDATE users SET balance=1000,welcome_credit_granted=1 WHERE balance=0 AND welcome_credit_granted=0").run();
 }
 async function saveMessage(env,ticket,sender,role,message,photo,now){let stored=null;if(photo){const m=String(photo).match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);if(!m)throw Error("Разрешены только PNG, JPG и WEBP");if(m[2].length>350000)throw Error("Скриншот слишком большой. Максимум около 250 КБ");stored=photo}await env.DB.prepare("INSERT INTO support_messages(ticket_id,sender_id,sender_role,message,photo_file_id,created_at) VALUES(?,?,?,?,?,?)").bind(ticket,sender,role,message,stored,now).run()}
+
+async function ensureCrashTables(env){
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_state(id INTEGER PRIMARY KEY CHECK(id=1),round_id TEXT NOT NULL,phase TEXT NOT NULL,betting_started_at INTEGER NOT NULL,flight_started_at INTEGER,crash_multiplier REAL NOT NULL,crash_at_ms INTEGER,finished_at INTEGER)").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_bets(id TEXT PRIMARY KEY,round_id TEXT NOT NULL,user_id TEXT NOT NULL,nickname TEXT NOT NULL,server_number TEXT,stake INTEGER NOT NULL,auto_cashout REAL,status TEXT NOT NULL DEFAULT 'active',cashout_multiplier REAL,payout INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,settled_at INTEGER,UNIQUE(round_id,user_id))").run();
+ await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_bets_round ON crash_bets(round_id,status,created_at)").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_history(round_id TEXT PRIMARY KEY,multiplier REAL NOT NULL,finished_at INTEGER NOT NULL)").run();
+}
+function crashPoint(){const r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;return Math.min(1000,Math.max(1,Math.floor((0.8/(1-r))*100)/100));}
+async function crashAutoSettle(env,round,now){
+ if(round.phase!=="running")return;
+ const current=Math.min(1000,Math.exp(Math.max(0,now-round.flight_started_at)/7000));
+ const due=await env.DB.prepare("SELECT id,user_id,stake,auto_cashout FROM crash_bets WHERE round_id=? AND status='active' AND auto_cashout IS NOT NULL AND auto_cashout<=? AND auto_cashout<crash_multiplier").bind(round.round_id,current).all();
+ for(const bet of (due.results||[])){
+  const target=Number(bet.auto_cashout),payout=Math.floor(Number(bet.stake)*target),at=new Date(now).toISOString();
+  await env.DB.batch([
+   env.DB.prepare("UPDATE crash_bets SET status='paying',cashout_multiplier=?,payout=?,settled_at=? WHERE id=? AND status='active'").bind(target,payout,now,bet.id),
+   env.DB.prepare("UPDATE users SET balance=balance+(SELECT payout FROM crash_bets WHERE id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM crash_bets WHERE id=? AND status='paying')").bind(bet.id,at,bet.user_id,bet.id),
+   env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM crash_bets WHERE id=? AND status='paying'").bind("crash-payout:"+bet.id,bet.user_id,payout,"CRASH · авто-забор ×"+target.toFixed(2),at,bet.id),
+   env.DB.prepare("UPDATE crash_bets SET status='cashed' WHERE id=? AND status='paying'").bind(bet.id)
+  ]);
+ }
+}
+async function currentCrashRound(env){
+ await ensureCrashTables(env);let now=Date.now(),round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();
+ if(!round){const rid=crypto.randomUUID();await env.DB.prepare("INSERT OR IGNORE INTO crash_state(id,round_id,phase,betting_started_at,crash_multiplier) VALUES(1,?,'betting',?,?)").bind(rid,now,1).run();round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}
+ if(round.phase==="betting"&&now>=round.betting_started_at+10000){const flight=round.betting_started_at+10000,point=Number(round.crash_multiplier)||1,crashAt=flight+Math.max(0,Math.log(point)*7000);await env.DB.prepare("UPDATE crash_state SET phase='running',flight_started_at=?,crash_at_ms=? WHERE id=1 AND round_id=? AND phase='betting'").bind(flight,crashAt,round.round_id).run();round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}
+ if(round.phase==="running"){await crashAutoSettle(env,round,now);if(now>=Number(round.crash_at_ms)){const finish=now;await env.DB.batch([env.DB.prepare("UPDATE crash_state SET phase='crashed',finished_at=? WHERE id=1 AND round_id=? AND phase='running'").bind(finish,round.round_id),env.DB.prepare("UPDATE crash_bets SET status='lost',settled_at=? WHERE round_id=? AND status='active'").bind(finish,round.round_id),env.DB.prepare("INSERT OR IGNORE INTO crash_history(round_id,multiplier,finished_at) VALUES(?,?,?)").bind(round.round_id,round.crash_multiplier,finish)]);round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}}
+ if(round.phase==="crashed"&&now>=Number(round.finished_at||now)+1800){const rid=crypto.randomUUID();await env.DB.prepare("UPDATE crash_state SET round_id=?,phase='betting',betting_started_at=?,flight_started_at=NULL,crash_multiplier=?,crash_at_ms=NULL,finished_at=NULL WHERE id=1 AND round_id=? AND phase='crashed'").bind(rid,now,crashPoint(),round.round_id).run();round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}
+ return round;
+}
+async function crashStateResponse(env,userId){
+ const round=await currentCrashRound(env),now=Date.now();await crashAutoSettle(env,round,now);
+ const bets=await env.DB.prepare("SELECT id,user_id,nickname,server_number,stake,auto_cashout,status,cashout_multiplier,payout,created_at FROM crash_bets WHERE round_id=? ORDER BY created_at ASC LIMIT 250").bind(round.round_id).all();
+ const own=(bets.results||[]).find(x=>x.user_id===userId)||null,history=await env.DB.prepare("SELECT multiplier,finished_at FROM crash_history ORDER BY finished_at DESC LIMIT 12").all(),bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(userId).first(),elapsed=round.phase==="running"?Math.max(0,now-Number(round.flight_started_at)):0;
+ return {round:{...round,current_multiplier:round.phase==="running"?Math.min(1000,Math.exp(elapsed/7000)):1},bets:bets.results||[],ownBet:own,history:history.results||[],totalStake:(bets.results||[]).reduce((n,b)=>n+Number(b.stake),0),balance:bal?.balance??0,serverNow:now};
+}
+
 async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/health")return json({ok:true,service:"matreshka-drop-api"});if(!u.pathname.startsWith("/api/"))return json({error:"Not found"},404);try{if(!env.DB)throw Error("Не подключена база D1");await schema(env);if(req.method==="POST"&&u.pathname==="/api/auth"){const b=await req.json(),server=String(b.server||"").trim(),nickname=String(b.nickname||"").trim();if(!/^\d{1,6}$/.test(server))throw Error("Введи номер сервера цифрами");if(!/^[A-Za-zА-Яа-яЁё0-9_]{2,32}$/.test(nickname))throw Error("Ник: 2–32 символа, буквы, цифры или подчёркивание");if(server==="150"&&nickname.toLocaleLowerCase("ru-RU")==="admins")return json({error:"Это имя зарезервировано для входа администратора"},403);const id="rp:"+server+":"+nickname.toLocaleLowerCase("ru-RU"),now=new Date().toISOString();const made=await env.DB.prepare("INSERT OR IGNORE INTO users(id,username,first_name,balance,created_at,updated_at,server_number,nickname) VALUES(?,?,?,0,?,?,?,?)").bind(id,nickname,nickname,now,now,server,nickname).run();await env.DB.prepare("UPDATE users SET balance=CASE WHEN balance=0 THEN 1000 ELSE balance END,welcome_credit_granted=1 WHERE id=? AND welcome_credit_granted=0").bind(id).run();await env.DB.prepare("UPDATE users SET username=?,first_name=?,server_number=?,nickname=?,updated_at=? WHERE id=?").bind(nickname,nickname,server,nickname,now,id).run();const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname FROM users WHERE id=?").bind(id).first();return json({user,token:await token({sub:id,role:"player",exp:0},env)})}
 if(req.method==="POST"&&u.pathname==="/api/admin/login"){if(!env.ADMIN_PASSWORD||!env.AUTH_SECRET)throw Error("Админ-вход ещё не настроен в Cloudflare");const b=await req.json();if(String(b.server||"").trim()!=="150"||String(b.nickname||"").trim().toLocaleLowerCase("ru-RU")!=="admins")return json({error:"Доступ только для аккаунта 150 / Admins"},403);const a=enc.encode(String(b.password||"")),z=enc.encode(env.ADMIN_PASSWORD);let d=a.length^z.length;for(let i=0;i<Math.max(a.length,z.length);i++)d|=(a[i]||0)^(z[i]||0);if(d)return json({error:"Неверный пароль администратора"},401);return json({token:await token({sub:"admin",role:"admin"},env),user:{id:"admin",first_name:"Администратор",username:"admin",is_admin:true}})}
 const s=await session(req,env),admin=s.role==="admin",id=String(s.sub);
-if(u.pathname.startsWith("/api/game/double/")||u.pathname==="/api/game/play")return json({error:"Старая версия игрового движка отключена. Обнови страницу казино."},410);if(!admin){const gate=await env.DB.prepare("SELECT is_banned FROM users WHERE id=?").bind(id).first();if(gate?.is_banned)return json({error:"Аккаунт заблокирован администратором"},403)}if(u.pathname==="/api/me"&&req.method==="GET"){if(admin){const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind("admin").first();return json({user:{...user,is_admin:true}});}const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind(id).first();if(!user)return json({error:"Аккаунт не найден"},404);if(user.is_banned)return json({error:"Аккаунт заблокирован администратором"},403);return json({user:{...user,is_admin:false}})}
+if(u.pathname.startsWith("/api/game/double/")||u.pathname==="/api/game/play")return json({error:"Старая версия игрового движка отключена. Обнови страницу казино."},410);if(!admin){const gate=await env.DB.prepare("SELECT is_banned FROM users WHERE id=?").bind(id).first();if(gate?.is_banned)return json({error:"Аккаунт заблокирован администратором"},403)}
+if(u.pathname==="/api/crash/state"&&req.method==="GET"){return json(await crashStateResponse(env,id));}
+if(u.pathname==="/api/crash/bet"&&req.method==="POST"){
+ const b=await req.json(),stake=Number(b.stake),rawAuto=b.autoCashout;
+ if(!Number.isSafeInteger(stake)||stake<20||stake>1000000)return json({error:"Ставка должна быть целым числом от 20 до 1 000 000 кредитов"},400);
+ const auto=rawAuto===null||rawAuto===undefined||rawAuto===""?null:Number(rawAuto);
+ if(auto!==null&&(!Number.isFinite(auto)||auto<1.01||auto>1000))return json({error:"Автозабор должен быть от ×1.01 до ×1000"},400);
+ const round=await currentCrashRound(env);if(round.phase!=="betting")return json({error:"Приём ставок закрыт. Поставь на следующий раунд."},409);
+ const user=await env.DB.prepare("SELECT balance,balance_locked,nickname,server_number,username FROM users WHERE id=?").bind(id).first();
+ if(!user)return json({error:"Аккаунт не найден"},404);if(user.balance_locked)return json({error:"Баланс временно заблокирован"},403);if(user.balance<stake)return json({error:"Недостаточно кредитов"},400);
+ const bid=crypto.randomUUID(),now=Date.now(),iso=new Date(now).toISOString();
+ await env.DB.batch([
+  env.DB.prepare("INSERT INTO crash_bets(id,round_id,user_id,nickname,server_number,stake,auto_cashout,status,created_at) SELECT ?,?,?,?,?,?,?,'active',? FROM crash_state WHERE id=1 AND round_id=? AND phase='betting' AND EXISTS(SELECT 1 FROM users WHERE id=? AND balance>=? AND balance_locked=0) ON CONFLICT(round_id,user_id) DO NOTHING").bind(bid,round.round_id,id,user.nickname||user.username||"Игрок",user.server_number,stake,auto,now,round.round_id,id,stake),
+  env.DB.prepare("UPDATE users SET balance=balance-?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 AND EXISTS(SELECT 1 FROM crash_bets WHERE id=? AND user_id=? AND status='active')").bind(stake,iso,id,stake,bid,id),
+  env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM crash_bets WHERE id=? AND user_id=?").bind("crash-stake:"+bid,id,-stake,"CRASH · ставка раунда "+round.round_id,iso,bid,id)
+ ]);
+ const own=await env.DB.prepare("SELECT id FROM crash_bets WHERE round_id=? AND user_id=?").bind(round.round_id,id).first();
+ if(!own)return json({error:"Не удалось принять ставку. Возможно, окно ставок уже закрылось или ставка в этом раунде уже сделана."},409);
+ return json(await crashStateResponse(env,id));
+}
+if(u.pathname==="/api/crash/cashout"&&req.method==="POST"){
+ const b=await req.json(),bid=String(b.betId||""),bet=await env.DB.prepare("SELECT * FROM crash_bets WHERE id=? AND user_id=?").bind(bid,id).first();
+ if(!bet)return json({error:"Ставка не найдена"},404);if(bet.status==="cashed")return json(await crashStateResponse(env,id));
+ const round=await currentCrashRound(env),now=Date.now();
+ if(round.round_id!==bet.round_id||round.phase!=="running"||now>=Number(round.crash_at_ms)||bet.status!=="active")return json({error:"Самолёт уже улетел — ставка проиграла."},409);
+ const mult=Math.max(1,Math.floor(Math.min(1000,Math.exp(Math.max(0,now-Number(round.flight_started_at))/7000))*100)/100),payout=Math.floor(Number(bet.stake)*mult),iso=new Date(now).toISOString();
+ await env.DB.batch([
+  env.DB.prepare("UPDATE crash_bets SET status='paying',cashout_multiplier=?,payout=?,settled_at=? WHERE id=? AND user_id=? AND status='active'").bind(mult,payout,now,bid,id),
+  env.DB.prepare("UPDATE users SET balance=balance+(SELECT payout FROM crash_bets WHERE id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM crash_bets WHERE id=? AND status='paying')").bind(bid,iso,id,bid),
+  env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM crash_bets WHERE id=? AND status='paying'").bind("crash-payout:"+bid,id,payout,"CRASH · забрано ×"+mult.toFixed(2),iso,bid),
+  env.DB.prepare("UPDATE crash_bets SET status='cashed' WHERE id=? AND status='paying'").bind(bid)
+ ]);
+ return json(await crashStateResponse(env,id));
+}
+if(u.pathname==="/api/me"&&req.method==="GET"){if(admin){const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind("admin").first();return json({user:{...user,is_admin:true}});}const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind(id).first();if(!user)return json({error:"Аккаунт не найден"},404);if(user.is_banned)return json({error:"Аккаунт заблокирован администратором"},403);return json({user:{...user,is_admin:false}})}
 
 if(u.pathname==="/api/game/double/active"&&req.method==="GET"){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS double_sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL)").run();
