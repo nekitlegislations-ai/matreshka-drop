@@ -526,7 +526,7 @@ function drawDoubleActive(row){
  $('doublePayout').textContent=fmt(row.current_payout)+' DROP';
  const marks=[...$('doubleTrack').children];
  marks.forEach((el,i)=>{const level=2**i;el.classList.toggle('passed',level<mult);el.classList.toggle('current',level===mult)});
- $('gameControls').innerHTML='<div class="double-actions"><button class="double-risk" id="doubleRisk" onclick="stepDouble()">РИСКНУТЬ · ×'+fmt(mult*2)+'</button><button class="double-cash" id="doubleCash" onclick="cashoutDouble()">ЗАБРАТЬ '+fmt(row.current_payout)+' DROP</button></div>';
+ $('gameControls').innerHTML='<div class="double-actions"><button class="double-risk" id="doubleRisk" onclick="stepDouble()" '+(row.step>=20?'disabled':'')+'>'+(row.step>=20?'ЛИМИТ ДОСТИГНУТ':'РИСКНУТЬ · ×'+fmt(mult*2))+'</button><button class="double-cash" id="doubleCash" onclick="cashoutDouble()">ЗАБРАТЬ '+fmt(row.current_payout)+' DROP</button></div>';
  $('gameResult').innerHTML='<div class="premium-result win"><small>ВЫПЛАТА ДОСТУПНА</small><strong>'+fmt(row.current_payout)+' DROP</strong><span>Множитель ×'+mult+' · можно забрать сейчас или продолжить.</span></div>';
 }
 async function startDouble(){
