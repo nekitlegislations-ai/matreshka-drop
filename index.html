@@ -204,7 +204,7 @@ function flipCoin(choice){
 }
 function playRound(){startGame()}
 async function openAdmin(){try{const data=await api('/api/admin');showPage('admin');$('admin').querySelector('.empty').textContent='Доступ подтверждён. Игроков: '+data.users_count+'.'}catch(e){toast(e.message)}}
-function logout(){initData='';player=null;guestMode=false;$('main').classList.add('hidden');$('nav').classList.add('hidden');$('auth').classList.remove('hidden');$('loginBtn').disabled=false;$('loginBtn').textContent='Продолжить через Telegram';showPage('home')}
+function logout(){initData='';player=null;guestMode=false;$('main').classList.add('hidden');$('nav').classList.add('hidden');$('auth').style.display='';$('auth').classList.remove('hidden');$('loginBtn').disabled=false;$('loginBtn').textContent='Продолжить через Telegram';showPage('home')}
 function toggleMotion(btn){const i=btn.querySelector('i');const on=i.textContent==='Выкл.';i.textContent=on?'Вкл.':'Выкл.';document.body.classList.toggle('no-motion',!on)}
 if(tg?.initData){$('loginBtn').textContent='Войти через Telegram';login()}else{$('loginBtn').textContent='Открыть в Telegram'}
 </script></body></html>
