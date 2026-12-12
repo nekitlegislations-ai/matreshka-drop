@@ -18,17 +18,33 @@ jobs:
           node-version: 22
       - name: Install Wrangler
         run: npm install --global wrangler
-      - name: Configure D1 database
+      - name: Find or create D1 database
+        id: d1
         env:
-          D1_DATABASE_ID: ${{ secrets.CF_D1_DATABASE_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          test -n "$D1_DATABASE_ID" || (echo "Missing GitHub secret CF_D1_DATABASE_ID" && exit 1)
-          sed -i "s/REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID/$D1_DATABASE_ID/" wrangler.toml
+          test -n "$CF_API_TOKEN" || (echo "Missing CF_API_TOKEN" && exit 1)
+          test -n "$ACCOUNT_ID" || (echo "Missing CLOUDFLARE_ACCOUNT_ID" && exit 1)
+          RESPONSE=$(curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/d1/database?name=matreshka-drop-db")
+          DB_ID=$(echo "$RESPONSE" | jq -r '.result[] | select(.name=="matreshka-drop-db") | .uuid' | head -n1)
+          if [ -z "$DB_ID" ]; then
+            RESPONSE=$(curl -fsS -X POST -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data '{"name":"matreshka-drop-db"}' "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/d1/database")
+            DB_ID=$(echo "$RESPONSE" | jq -r '.result.uuid // empty')
+          fi
+          test -n "$DB_ID" || (echo "Could not find/create D1 database. Check D1 Edit permission on CF_API_TOKEN." && exit 1)
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+          sed -i "s/REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID/$DB_ID/" wrangler.toml
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+      - name: Apply D1 schema
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler d1 execute matreshka-drop-db --remote --file=schema.sql
       - name: Configure Worker secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -36,7 +52,10 @@ jobs:
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
-          test -n "$AUTH_SECRET" || (echo "Missing GitHub secret AUTH_SECRET" && exit 1)
-          test -n "$ADMIN_PASSWORD" || (echo "Missing GitHub secret ADMIN_PASSWORD" && exit 1)
+          if [ -z "$AUTH_SECRET" ]; then AUTH_SECRET=$(openssl rand -hex 32); fi
           printf '%s' "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET
-          printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD
+          if [ -n "$ADMIN_PASSWORD" ]; then
+            printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD
+          else
+            echo "ADMIN_PASSWORD is not set; administrator login remains disabled until configured."
+          fi
