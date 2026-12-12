@@ -1,4 +1,4 @@
-name = "matreshka-drop-api"
+name = "matreshka-drop"
 main = "worker.js"
 compatibility_date = "2026-12-13"
 
