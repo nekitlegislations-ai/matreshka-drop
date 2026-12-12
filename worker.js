@@ -23,7 +23,8 @@ async function authUser(request,env){
   const header=request.headers.get("Authorization")||"";if(!header.startsWith("tma "))throw new Error("Please sign in with Telegram");
   const tg=await verifyInitData(header.slice(4),env.BOT_TOKEN);
   const id=String(tg.id),now=new Date().toISOString();
-  const created=await env.DB.prepare("INSERT OR IGNORE INTO users (id, username, first_name, last_name, photo_url, balance, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1000, ?, ?)").bind(id,tg.username||null,tg.first_name||"Игрок",tg.last_name||null,tg.photo_url||null,now,now).run();\n  if(created.meta&&created.meta.changes===1)await env.DB.prepare("INSERT INTO transactions (id,user_id,type,amount,description,created_at) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),id,"topup",1000,"Стартовое начисление DROP",now).run();
+  const created=await env.DB.prepare("INSERT OR IGNORE INTO users (id, username, first_name, last_name, photo_url, balance, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1000, ?, ?)").bind(id,tg.username||null,tg.first_name||"Игрок",tg.last_name||null,tg.photo_url||null,now,now).run();
+  if(created.meta&&created.meta.changes===1)await env.DB.prepare("INSERT INTO transactions (id,user_id,type,amount,description,created_at) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),id,"topup",1000,"Стартовое начисление DROP",now).run();
   await env.DB.prepare("UPDATE users SET username=?, first_name=?, last_name=?, photo_url=?, updated_at=? WHERE id=?").bind(tg.username||null,tg.first_name||"Игрок",tg.last_name||null,tg.photo_url||null,now,id).run();
   const user=await env.DB.prepare("SELECT id,username,first_name,last_name,photo_url,balance FROM users WHERE id=?").bind(id).first();
   return {...user,is_admin:!!env.ADMIN_ID&&id===String(env.ADMIN_ID)};
