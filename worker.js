@@ -93,8 +93,8 @@ async function handle(request,env){
       }
       if(url.pathname==="/api/support/tickets"&&request.method==="POST"){
         const body=await request.json(),message=String(body.message||"").trim(),photo=body.photo||null;
-        if(!message&&!photo)return json({error:"Опиши проблему или прикрепи скриншот."},400);
-        const now=new Date().toISOString(),title=(message||"Скриншот").slice(0,72);
+        
+        const now=new Date().toISOString(),title="Заявка";
         const made=await env.DB.prepare("INSERT INTO support_tickets (user_id,title,status,created_at,updated_at) VALUES (?,?, 'open', ?, ?)").bind(id,title,now,now).run();
         const ticketId=made.meta?.last_row_id;
         if(!ticketId)return json({error:"Не удалось создать заявку."},500);
