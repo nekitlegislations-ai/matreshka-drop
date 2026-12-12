@@ -23,6 +23,56 @@ async function saveMessage(env,ticket,sender,role,message,photo,now){let stored=
 async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/health")return json({ok:true,service:"matreshka-drop-api"});if(!u.pathname.startsWith("/api/"))return json({error:"Not found"},404);try{if(!env.DB)throw Error("Не подключена база D1");await schema(env);if(req.method==="POST"&&u.pathname==="/api/auth"){const b=await req.json(),server=String(b.server||"").trim(),nickname=String(b.nickname||"").trim();if(!/^\d{1,6}$/.test(server))throw Error("Введи номер сервера цифрами");if(!/^[A-Za-zА-Яа-яЁё0-9_]{2,32}$/.test(nickname))throw Error("Ник: 2–32 символа, буквы, цифры или подчёркивание");if(server==="150"&&nickname.toLocaleLowerCase("ru-RU")==="admins")return json({error:"Это имя зарезервировано для входа администратора"},403);const id="rp:"+server+":"+nickname.toLocaleLowerCase("ru-RU"),now=new Date().toISOString();const made=await env.DB.prepare("INSERT OR IGNORE INTO users(id,username,first_name,balance,created_at,updated_at,server_number,nickname) VALUES(?,?,?,0,?,?,?,?)").bind(id,nickname,nickname,now,now,server,nickname).run();await env.DB.prepare("UPDATE users SET username=?,first_name=?,server_number=?,nickname=?,updated_at=? WHERE id=?").bind(nickname,nickname,server,nickname,now,id).run();const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname FROM users WHERE id=?").bind(id).first();return json({user,token:await token({sub:id,role:"player",exp:0},env)})}
 if(req.method==="POST"&&u.pathname==="/api/admin/login"){if(!env.ADMIN_PASSWORD||!env.AUTH_SECRET)throw Error("Админ-вход ещё не настроен в Cloudflare");const b=await req.json();if(String(b.server||"").trim()!=="150"||String(b.nickname||"").trim().toLocaleLowerCase("ru-RU")!=="admins")return json({error:"Доступ только для аккаунта 150 / Admins"},403);const a=enc.encode(String(b.password||"")),z=enc.encode(env.ADMIN_PASSWORD);let d=a.length^z.length;for(let i=0;i<Math.max(a.length,z.length);i++)d|=(a[i]||0)^(z[i]||0);if(d)return json({error:"Неверный пароль администратора"},401);return json({token:await token({sub:"admin",role:"admin"},env),user:{id:"admin",first_name:"Администратор",username:"admin",is_admin:true}})}
 const s=await session(req,env),admin=s.role==="admin",id=String(s.sub);if(!admin){const gate=await env.DB.prepare("SELECT is_banned FROM users WHERE id=?").bind(id).first();if(gate?.is_banned)return json({error:"Аккаунт заблокирован администратором"},403)}if(u.pathname==="/api/me"&&req.method==="GET"){if(admin){const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind("admin").first();return json({user:{...user,is_admin:true}});}const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind(id).first();if(!user)return json({error:"Аккаунт не найден"},404);if(user.is_banned)return json({error:"Аккаунт заблокирован администратором"},403);return json({user:{...user,is_admin:false}})}
+
+if(u.pathname==="/api/game/double/start"&&req.method==="POST"){
+ const b=await req.json(),stake=Number(b.stake),sid=String(b.sessionId||"");
+ if(!Number.isSafeInteger(stake)||stake<20||stake>1000000)return json({error:"Ставка должна быть от 20 до 1 000 000 DROP"},400);
+ if(!/^[a-f0-9-]{36}$/i.test(sid))return json({error:"Некорректный номер игры"},400);
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS double_sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL)").run();
+ const prior=await env.DB.prepare("SELECT * FROM double_sessions WHERE id=?").bind(sid).first();
+ if(prior){if(prior.user_id!==id)return json({error:"Игра уже существует"},409);return json({session:prior,replayed:true,balance:(await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first())?.balance??0})}
+ const user=await env.DB.prepare("SELECT balance,balance_locked FROM users WHERE id=?").bind(id).first();
+ if(!user)return json({error:"Аккаунт не найден"},404);
+ if(user.balance_locked)return json({error:"Баланс временно заблокирован"},403);
+ if(user.balance<stake)return json({error:"Недостаточно DROP"},400);
+ const now=new Date().toISOString();
+ await env.DB.batch([
+  env.DB.prepare("INSERT INTO double_sessions(id,user_id,stake,current_payout,step,status,created_at) SELECT ?,?,?,?,0,'active',? FROM users WHERE id=? AND balance>=? AND balance_locked=0 ON CONFLICT(id) DO NOTHING").bind(sid,id,stake,stake,now,id,stake),
+  env.DB.prepare("UPDATE users SET balance=balance-?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 AND EXISTS(SELECT 1 FROM double_sessions WHERE id=? AND user_id=? AND status='active')").bind(stake,now,id,stake,sid,id),
+  env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM double_sessions WHERE id=? AND user_id=?").bind("double-start:"+sid,id,-stake,"DOUBLE UP · ставка "+stake+" DROP",now,sid,id)
+ ]);
+ const sessionRow=await env.DB.prepare("SELECT * FROM double_sessions WHERE id=? AND user_id=?").bind(sid,id).first();
+ const current=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
+ if(!sessionRow)return json({error:"Не удалось начать раунд"},409);
+ return json({session:sessionRow,balance:current?.balance??0});
+}
+if(u.pathname==="/api/game/double/step"&&req.method==="POST"){
+ const b=await req.json(),sid=String(b.sessionId||"");
+ const row=await env.DB.prepare("SELECT * FROM double_sessions WHERE id=? AND user_id=?").bind(sid,id).first();
+ if(!row)return json({error:"Раунд не найден"},404);
+ if(row.status!=="active")return json({session:row,continued:false});
+ if(row.step>=20)return json({error:"Достигнут предел раунда. Забери выигрыш."},409);
+ const won=crypto.getRandomValues(new Uint32Array(1))[0]<2061584302;
+ await env.DB.prepare("UPDATE double_sessions SET current_payout=CASE WHEN ?=1 THEN current_payout*2 ELSE 0 END,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END WHERE id=? AND user_id=? AND status='active'").bind(won?1:0,won?1:0,sid,id).run();
+ const updated=await env.DB.prepare("SELECT * FROM double_sessions WHERE id=? AND user_id=?").bind(sid,id).first();
+ return json({session:updated,continued:updated?.status==="active",won:!!won,probability:48});
+}
+if(u.pathname==="/api/game/double/cashout"&&req.method==="POST"){
+ const b=await req.json(),sid=String(b.sessionId||"");
+ const row=await env.DB.prepare("SELECT * FROM double_sessions WHERE id=? AND user_id=?").bind(sid,id).first();
+ if(!row)return json({error:"Раунд не найден"},404);
+ if(row.status!=="active")return json({error:"Забрать можно только активный выигрыш"},409);
+ const now=new Date().toISOString();
+ await env.DB.batch([
+  env.DB.prepare("UPDATE double_sessions SET status='paying' WHERE id=? AND user_id=? AND status='active'").bind(sid,id),
+  env.DB.prepare("UPDATE users SET balance=balance+(SELECT current_payout FROM double_sessions WHERE id=? AND user_id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM double_sessions WHERE id=? AND user_id=? AND status='paying')").bind(sid,id,now,id,sid,id),
+  env.DB.prepare("UPDATE double_sessions SET status='cashed' WHERE id=? AND user_id=? AND status='paying'").bind(sid,id),
+  env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',current_payout,? ,? FROM double_sessions WHERE id=? AND user_id=? AND status='cashed'").bind("double-cashout:"+sid,id,"DOUBLE UP · забрано "+row.current_payout+" DROP · ×"+(row.current_payout/row.stake),now,sid,id)
+ ]);
+ const updated=await env.DB.prepare("SELECT * FROM double_sessions WHERE id=? AND user_id=?").bind(sid,id).first();
+ const current=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
+ return json({session:updated,balance:current?.balance??0,payout:row.current_payout});
+}
 if(u.pathname==="/api/game/play"&&req.method==="POST"){
 
 const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),roundId=String(b.roundId||"");
