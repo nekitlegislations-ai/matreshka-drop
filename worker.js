@@ -25,6 +25,7 @@ if(req.method==="POST"&&u.pathname==="/api/admin/login"){if(!env.ADMIN_PASSWORD|
 const s=await session(req,env),admin=s.role==="admin",id=String(s.sub);if(!admin){const gate=await env.DB.prepare("SELECT is_banned FROM users WHERE id=?").bind(id).first();if(gate?.is_banned)return json({error:"Аккаунт заблокирован администратором"},403)}if(u.pathname==="/api/me"&&req.method==="GET"){if(admin){const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind("admin").first();return json({user:{...user,is_admin:true}});}const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind(id).first();if(!user)return json({error:"Аккаунт не найден"},404);if(user.is_banned)return json({error:"Аккаунт заблокирован администратором"},403);return json({user:{...user,is_admin:false}})}
 
 if(u.pathname==="/api/game/double/active"&&req.method==="GET"){
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS double_sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL)").run();
  const row=await env.DB.prepare("SELECT * FROM double_sessions WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1").bind(id).first();
  return json({session:row||null});
 }
