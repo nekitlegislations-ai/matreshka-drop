@@ -367,7 +367,7 @@ header{position:relative;z-index:4}
 <div class="slot-machine slot-cyan"><div class="slot-top">CRASH</div><div class="slot-reels"><i>🚀</i><i>2.48×</i><i>↗</i></div><div class="slot-controls"><b></b><b></b><b></b></div></div>
 <div class="slot-machine slot-main"><div class="slot-top">MINES</div><div class="slot-reels"><i>◆</i><i>💎</i><i>◆</i></div><div class="slot-controls"><b></b><b></b><b></b></div></div>
 <div class="slot-machine slot-pink"><div class="slot-top">ОРЁЛ ИЛИ РЕШКА</div><div class="slot-reels"><i>🪙</i><i>М</i><i>🪙</i></div><div class="slot-controls"><b></b><b></b><b></b></div></div></div><div class="casino-floor-glow"></div></div>
-<div class="lobby-heading"><div><h2>Наши игры</h2></div><button class="text-link" onclick="showPage('games')">Все игры ↗</button></div>
+<div class="lobby-heading"><div><h2>Наши игры</h2></div></div>
 <div class="feature-grid">
 <button class="feature-card color-crash" onclick="openGame('crash')"><div class="feature-art crash-art"><div class="game-emoji">🚀</div><b>2.48×</b><span>↗</span></div><div class="feature-meta"><h3>CRASH</h3><p>Успей забрать до обвала.</p></div></button>
 <button class="feature-card color-mines" onclick="openGame('mines')"><div class="feature-art mines-art"><div class="gem-grid"><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i></div></div><div class="feature-meta"><h3>MINES</h3><p>Чувствуй риск. Ищи алмазы.</p></div></button>
@@ -668,4 +668,12 @@ header{height:74px;padding:0 4px 17px;border-bottom:1px solid #ffffff14;margin-b
 #games .games-feature-grid .feature-meta p{font-size:10px;line-height:1.6;color:#b9adb4;margin:0}
 #games .games-feature-grid .feature-card:hover{transform:translateY(-5px);border-color:#e2c17c;box-shadow:0 22px 42px #000b,0 0 20px #c39b5130}
 @media(max-width:680px){#games .games-feature-grid{grid-template-columns:1fr;gap:12px}#games .games-feature-grid .feature-card{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:12px;padding:9px}#games .games-feature-grid .feature-art{height:116px;margin:0}#games .games-feature-grid .feature-meta{padding:8px}#games .games-feature-grid .feature-meta h3{font-size:14px}}
+</style>
+<style>
+/* Clean, visual-first casino interface: remove explanatory copy from game areas */
+#home .feature-meta p,
+#games .games-feature-grid .feature-meta p,
+#games .games-page-heading p,
+#game #gameDesc,
+#game .game-screen>p{display:none!important}
 </style>
