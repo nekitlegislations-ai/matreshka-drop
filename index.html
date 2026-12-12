@@ -126,6 +126,15 @@ html,body{background:#09070f}body{background:radial-gradient(ellipse at 82% 4%,#
 .crash-scene.crashed .crash-plane{animation:planeCrash .5s ease-in forwards}
 @keyframes planeCrash{to{transform:translate(-50%,-50%) rotate(70deg) scale(.5);opacity:0}}
 @media(max-width:480px){.crash-scene{height:330px}.crash-plane{font-size:30px}.crash-cashout-panel strong{font-size:16px}}
+
+/* Crash: visible animated aircraft and responsive flight motion */
+.crash-plane{width:78px;height:56px;display:grid;place-items:center;z-index:9;will-change:left,top,transform;filter:drop-shadow(0 0 10px #d4a0ff) drop-shadow(0 5px 8px #0009)}
+.crash-plane svg{display:block;width:100%;height:100%;overflow:visible;animation:planeEngine .22s ease-in-out infinite alternate}
+.crash-plane:after{right:60px;top:29px;width:62px;height:4px;opacity:.9;background:linear-gradient(90deg,transparent,#a96bff,#e6c6ff);filter:blur(3px)}
+@keyframes planeEngine{from{translate:0 1px}to{translate:0 -1px}}
+.crash-scene.crashed .crash-plane{animation:planeCrash .55s ease-in forwards}
+.crash-cashout-panel strong{font-size:clamp(16px,4vw,22px)}
+#crashCashout:not(:disabled){cursor:pointer}
 </style></head>
 <body><div id="app">
 <section id="auth"><div class="auth-card"><div class="logo-mark"><img class="m-symbol" src="https://whatsism.com/uploads/posts/2024-08/1722857194_matreshka.png" alt="Знак MATRESHKA DROP" loading="eager"></div><div class="eyebrow">CASINO</div><h1>MATRESHKA DROP</h1><p>Игровое пространство DROP</p><button class="primary" id="loginBtn" onclick="login()">Продолжить через Telegram</button><button class="back" style="width:100%;margin-top:10px" onclick="guestLogin()">Войти без авторизации</button><div class="auth-note">Можно войти как гость без привязки Telegram</div></div></section>
@@ -169,21 +178,65 @@ function adjustStake(factor){const el=$('stake');const n=Math.max(10,Math.floor(
 function startGame(){const stake=Math.floor(Number($('stake').value));if(!Number.isFinite(stake)||stake<10){toast('Минимальная ставка — 10 DROP');return}if(stake>currentBalance()){toast('Недостаточно DROP');return}if(gameState.timer){clearInterval(gameState.timer);clearTimeout(gameState.timer)}gameState={active:true,stake,multiplier:1,crashAt:1.15+Math.random()*4.4,timer:null,mines:[],opened:[],roundNet:0};setCurrentBalance(currentBalance()-stake);$('gameResult').textContent='Раунд идёт. Удачи!';if(currentGame==='crash')startCrash();else if(currentGame==='mines')startMines();else startCoin()}
 function renderCrashHistory(){const host=$('crashHistory');if(!host)return;const chips=crashRounds.slice(0,8).map(n=>'<b class="'+(n>=2?'gold':n>=1.5?'blue':'')+'">'+Number(n).toFixed(2)+'×</b>').join('');host.innerHTML='<span class="history-label">ПОСЛЕДНИЕ РАУНДЫ</span><div class="history-chips">'+(chips||'<b>ПЕРВЫЙ РАУНД</b>')+'</div>'}
 function startCrash(){
- $('gameBoard').innerHTML='<div class="crash-history" id="crashHistory"></div><div class="crash-scene" id="crashScene"><div class="crash-stars"></div><div class="crash-moon"></div><div class="crash-cloud cloud-a"></div><div class="crash-cloud cloud-b"></div><div class="crash-mountains"></div><div class="crash-forest forest-back"></div><div class="crash-forest forest-front"></div><svg class="crash-flight-svg" viewBox="0 0 1000 420" preserveAspectRatio="none"><defs><linearGradient id="crashLineGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#7bdaff"/><stop offset="55%" stop-color="#bd83ff"/><stop offset="100%" stop-color="#ffe19a"/></linearGradient><linearGradient id="crashAreaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bd83ff" stop-opacity=".7"/><stop offset="100%" stop-color="#bd83ff" stop-opacity="0"/></linearGradient></defs><path id="crashFlightGlow" class="crash-flight-glow" d="M70 330"/><path id="crashFlightFill" class="crash-flight-fill" d="M70 330 L70 330 L70 330 Z"/><path id="crashFlightLine" class="crash-flight-line" d="M70 330"/></svg><div class="crash-plane" id="crashPlane">✈</div><div class="crash-countdown" id="crashCountdown">3</div><div class="countdown-caption" id="crashCaption">ПРИГОТОВЬСЯ К ПОЛЁТУ</div><div class="crash-flight-value" id="crashValue">1.00×</div></div><div class="crash-cashout-panel"><div><small>ТВОЙ ВЫИГРЫШ СЕЙЧАС</small><strong id="crashPayout">'+fmt(gameState.stake)+' DROP</strong></div><div class="cashout-mult" id="crashMult">×1.00</div></div><div class="crash-track"><i id="crashProgress"></i></div><div class="crash-status" id="crashStatus">Самолёт готовится к взлёту</div>';
+ $('gameBoard').innerHTML='<div class="crash-history" id="crashHistory"></div><div class="crash-scene" id="crashScene"><div class="crash-stars"></div><div class="crash-moon"></div><div class="crash-cloud cloud-a"></div><div class="crash-cloud cloud-b"></div><div class="crash-mountains"></div><div class="crash-forest forest-back"></div><div class="crash-forest forest-front"></div><svg class="crash-flight-svg" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="crashLineGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#7bdaff"/><stop offset="55%" stop-color="#bd83ff"/><stop offset="100%" stop-color="#ffe19a"/></linearGradient><linearGradient id="crashAreaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bd83ff" stop-opacity=".7"/><stop offset="100%" stop-color="#bd83ff" stop-opacity="0"/></linearGradient></defs><path id="crashFlightGlow" class="crash-flight-glow" d="M70 330"/><path id="crashFlightFill" class="crash-flight-fill" d="M70 330 L70 330 L70 330 Z"/><path id="crashFlightLine" class="crash-flight-line" d="M70 330"/></svg><div class="crash-plane" id="crashPlane" aria-label="Самолёт"><svg viewBox="0 0 120 70" role="img" aria-hidden="true"><defs><linearGradient id="planeMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff5ff"/><stop offset=".48" stop-color="#d7b4ff"/><stop offset="1" stop-color="#8f56d1"/></linearGradient></defs><path d="M7 36 48 29 70 5Q74 1 77 5L70 28 105 22Q114 21 116 27L117 31 73 42 61 63Q58 68 54 65L56 45 18 51 8 45 39 38Z" fill="url(#planeMetal)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="m18 36 33-5 8-7-2 10-35 7Z" fill="#fff" opacity=".45"/><path d="M4 35 0 33M4 40 0 42" stroke="#d7a4ff" stroke-width="3" stroke-linecap="round"/></svg></div><div class="crash-countdown" id="crashCountdown">3</div><div class="countdown-caption" id="crashCaption">ПРИГОТОВЬСЯ К ПОЛЁТУ</div><div class="crash-flight-value" id="crashValue">1.00×</div></div><div class="crash-cashout-panel"><div><small>ВЫПЛАТА ПРИ ВЫВОДЕ СЕЙЧАС</small><strong id="crashPayout">'+fmt(gameState.stake)+' DROP</strong></div><div class="cashout-mult" id="crashMult">×1.00</div></div><div class="crash-track"><i id="crashProgress"></i></div><div class="crash-status" id="crashStatus">Самолёт готовится к взлёту</div>';
  $('gameControls').innerHTML='<button class="primary" id="crashCashout" onclick="cashoutCrash()" disabled>ЗАБРАТЬ ВЫИГРЫШ</button>';
  renderCrashHistory();
  const scene=$('crashScene'),plane=$('crashPlane'),count=$('crashCountdown'),caption=$('crashCaption'),value=$('crashValue'),status=$('crashStatus'),cash=$('crashCashout');
- let flightStart=Date.now()+3000,flightStarted=false;gameState.multiplier=1;
- const updateFlight=()=>{const progress=Math.min(1,Math.log(Math.max(1,gameState.multiplier))/Math.log(Math.max(1.001,gameState.crashAt)));const x=70+progress*820,y=330-progress*260,c1x=70+progress*220,c1y=330-progress*12,c2x=70+progress*560,c2y=330-progress*225;const d='M70 330 C '+c1x+' '+c1y+' '+c2x+' '+c2y+' '+x+' '+y;const line=$('crashFlightLine'),glow=$('crashFlightGlow'),fill=$('crashFlightFill');if(line)line.setAttribute('d',d);if(glow)glow.setAttribute('d',d);if(fill)fill.setAttribute('d',d+' L '+x+' 390 L 70 390 Z');if(plane){plane.style.left=(x/10)+'%';plane.style.top=(y/4.2)+'%'}};
- gameState.timer=setInterval(()=>{if(!gameState.active)return;if(Date.now()<flightStart){if(count)count.textContent=String(Math.max(1,Math.ceil((flightStart-Date.now())/1000)));return}if(!flightStarted){flightStarted=true;if(count)count.style.display='none';if(caption)caption.textContent='ВЗЛЁТ! ЗАБИРАЙ В ЛЮБОЙ МОМЕНТ';if(status)status.textContent='Самолёт в воздухе — множитель растёт каждую секунду';if(cash)cash.disabled=false}
- const elapsed=(Date.now()-flightStart)/1000;gameState.multiplier=Math.exp(elapsed*0.16);const mult=gameState.multiplier,payout=Math.floor(gameState.stake*mult);
- if(count)count.style.display='none';if(caption)caption.textContent='НАЖМИ «ЗАБРАТЬ», ЧТОБЫ ЗАФИКСИРОВАТЬ ВЫИГРЫШ';if(value)value.textContent=mult.toFixed(2)+'×';
- const payoutEl=$('crashPayout');if(payoutEl)payoutEl.textContent=fmt(payout)+' DROP';const multEl=$('crashMult');if(multEl)multEl.textContent='×'+mult.toFixed(2);if(cash)cash.textContent='ЗАБРАТЬ '+fmt(payout)+' DROP';
- const p=$('crashProgress');if(p)p.style.width=Math.min(100,mult/gameState.crashAt*100)+'%';updateFlight();if(mult>2.5&&value)value.classList.add('hot');
- if(mult>=gameState.crashAt){if(scene)scene.classList.add('crashed');if(status)status.textContent='КРАШ! Самолёт разбился на '+gameState.crashAt.toFixed(2)+'×';finishGame(-gameState.stake,'Краш · обвал на '+gameState.crashAt.toFixed(2)+'×')}
- },50);
+ const flightStart=Date.now()+3000;gameState.crashFlightStart=flightStart;gameState.multiplier=1;
+ const updateFlight=mult=>{
+  const progress=Math.max(0,Math.min(1,Math.log(Math.max(1,mult))/Math.log(Math.max(1.001,gameState.crashAt))));
+  const x=70+progress*820,y=330-progress*260,c1x=70+progress*220,c1y=330-progress*12,c2x=70+progress*560,c2y=330-progress*225;
+  const d='M70 330 C '+c1x+' '+c1y+' '+c2x+' '+c2y+' '+x+' '+y;
+  const line=$('crashFlightLine'),glow=$('crashFlightGlow'),fill=$('crashFlightFill');
+  if(line)line.setAttribute('d',d);if(glow)glow.setAttribute('d',d);if(fill)fill.setAttribute('d',d+' L '+x+' 390 L 70 390 Z');
+  if(plane){plane.style.left=(x/10)+'%';plane.style.top=(y/4.2)+'%';plane.style.transform='translate(-50%,-50%) rotate('+(-22-progress*13)+'deg)'}
+ };
+ gameState.timer=setInterval(()=>{
+  if(!gameState.active)return;
+  const now=Date.now();
+  if(now<flightStart){if(count)count.textContent=String(Math.max(1,Math.ceil((flightStart-now)/1000)));return}
+  if(count)count.style.display='none';
+  if(cash)cash.disabled=false;
+  if(caption)caption.textContent='НАЖМИ «ЗАБРАТЬ», ЧТОБЫ ЗАФИКСИРОВАТЬ ВЫИГРЫШ';
+  const elapsed=(now-flightStart)/1000;
+  const mult=Math.exp(elapsed*.18);
+  if(mult>=gameState.crashAt){
+   gameState.multiplier=gameState.crashAt;updateFlight(gameState.crashAt);
+   if(value){value.textContent=gameState.crashAt.toFixed(2)+'×';value.classList.add('hot')}
+   if(scene)scene.classList.add('crashed');
+   if(status)status.textContent='КРАШ! Самолёт упал на '+gameState.crashAt.toFixed(2)+'×';
+   if(cash){cash.disabled=true;cash.textContent='РАУНД ЗАВЕРШЁН'}
+   finishGame(-gameState.stake,'Краш · обвал на '+gameState.crashAt.toFixed(2)+'×');return;
+  }
+  gameState.multiplier=mult;
+  const payout=Math.floor(gameState.stake*mult);
+  if(value)value.textContent=mult.toFixed(2)+'×';
+  const payoutEl=$('crashPayout');if(payoutEl)payoutEl.textContent=fmt(payout)+' DROP';
+  const multEl=$('crashMult');if(multEl)multEl.textContent='×'+mult.toFixed(2);
+  if(cash)cash.textContent='ЗАБРАТЬ '+fmt(payout)+' DROP';
+  const progress=$('crashProgress');if(progress)progress.style.width=Math.min(100,(mult-1)/(gameState.crashAt-1)*100)+'%';
+  updateFlight(mult);
+  if(mult>2.5&&value)value.classList.add('hot');
+  if(status)status.textContent='САМОЛЁТ В ПОЛЁТЕ · ВЫВОД ДОСТУПЕН';
+ },30);
 }
-function cashoutCrash(){if(!gameState.active||currentGame!=='crash'||gameState.multiplier<1)return;const payout=Math.floor(gameState.stake*gameState.multiplier),net=payout-gameState.stake,cash=$('crashCashout'),status=$('crashStatus');if(cash){cash.disabled=true;cash.textContent='ВЫИГРЫШ ЗАФИКСИРОВАН'}if(status)status.textContent='ЗАБРАНО НА ×'+gameState.multiplier.toFixed(2)+' · '+fmt(payout)+' DROP';finishGame(net,'Краш · забрал на '+gameState.multiplier.toFixed(2)+'×')}
+function cashoutCrash(){
+ if(!gameState.active||currentGame!=='crash'||Date.now()<gameState.crashFlightStart)return;
+ const liveMultiplier=Math.exp(((Date.now()-gameState.crashFlightStart)/1000)*.18);
+ if(liveMultiplier>=gameState.crashAt){
+  gameState.multiplier=gameState.crashAt;
+  const scene=$('crashScene'),status=$('crashStatus'),cash=$('crashCashout');
+  if(scene)scene.classList.add('crashed');if(status)status.textContent='КРАШ! Самолёт упал на '+gameState.crashAt.toFixed(2)+'×';
+  if(cash){cash.disabled=true;cash.textContent='РАУНД ЗАВЕРШЁН'}
+  finishGame(-gameState.stake,'Краш · обвал на '+gameState.crashAt.toFixed(2)+'×');return;
+ }
+ gameState.multiplier=liveMultiplier;
+ const payout=Math.floor(gameState.stake*liveMultiplier),net=payout-gameState.stake;
+ const cash=$('crashCashout'),status=$('crashStatus');
+ if(cash){cash.disabled=true;cash.textContent='ВЫИГРЫШ ЗАФИКСИРОВАН'}
+ if(status)status.textContent='ЗАБРАНО НА ×'+liveMultiplier.toFixed(2)+' · '+fmt(payout)+' DROP';
+ finishGame(net,'Краш · забрал на '+liveMultiplier.toFixed(2)+'×');
+}
 function startMines(){gameState.mines=[];const mineCount=Math.max(1,Math.min(24,Number($('mineCount')?.value)||5));while(gameState.mines.length<mineCount){const n=Math.floor(Math.random()*25);if(!gameState.mines.includes(n))gameState.mines.push(n)}$('gameControls').innerHTML='<button class="primary" onclick="cashoutMines()" disabled id="mineCashout">Забрать ×1.00</button>'+'<button class="back" onclick="showPage(\'games\')">В игры</button>';renderMines()}
 function renderMines(){const safe=gameState.opened.length;const mult=safe?((1+safe*0.22+safe*safe*0.035).toFixed(2)):'1.00';gameState.multiplier=Number(mult);$('gameBoard').innerHTML='<div class="mines-head"><span>БЕЗОПАСНЫЕ КЛЕТКИ <b>'+safe+'</b></span><span>МНОЖИТЕЛЬ <b>'+mult+'×</b></span></div><div class="mine-grid">'+Array.from({length:25},(_,i)=>{const opened=gameState.opened.includes(i),mine=gameState.mines.includes(i);return '<button class="mine-cell '+(opened?'open':'')+'" '+(opened||!gameState.active?'disabled':'')+' onclick="pickMine('+i+')">'+(opened?'<span class="gem-icon">◆</span>':'<span class="tile-mark">✦</span>')+'</button>'}).join('')+'</div><div class="mines-foot">ОТКРЫВАЙ КЛЕТКИ · ЗАБИРАЙ В ЛЮБОЙ МОМЕНТ</div>';const cashout=$('mineCashout');if(cashout){cashout.disabled=safe===0;cashout.textContent='Забрать ×'+mult+' · '+fmt(Math.floor(gameState.stake*gameState.multiplier))+' DROP'}}
 function pickMine(i){if(!gameState.active||gameState.opened.includes(i))return;if(gameState.mines.includes(i)){document.querySelectorAll('.mine-cell').forEach((el,n)=>{if(gameState.mines.includes(n)){el.textContent='✹';el.classList.add('boom')}else{el.textContent='◆';el.classList.add('open')}el.disabled=true});finishGame(-gameState.stake,'Мины · подорвался');return}gameState.opened.push(i);renderMines()}
