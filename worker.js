@@ -93,16 +93,20 @@ async function handle(request,env){
       }
       if(url.pathname==="/api/support/tickets"&&request.method==="POST"){
         const body=await request.json(),message=String(body.message||"").trim(),photo=body.photo||null;
-        
         const now=new Date().toISOString(),title="Заявка";
         const made=await env.DB.prepare("INSERT INTO support_tickets (user_id,title,status,created_at,updated_at) VALUES (?,?, 'open', ?, ?)").bind(id,title,now,now).run();
         const ticketId=made.meta?.last_row_id;
         if(!ticketId)return json({error:"Не удалось создать заявку."},500);
         let photoId=null;
-        if(photo)photoId=await sendTelegramSupport(env,env.ADMIN_ID,"Новое обращение от "+(user.username?"@"+user.username:user.first_name||id)+" (ID "+id+")\n"+message,photo,ticketId);
-        else await sendTelegramSupport(env,env.ADMIN_ID,"Новое обращение от "+(user.username?"@"+user.username:user.first_name||id)+" (ID "+id+")\n"+message,null,ticketId);
-        await env.DB.prepare("INSERT INTO support_messages (ticket_id,sender_id,sender_role,message,photo_file_id,created_at) VALUES (?,?,?,?,?,?)").bind(ticketId,id,"user",message,photoId,now).run();
-        return json({ticket:{id:ticketId,title,status:"open",created_at:now}});
+        if(message||photo){
+          const notification="Новое обращение от "+(user.username?"@"+user.username:user.first_name||id)+" (ID "+id+")";
+          if(photo)photoId=await sendTelegramSupport(env,env.ADMIN_ID,notification+"\\n"+message,photo,ticketId);
+          else await sendTelegramSupport(env,env.ADMIN_ID,notification+"\\n"+message,null,ticketId);
+          await env.DB.prepare("INSERT INTO support_messages (ticket_id,sender_id,sender_role,message,photo_file_id,created_at) VALUES (?,?,?,?,?,?)").bind(ticketId,id,"user",message,photoId,now).run();
+        }else{
+          await sendTelegramSupport(env,env.ADMIN_ID,"Создана новая заявка от "+(user.username?"@"+user.username:user.first_name||id)+" (ID "+id+")",null,ticketId);
+        }
+        return json({ticket:{id:ticketId,title:"Заявка №"+ticketId,status:"open",created_at:now}});
       }
       if(url.pathname==="/api/admin/support/tickets"&&request.method==="GET"){
         if(!admin)return json({error:"Доступ запрещён"},403);
