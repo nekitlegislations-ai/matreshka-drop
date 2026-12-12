@@ -6,7 +6,13 @@ const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".re
 async function sign(data,secret){const k=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return b64(await crypto.subtle.sign("HMAC",k,enc.encode(data)))}
 async function token(payload,env){if(!env.AUTH_SECRET)throw Error("Не настроен AUTH_SECRET");const body=b64(enc.encode(JSON.stringify({...payload,exp:Date.now()+604800000})));return body+"."+await sign(body,env.AUTH_SECRET)}
 async function session(req,env){const h=req.headers.get("Authorization")||"",p=(h.startsWith("Bearer ")?h.slice(7):"").split(".");if(p.length!==2||!env.AUTH_SECRET)throw Error("Сессия истекла. Войди снова.");if(await sign(p[0],env.AUTH_SECRET)!==p[1])throw Error("Недействительная сессия");let x;try{x=JSON.parse(new TextDecoder().decode(unb64(p[0])))}catch{throw Error("Недействительная сессия")}if(x.exp<Date.now())throw Error("Сессия истекла. Войди снова.");return x}
-async function schema(env){const q=[
+let schemaPromise=null;
+async function schema(env){
+ if(schemaPromise)return schemaPromise;
+ schemaPromise=schemaInit(env);
+ try{return await schemaPromise}catch(e){schemaPromise=null;throw e}
+}
+async function schemaInit(env){const q=[
 "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,username TEXT,first_name TEXT NOT NULL,last_name TEXT,photo_url TEXT,balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0),created_at TEXT NOT NULL,updated_at TEXT NOT NULL)",
 "CREATE TABLE IF NOT EXISTS transactions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),type TEXT NOT NULL CHECK(type IN ('topup','game','admin')),amount INTEGER NOT NULL,description TEXT NOT NULL,created_at TEXT NOT NULL)",
 "CREATE INDEX IF NOT EXISTS idx_transactions_user_created ON transactions(user_id,created_at DESC)",
@@ -25,7 +31,13 @@ await env.DB.prepare("UPDATE users SET balance=1000,welcome_credit_granted=1 WHE
 }
 async function saveMessage(env,ticket,sender,role,message,photo,now){let stored=null;if(photo){const m=String(photo).match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);if(!m)throw Error("Разрешены только PNG, JPG и WEBP");if(m[2].length>350000)throw Error("Скриншот слишком большой. Максимум около 250 КБ");stored=photo}await env.DB.prepare("INSERT INTO support_messages(ticket_id,sender_id,sender_role,message,photo_file_id,created_at) VALUES(?,?,?,?,?,?)").bind(ticket,sender,role,message,stored,now).run()}
 
+let crashMigrationPromise=null;
 async function ensureCrashTables(env){
+ if(crashMigrationPromise)return crashMigrationPromise;
+ crashMigrationPromise=ensureCrashTablesInit(env);
+ try{return await crashMigrationPromise}catch(e){crashMigrationPromise=null;throw e}
+}
+async function ensureCrashTablesInit(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_state(id INTEGER PRIMARY KEY CHECK(id=1),round_id TEXT NOT NULL,phase TEXT NOT NULL,betting_started_at INTEGER NOT NULL,flight_started_at INTEGER,crash_multiplier REAL NOT NULL,crash_at_ms INTEGER,finished_at INTEGER)").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_bets(id TEXT PRIMARY KEY,round_id TEXT NOT NULL,user_id TEXT NOT NULL,nickname TEXT NOT NULL,server_number TEXT,stake INTEGER NOT NULL,auto_cashout REAL,status TEXT NOT NULL DEFAULT 'active',cashout_multiplier REAL,payout INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,settled_at INTEGER,UNIQUE(round_id,user_id))").run();
  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_bets_round ON crash_bets(round_id,status,created_at)").run();
@@ -42,10 +54,10 @@ async function ensureCrashTables(env){
   ]);
  }
 }
-function crashPoint(){const r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;return Math.min(1000,Math.max(1,Math.floor((0.8/(1-r))*100)/100));}
+function crashPoint(){const r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;return Math.min(1000,Math.max(1.08,Math.floor((0.95/(1-r))*100)/100));}
 async function crashAutoSettle(env,round,now){
  if(round.phase!=="running")return;
- const current=Math.min(1000,Math.exp(Math.max(0,now-round.flight_started_at)/7000));
+ const current=Math.min(1000,Math.exp(Math.max(0,now-round.flight_started_at)/16000));
  const due=await env.DB.prepare("SELECT id,user_id,stake,auto_cashout FROM crash_bets WHERE round_id=? AND status='active' AND auto_cashout IS NOT NULL AND auto_cashout<=? AND auto_cashout<crash_multiplier").bind(round.round_id,current).all();
  for(const bet of (due.results||[])){
   const target=Number(bet.auto_cashout),payout=Math.floor(Number(bet.stake)*target),at=new Date(now).toISOString();
@@ -60,7 +72,7 @@ async function crashAutoSettle(env,round,now){
 async function currentCrashRound(env){
  await ensureCrashTables(env);let now=Date.now(),round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();
  if(!round){const rid=crypto.randomUUID();await env.DB.prepare("INSERT OR IGNORE INTO crash_state(id,round_id,phase,betting_started_at,crash_multiplier) VALUES(1,?,'betting',?,?)").bind(rid,now,crashPoint()).run();round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}
- if(round.phase==="betting"&&now>=round.betting_started_at+10000){const flight=round.betting_started_at+10000,point=Number(round.crash_multiplier)||1,crashAt=flight+Math.max(0,Math.log(point)*7000);await env.DB.prepare("UPDATE crash_state SET phase='running',flight_started_at=?,crash_at_ms=? WHERE id=1 AND round_id=? AND phase='betting'").bind(flight,crashAt,round.round_id).run();round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}
+ if(round.phase==="betting"&&now>=round.betting_started_at+10000){const flight=round.betting_started_at+10000,point=Number(round.crash_multiplier)||1,crashAt=flight+Math.max(0,Math.log(point)*16000);await env.DB.prepare("UPDATE crash_state SET phase='running',flight_started_at=?,crash_at_ms=? WHERE id=1 AND round_id=? AND phase='betting'").bind(flight,crashAt,round.round_id).run();round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}
  if(round.phase==="running"){await crashAutoSettle(env,round,now);if(now>=Number(round.crash_at_ms)){const finish=now;await env.DB.batch([env.DB.prepare("UPDATE crash_state SET phase='crashed',finished_at=? WHERE id=1 AND round_id=? AND phase='running'").bind(finish,round.round_id),env.DB.prepare("UPDATE crash_bets SET status='lost',settled_at=? WHERE round_id=? AND status='active'").bind(finish,round.round_id),env.DB.prepare("INSERT OR IGNORE INTO crash_history(round_id,multiplier,finished_at) VALUES(?,?,?)").bind(round.round_id,round.crash_multiplier,finish)]);round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}}
  if(round.phase==="crashed"&&now>=Number(round.finished_at||now)+1800){const rid=crypto.randomUUID();await env.DB.prepare("UPDATE crash_state SET round_id=?,phase='betting',betting_started_at=?,flight_started_at=NULL,crash_multiplier=?,crash_at_ms=NULL,finished_at=NULL WHERE id=1 AND round_id=? AND phase='crashed'").bind(rid,now,crashPoint(),round.round_id).run();round=await env.DB.prepare("SELECT * FROM crash_state WHERE id=1").first();}
  return round;
@@ -69,7 +81,7 @@ async function crashStateResponse(env,userId){
  const round=await currentCrashRound(env),now=Date.now();await crashAutoSettle(env,round,now);
  const bets=await env.DB.prepare("SELECT nickname,server_number,stake,status,cashout_multiplier,payout,created_at FROM crash_bets WHERE round_id=? ORDER BY created_at ASC LIMIT 250").bind(round.round_id).all();
  const own=await env.DB.prepare("SELECT id,stake,auto_cashout,status,cashout_multiplier,payout FROM crash_bets WHERE round_id=? AND user_id=?").bind(round.round_id,userId).first(),history=await env.DB.prepare("SELECT multiplier,finished_at FROM crash_history ORDER BY finished_at DESC LIMIT 12").all(),bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(userId).first(),elapsed=round.phase==="running"?Math.max(0,now-Number(round.flight_started_at)):0;
- return {round:{round_id:round.round_id,phase:round.phase,betting_started_at:round.betting_started_at,flight_started_at:round.flight_started_at,crash_multiplier:round.phase==="crashed"?round.crash_multiplier:null,current_multiplier:round.phase==="running"?Math.min(1000,Math.exp(elapsed/7000)):1},bets:bets.results||[],ownBet:own,history:history.results||[],totalStake:(bets.results||[]).reduce((n,b)=>n+Number(b.stake),0),balance:bal?.balance??0,serverNow:now};
+ return {round:{round_id:round.round_id,phase:round.phase,betting_started_at:round.betting_started_at,flight_started_at:round.flight_started_at,crash_multiplier:round.phase==="crashed"?round.crash_multiplier:null,current_multiplier:round.phase==="running"?Math.min(1000,Math.exp(elapsed/16000)):1},bets:bets.results||[],ownBet:own,history:history.results||[],totalStake:(bets.results||[]).reduce((n,b)=>n+Number(b.stake),0),balance:bal?.balance??0,serverNow:now};
 }
 
 async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/health")return json({ok:true,service:"matreshka-drop-api"});if(!u.pathname.startsWith("/api/"))return json({error:"Not found"},404);try{if(!env.DB)throw Error("Не подключена база D1");await schema(env);if(req.method==="POST"&&u.pathname==="/api/auth"){const b=await req.json(),server=String(b.server||"").trim(),nickname=String(b.nickname||"").trim();if(!/^\d{1,6}$/.test(server))throw Error("Введи номер сервера цифрами");if(!/^[A-Za-zА-Яа-яЁё0-9_]{2,32}$/.test(nickname))throw Error("Ник: 2–32 символа, буквы, цифры или подчёркивание");if(server==="150"&&nickname.toLocaleLowerCase("ru-RU")==="admins")return json({error:"Это имя зарезервировано для входа администратора"},403);const id="rp:"+server+":"+nickname.toLocaleLowerCase("ru-RU"),now=new Date().toISOString();const made=await env.DB.prepare("INSERT OR IGNORE INTO users(id,username,first_name,balance,created_at,updated_at,server_number,nickname) VALUES(?,?,?,0,?,?,?,?)").bind(id,nickname,nickname,now,now,server,nickname).run();await env.DB.prepare("UPDATE users SET balance=CASE WHEN balance=0 THEN 1000 ELSE balance END,welcome_credit_granted=1 WHERE id=? AND welcome_credit_granted=0").bind(id).run();await env.DB.prepare("UPDATE users SET username=?,first_name=?,server_number=?,nickname=?,updated_at=? WHERE id=?").bind(nickname,nickname,server,nickname,now,id).run();const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname FROM users WHERE id=?").bind(id).first();return json({user,token:await token({sub:id,role:"player",exp:0},env)})}
@@ -81,7 +93,7 @@ if(u.pathname==="/api/crash/bet"&&req.method==="POST"){
  const b=await req.json(),stake=Number(b.stake),rawAuto=b.autoCashout;
  if(!Number.isSafeInteger(stake)||stake<20||stake>1000000)return json({error:"Ставка должна быть целым числом от 20 до 1 000 000 кредитов"},400);
  const auto=rawAuto===null||rawAuto===undefined||rawAuto===""?null:Number(rawAuto);
- if(auto!==null&&(!Number.isFinite(auto)||auto<1.01||auto>1000))return json({error:"Автозабор должен быть от ×1.01 до ×1000"},400);
+ if(auto!==null&&(!Number.isFinite(auto)||auto<1.10||auto>1000))return json({error:"Автозабор должен быть от ×1.10 до ×1000"},400);
  const round=await currentCrashRound(env);if(round.phase!=="betting")return json({error:"Приём ставок закрыт. Поставь на следующий раунд."},409);
  const user=await env.DB.prepare("SELECT balance,balance_locked,nickname,server_number,username FROM users WHERE id=?").bind(id).first();
  if(!user)return json({error:"Аккаунт не найден"},404);if(user.balance_locked)return json({error:"Баланс временно заблокирован"},403);if(user.balance<stake)return json({error:"Недостаточно кредитов"},400);
@@ -100,7 +112,7 @@ if(u.pathname==="/api/crash/cashout"&&req.method==="POST"){
  if(!bet)return json({error:"Ставка не найдена"},404);if(bet.status==="cashed")return json(await crashStateResponse(env,id));
  const round=await currentCrashRound(env),now=Date.now();
  if(round.round_id!==bet.round_id||round.phase!=="running"||now>=Number(round.crash_at_ms)||bet.status!=="active")return json({error:"Самолёт уже улетел — ставка проиграла."},409);
- const mult=Math.max(1,Math.floor(Math.min(1000,Math.exp(Math.max(0,now-Number(round.flight_started_at))/7000))*100)/100),payout=Math.floor(Number(bet.stake)*mult),iso=new Date(now).toISOString();
+ const mult=Math.max(1,Math.floor(Math.min(1000,Math.exp(Math.max(0,now-Number(round.flight_started_at))/16000))*100)/100),payout=Math.floor(Number(bet.stake)*mult),iso=new Date(now).toISOString();
  await env.DB.batch([
   env.DB.prepare("UPDATE crash_bets SET status='paying',cashout_multiplier=?,payout=?,settled_at=? WHERE id=? AND user_id=? AND status='active'").bind(mult,payout,now,bid,id),
   env.DB.prepare("UPDATE users SET balance=balance+(SELECT payout FROM crash_bets WHERE id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM crash_bets WHERE id=? AND status='paying')").bind(bid,iso,id,bid),
@@ -175,7 +187,7 @@ if(u.pathname==="/api/casino/active"&&req.method==="GET"){
  return json({session:row||null});
 }
 if(u.pathname==="/api/casino/start"&&req.method==="POST"){
- const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),sid=String(b.sessionId||""),mineCount=Number(b.mineCount||15);
+ const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),sid=String(b.sessionId||""),mineCount=Number(b.mineCount||3);
  const names={crash:"CRASH",mines:"MINES",higher:"COIN FLIP",plinko:"PLINKO",double:"DOUBLE UP"};
  if(!names[game])return json({error:"Неизвестная игра"},400);
  if(!Number.isSafeInteger(stake)||stake<20||stake>1000000)return json({error:"Ставка должна быть целым числом от 20 до 1 000 000 кредитов"},400);
@@ -211,21 +223,29 @@ if(u.pathname==="/api/casino/step"&&req.method==="POST"){
  if(!row)return json({error:"Раунд не найден"},404);
  if(row.status!=="active")return json({session:{...row,mine_layout:undefined},continued:false,won:false});
  if(row.step>=20)return json({error:"Достигнут лимит раунда. Забери выплату."},409);
- let picked=JSON.parse(row.picked_cells||"[]"),won=false,nextPicked=picked;
+ let picked=JSON.parse(row.picked_cells||"[]"),won=false,nextPicked=picked,mines=[];
  if(row.game==="mines"){
   if(!Number.isInteger(cell)||cell<0||cell>24)return json({error:"Выбери ячейку на поле"},400);
   if(picked.includes(cell))return json({error:"Эта ячейка уже открыта"},409);
-  nextPicked=[...picked,cell];
-  const mines=JSON.parse(row.mine_layout||"[]");
-  won=!mines.includes(cell);
+  nextPicked=[...picked,cell];mines=JSON.parse(row.mine_layout||"[]");won=!mines.includes(cell);
  }else{
-  won=crypto.getRandomValues(new Uint32Array(1))[0]<1717986918;
+  const rng=crypto.getRandomValues(new Uint32Array(1))[0];
+  won=row.game==="higher"?rng<2147483648:rng<2791728742;
+ }
+ let nextPayout=0;
+ if(won){
+  if(row.game==="mines"){
+   let safeProbability=1;
+   for(let i=0;i<nextPicked.length;i++)safeProbability*=((25-mines.length-i)/(25-i));
+   nextPayout=Math.floor(Number(row.stake)*0.95/safeProbability);
+  }else nextPayout=Math.floor(Number(row.current_payout)*(row.game==="higher"?1.90:1.45));
  }
  const expected=Number(row.step)||0;
- const result=await env.DB.prepare("UPDATE casino_rounds SET current_payout=CASE WHEN ?=1 THEN current_payout*2 ELSE 0 END,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END,picked_cells=? WHERE id=? AND user_id=? AND status='active' AND step=?").bind(won?1:0,won?1:0,JSON.stringify(nextPicked),sid,id,expected).run();
+ const result=await env.DB.prepare("UPDATE casino_rounds SET current_payout=?,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END,picked_cells=? WHERE id=? AND user_id=? AND status='active' AND step=?").bind(nextPayout,won?1:0,JSON.stringify(nextPicked),sid,id,expected).run();
  const applied=Number(result.meta?.changes||0)>0;
  const updated=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
- return json({session:updated,continued:updated?.status==="active",won:applied?won:updated?.status==="active",replayed:!applied,cell:row.game==="mines"?cell:undefined,probability:row.game==="mines"?null:40});
+ const mineChance=row.game==="mines"?(25-mines.length-picked.length)/(25-picked.length)*100:null;
+ return json({session:updated,continued:updated?.status==="active",won:applied?won:updated?.status==="active",replayed:!applied,cell:row.game==="mines"?cell:undefined,probability:row.game==="mines"?mineChance:row.game==="higher"?50:65});
 }
 if(u.pathname==="/api/casino/cashout"&&req.method==="POST"){
  const b=await req.json(),sid=String(b.sessionId||"");
