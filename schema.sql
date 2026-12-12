@@ -24,3 +24,19 @@ CREATE TABLE IF NOT EXISTS casino_rounds (
  created_at TEXT NOT NULL, mine_layout TEXT, picked_cells TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS idx_casino_rounds_user_status ON casino_rounds(user_id,status,created_at DESC);
+
+CREATE TABLE IF NOT EXISTS crash_state (
+ id INTEGER PRIMARY KEY CHECK(id=1), round_id TEXT NOT NULL, phase TEXT NOT NULL,
+ betting_started_at INTEGER NOT NULL, flight_started_at INTEGER, crash_multiplier REAL NOT NULL,
+ crash_at_ms INTEGER, finished_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS crash_bets (
+ id TEXT PRIMARY KEY, round_id TEXT NOT NULL, user_id TEXT NOT NULL, nickname TEXT NOT NULL,
+ server_number TEXT, stake INTEGER NOT NULL, auto_cashout REAL, status TEXT NOT NULL DEFAULT 'active',
+ cashout_multiplier REAL, payout INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, settled_at INTEGER,
+ UNIQUE(round_id,user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_crash_bets_round ON crash_bets(round_id,status,created_at);
+CREATE TABLE IF NOT EXISTS crash_history (
+ round_id TEXT PRIMARY KEY, multiplier REAL NOT NULL, finished_at INTEGER NOT NULL
+);
