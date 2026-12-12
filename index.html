@@ -511,11 +511,12 @@ function simulatePlinkoPhysics(wantWin){
 }
 
 let doubleSession=null,doubleBusy=false;
-function drawDouble(){
+async function drawDouble(){
  doubleSession=null;
  $('gameBoard').innerHTML='<div class="casino-table"><div class="premium-head"><span>DOUBLE UP · MULTIPLIER TABLE</span><span>48% НА УДВОЕНИЕ</span></div><div id="doubleTable"><div><div class="double-orb"><div><strong id="doubleMultiplier">×1.00</strong><small>ТЕКУЩАЯ ВЫПЛАТА</small></div></div><div class="double-meta"><div class="double-chip">СТАВКА<b id="doubleStake">— DROP</b></div><div class="double-chip">ЗАБРАТЬ СЕЙЧАС<b id="doublePayout">— DROP</b></div></div><div class="double-track" id="doubleTrack"><span class="current">×1</span><span>×2</span><span>×4</span><span>×8</span><span>×16</span><span>×32</span><span>×64</span><span>×128</span></div></div></div><div class="premium-foot">48% CHANCE · SERVER-SETTLED · CASH OUT ANY TIME</div></div>';
  $('gameControls').innerHTML='<button class="primary" id="doubleStart" onclick="startDouble()">НАЧАТЬ · СПИСАТЬ СТАВКУ</button>';
  $('gameResult').textContent='Начни раунд, затем решай: удваивать или забрать выплату.';
+ try{const d=await api('/api/game/double/active');if(d.session)drawDoubleActive(d.session)}catch(e){toast(e.message)}
 }
 function drawDoubleActive(row){
  doubleSession=row;
