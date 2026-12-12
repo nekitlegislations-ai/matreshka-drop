@@ -84,6 +84,40 @@ main{width:min(1120px,calc(100% - 32px));margin:auto;padding-bottom:110px}.page{
 .gamecard.higher .art:after{content:"♠";font-size:54px;color:#a6f1c8;text-shadow:0 0 22px #54d99a}
 @media(max-width:700px){.hero-welcome{padding-top:22px}.welcome-copy h1{font-size:clamp(29px,8vw,42px);letter-spacing:-1.3px}.welcome-copy p{font-size:11px;padding:0 10px}.heroart-grand{height:310px;margin-top:0}.duck-grand{width:84%}.halo-grand{width:240px;height:240px}.halo-inner{width:205px;height:205px}.duck-grand .duck3d{max-width:275px}.welcome-flair{margin-top:8px}.fc4{right:8%;bottom:40px}}
 @media(prefers-reduced-motion:reduce){.duck-grand .duck3d,.halo-inner{animation:none!important}}
+
+/* MOBILE LAYOUT FIX — keep the lobby compact and prevent cards collapsing */
+html,body{width:100%;min-width:0;overflow-x:hidden}
+.app{width:100%;min-width:0}
+header,main{max-width:1120px;min-width:0}
+@media(max-width:700px){
+  main{width:calc(100% - 24px)}
+  .page{min-height:0}
+  .hero-welcome{padding-top:12px}
+  .welcome-copy h1{margin:10px 0 8px}
+  .heroart-grand{height:clamp(230px,68vw,310px);margin:0 auto}
+  .duck-grand .duck3d{max-width:250px}
+  .sectionhead{margin:8px 0 10px}
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .gamecard{min-width:0;padding:10px 8px;min-height:132px}
+  .gamecard h3{font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
+  .gamecard p{font-size:9px;line-height:1.35;max-width:100%}
+  .gamecard .art{right:7px;bottom:6px}
+}
+@media(max-width:380px){
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .gamecard{padding:9px 6px;min-height:124px;border-radius:12px}
+  .gamecard h3{font-size:12px;margin:7px 0 3px}
+  .gamecard p{font-size:8px}
+  .gamecard .art:after{font-size:30px!important}
+  .welcome-copy h1{font-size:clamp(27px,8vw,34px);letter-spacing:-1px}
+  .heroart-grand{height:230px}
+  .halo-grand{width:205px;height:205px}
+  .halo-inner{width:175px;height:175px}
+  .duck-grand .duck3d{max-width:215px}
+  .topnav{gap:2px}
+  .topnav button{font-size:9px;padding:8px 5px}
+}
+
 </style>
 </head>
 <body><div class="app"><div class="ambient"></div>
