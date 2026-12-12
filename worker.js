@@ -230,7 +230,7 @@ if(u.pathname==="/api/casino/step"&&req.method==="POST"){
   nextPicked=[...picked,cell];mines=JSON.parse(row.mine_layout||"[]");won=!mines.includes(cell);
  }else{
   const rng=crypto.getRandomValues(new Uint32Array(1))[0];
-  won=row.game==="higher"?rng<2147483648:rng<2791728742;
+  won=row.game==="higher"?rng<2147483648:row.game==="plinko"?rng<2576980378:rng<2791728742;
  }
  let nextPayout=0;
  if(won){
@@ -245,7 +245,7 @@ if(u.pathname==="/api/casino/step"&&req.method==="POST"){
  const applied=Number(result.meta?.changes||0)>0;
  const updated=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
  const mineChance=row.game==="mines"?(25-mines.length-picked.length)/(25-picked.length)*100:null;
- return json({session:updated,continued:updated?.status==="active",won:applied?won:updated?.status==="active",replayed:!applied,cell:row.game==="mines"?cell:undefined,probability:row.game==="mines"?mineChance:row.game==="higher"?50:65});
+ return json({session:updated,continued:updated?.status==="active",won:applied?won:updated?.status==="active",replayed:!applied,cell:row.game==="mines"?cell:undefined,probability:row.game==="mines"?mineChance:row.game==="higher"?50:row.game==="plinko"?60:65});
 }
 if(u.pathname==="/api/casino/cashout"&&req.method==="POST"){
  const b=await req.json(),sid=String(b.sessionId||"");
