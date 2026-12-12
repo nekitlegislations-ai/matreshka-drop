@@ -24,6 +24,10 @@ async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS
 if(req.method==="POST"&&u.pathname==="/api/admin/login"){if(!env.ADMIN_PASSWORD||!env.AUTH_SECRET)throw Error("Админ-вход ещё не настроен в Cloudflare");const b=await req.json();if(String(b.server||"").trim()!=="150"||String(b.nickname||"").trim().toLocaleLowerCase("ru-RU")!=="admins")return json({error:"Доступ только для аккаунта 150 / Admins"},403);const a=enc.encode(String(b.password||"")),z=enc.encode(env.ADMIN_PASSWORD);let d=a.length^z.length;for(let i=0;i<Math.max(a.length,z.length);i++)d|=(a[i]||0)^(z[i]||0);if(d)return json({error:"Неверный пароль администратора"},401);return json({token:await token({sub:"admin",role:"admin"},env),user:{id:"admin",first_name:"Администратор",username:"admin",is_admin:true}})}
 const s=await session(req,env),admin=s.role==="admin",id=String(s.sub);if(!admin){const gate=await env.DB.prepare("SELECT is_banned FROM users WHERE id=?").bind(id).first();if(gate?.is_banned)return json({error:"Аккаунт заблокирован администратором"},403)}if(u.pathname==="/api/me"&&req.method==="GET"){if(admin){const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind("admin").first();return json({user:{...user,is_admin:true}});}const user=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked FROM users WHERE id=?").bind(id).first();if(!user)return json({error:"Аккаунт не найден"},404);if(user.is_banned)return json({error:"Аккаунт заблокирован администратором"},403);return json({user:{...user,is_admin:false}})}
 
+if(u.pathname==="/api/game/double/active"&&req.method==="GET"){
+ const row=await env.DB.prepare("SELECT * FROM double_sessions WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1").bind(id).first();
+ return json({session:row||null});
+}
 if(u.pathname==="/api/game/double/start"&&req.method==="POST"){
  const b=await req.json(),stake=Number(b.stake),sid=String(b.sessionId||"");
  if(!Number.isSafeInteger(stake)||stake<20||stake>1000000)return json({error:"Ставка должна быть от 20 до 1 000 000 DROP"},400);
@@ -31,6 +35,7 @@ if(u.pathname==="/api/game/double/start"&&req.method==="POST"){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS double_sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL)").run();
  const prior=await env.DB.prepare("SELECT * FROM double_sessions WHERE id=?").bind(sid).first();
  if(prior){if(prior.user_id!==id)return json({error:"Игра уже существует"},409);return json({session:prior,replayed:true,balance:(await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first())?.balance??0})}
+ const active=await env.DB.prepare("SELECT id FROM double_sessions WHERE user_id=? AND status='active' LIMIT 1").bind(id).first();if(active)return json({error:"У тебя уже есть активный раунд. Открой DOUBLE UP, чтобы продолжить или забрать выигрыш."},409);
  const user=await env.DB.prepare("SELECT balance,balance_locked FROM users WHERE id=?").bind(id).first();
  if(!user)return json({error:"Аккаунт не найден"},404);
  if(user.balance_locked)return json({error:"Баланс временно заблокирован"},403);
