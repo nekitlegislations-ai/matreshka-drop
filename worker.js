@@ -30,6 +30,17 @@ async function ensureCrashTables(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_bets(id TEXT PRIMARY KEY,round_id TEXT NOT NULL,user_id TEXT NOT NULL,nickname TEXT NOT NULL,server_number TEXT,stake INTEGER NOT NULL,auto_cashout REAL,status TEXT NOT NULL DEFAULT 'active',cashout_multiplier REAL,payout INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,settled_at INTEGER,UNIQUE(round_id,user_id))").run();
  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_crash_bets_round ON crash_bets(round_id,status,created_at)").run();
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_history(round_id TEXT PRIMARY KEY,multiplier REAL NOT NULL,finished_at INTEGER NOT NULL)").run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS casino_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL,mine_layout TEXT,picked_cells TEXT NOT NULL DEFAULT '[]')").run();
+ const legacy=await env.DB.prepare("SELECT id,user_id,current_payout FROM casino_rounds WHERE game='crash' AND status='active'").all();
+ for(const row of (legacy.results||[])){
+  const amount=Number(row.current_payout)||0,now=new Date().toISOString();
+  await env.DB.batch([
+   env.DB.prepare("UPDATE casino_rounds SET status='paying' WHERE id=? AND status='active'").bind(row.id),
+   env.DB.prepare("UPDATE users SET balance=balance+(SELECT current_payout FROM casino_rounds WHERE id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM casino_rounds WHERE id=? AND status='paying')").bind(row.id,now,row.user_id,row.id),
+   env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM casino_rounds WHERE id=? AND status='paying'").bind("crash-legacy-close:"+row.id,row.user_id,amount,"CRASH · возврат при переходе на новый режим",now,row.id),
+   env.DB.prepare("UPDATE casino_rounds SET status='cashed' WHERE id=? AND status='paying'").bind(row.id)
+  ]);
+ }
 }
 function crashPoint(){const r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;return Math.min(1000,Math.max(1,Math.floor((0.8/(1-r))*100)/100));}
 async function crashAutoSettle(env,round,now){
@@ -56,8 +67,8 @@ async function currentCrashRound(env){
 }
 async function crashStateResponse(env,userId){
  const round=await currentCrashRound(env),now=Date.now();await crashAutoSettle(env,round,now);
- const bets=await env.DB.prepare("SELECT id,user_id,nickname,server_number,stake,auto_cashout,status,cashout_multiplier,payout,created_at FROM crash_bets WHERE round_id=? ORDER BY created_at ASC LIMIT 250").bind(round.round_id).all();
- const own=(bets.results||[]).find(x=>x.user_id===userId)||null,history=await env.DB.prepare("SELECT multiplier,finished_at FROM crash_history ORDER BY finished_at DESC LIMIT 12").all(),bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(userId).first(),elapsed=round.phase==="running"?Math.max(0,now-Number(round.flight_started_at)):0;
+ const bets=await env.DB.prepare("SELECT nickname,server_number,stake,status,cashout_multiplier,payout,created_at FROM crash_bets WHERE round_id=? ORDER BY created_at ASC LIMIT 250").bind(round.round_id).all();
+ const own=await env.DB.prepare("SELECT id,stake,auto_cashout,status,cashout_multiplier,payout FROM crash_bets WHERE round_id=? AND user_id=?").bind(round.round_id,userId).first(),history=await env.DB.prepare("SELECT multiplier,finished_at FROM crash_history ORDER BY finished_at DESC LIMIT 12").all(),bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(userId).first(),elapsed=round.phase==="running"?Math.max(0,now-Number(round.flight_started_at)):0;
  return {round:{round_id:round.round_id,phase:round.phase,betting_started_at:round.betting_started_at,flight_started_at:round.flight_started_at,crash_multiplier:round.phase==="crashed"?round.crash_multiplier:null,current_multiplier:round.phase==="running"?Math.min(1000,Math.exp(elapsed/7000)):1},bets:bets.results||[],ownBet:own,history:history.results||[],totalStake:(bets.results||[]).reduce((n,b)=>n+Number(b.stake),0),balance:bal?.balance??0,serverNow:now};
 }
 
