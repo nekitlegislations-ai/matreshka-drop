@@ -78,7 +78,7 @@ async function currentCrashRound(env){
  return round;
 }
 async function crashStateResponse(env,userId){
- const round=await currentCrashRound(env),now=Date.now();await crashAutoSettle(env,round,now);
+ const round=await currentCrashRound(env),now=Date.now();
  const bets=await env.DB.prepare("SELECT nickname,server_number,stake,status,cashout_multiplier,payout,created_at FROM crash_bets WHERE round_id=? ORDER BY created_at ASC LIMIT 250").bind(round.round_id).all();
  const own=await env.DB.prepare("SELECT id,stake,auto_cashout,status,cashout_multiplier,payout FROM crash_bets WHERE round_id=? AND user_id=?").bind(round.round_id,userId).first(),history=await env.DB.prepare("SELECT multiplier,finished_at FROM crash_history ORDER BY finished_at DESC LIMIT 12").all(),bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(userId).first(),elapsed=round.phase==="running"?Math.max(0,now-Number(round.flight_started_at)):0;
  return {round:{round_id:round.round_id,phase:round.phase,betting_started_at:round.betting_started_at,flight_started_at:round.flight_started_at,crash_multiplier:round.phase==="crashed"?round.crash_multiplier:null,current_multiplier:round.phase==="running"?Math.min(1000,Math.exp(elapsed/16000)):1},bets:bets.results||[],ownBet:own,history:history.results||[],totalStake:(bets.results||[]).reduce((n,b)=>n+Number(b.stake),0),balance:bal?.balance??0,serverNow:now};
@@ -112,7 +112,7 @@ if(u.pathname==="/api/crash/cashout"&&req.method==="POST"){
  if(!bet)return json({error:"Ставка не найдена"},404);if(bet.status==="cashed")return json(await crashStateResponse(env,id));
  const round=await currentCrashRound(env),now=Date.now();
  if(round.round_id!==bet.round_id||round.phase!=="running"||now>=Number(round.crash_at_ms)||bet.status!=="active")return json({error:"Самолёт уже улетел — ставка проиграла."},409);
- const mult=Math.max(1,Math.floor(Math.min(1000,Math.exp(Math.max(0,now-Number(round.flight_started_at))/16000))*100)/100),payout=Math.floor(Number(bet.stake)*mult),iso=new Date(now).toISOString();
+ const mult=Math.max(1,Math.floor(Math.min(1000,Math.exp(Math.max(0,now-Number(round.flight_started_at))/16000))*100)/100);if(mult<1.10)return json({error:"Забрать можно начиная с ×1.10"},409);const payout=Math.floor(Number(bet.stake)*mult),iso=new Date(now).toISOString();
  await env.DB.batch([
   env.DB.prepare("UPDATE crash_bets SET status='paying',cashout_multiplier=?,payout=?,settled_at=? WHERE id=? AND user_id=? AND status='active'").bind(mult,payout,now,bid,id),
   env.DB.prepare("UPDATE users SET balance=balance+(SELECT payout FROM crash_bets WHERE id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM crash_bets WHERE id=? AND status='paying')").bind(bid,iso,id,bid),
