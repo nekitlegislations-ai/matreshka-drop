@@ -28,6 +28,29 @@ async function authUser(request,env){
   const user=await env.DB.prepare("SELECT id,username,first_name,last_name,photo_url,balance FROM users WHERE id=?").bind(id).first();
   return {...user,is_admin:!!env.ADMIN_ID&&id===String(env.ADMIN_ID)};
 }
+
+async function ensureSupportTables(env){
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_tickets (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL, sender_id TEXT NOT NULL, sender_role TEXT NOT NULL, message TEXT, photo_file_id TEXT, created_at TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_support_tickets_user ON support_tickets(user_id, updated_at DESC)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_support_messages_ticket ON support_messages(ticket_id, created_at ASC)").run();
+}
+async function sendTelegramSupport(env,chatId,text,photoData,ticketId){
+  const prefix="Заявка №"+ticketId+" · MATRESHKA DROP\n";
+  if(photoData){
+    const match=String(photoData).match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if(!match)throw new Error("Можно прикрепить только PNG, JPG или WEBP.");
+    if(match[2].length>7_000_000)throw new Error("Скриншот слишком большой. Максимум 5 МБ.");
+    const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
+    const form=new FormData();form.append("chat_id",String(chatId));form.append("caption",(prefix+String(text||"Скриншот")).slice(0,1000));form.append("photo",new Blob([bytes],{type:match[1]}),"screenshot");
+    const res=await fetch("https://api.telegram.org/bot"+env.BOT_TOKEN+"/sendPhoto",{method:"POST",body:form});
+    const data=await res.json();if(!data.ok)throw new Error("Не удалось отправить скриншот в Telegram.");
+    return data.result?.photo?.at(-1)?.file_id||null;
+  }
+  const res=await fetch("https://api.telegram.org/bot"+env.BOT_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chatId,text:(prefix+String(text||"")).slice(0,4000)})});
+  const data=await res.json();if(!data.ok)throw new Error("Не удалось отправить уведомление в Telegram.");
+  return null;
+}
 async function handle(request,env){
   const url=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{headers:cors});
   if(url.pathname==="/health")return json({ok:true,service:"matreshka-drop-api"});
@@ -59,6 +82,54 @@ async function handle(request,env){
       }
       const updated=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
       return json({win,payout,net,balance:updated.balance,message:win?"Победа! Начислено "+payout+" DROP.":"Раунд завершён. Ставка не выиграла."});
+    }
+
+    if(url.pathname.startsWith("/api/support/")||url.pathname==="/api/admin/support/tickets"){
+      await ensureSupportTables(env);
+      const admin=!!user.is_admin;
+      if(url.pathname==="/api/support/tickets"&&request.method==="GET"){
+        const rows=await env.DB.prepare("SELECT id,title,status,created_at,updated_at FROM support_tickets WHERE user_id=? ORDER BY updated_at DESC").bind(id).all();
+        return json({tickets:rows.results||[]});
+      }
+      if(url.pathname==="/api/support/tickets"&&request.method==="POST"){
+        const body=await request.json(),message=String(body.message||"").trim(),photo=body.photo||null;
+        if(!message&&!photo)return json({error:"Опиши проблему или прикрепи скриншот."},400);
+        const now=new Date().toISOString(),title=(message||"Скриншот").slice(0,72);
+        const made=await env.DB.prepare("INSERT INTO support_tickets (user_id,title,status,created_at,updated_at) VALUES (?,?, 'open', ?, ?)").bind(id,title,now,now).run();
+        const ticketId=made.meta?.last_row_id;
+        if(!ticketId)return json({error:"Не удалось создать заявку."},500);
+        let photoId=null;
+        if(photo)photoId=await sendTelegramSupport(env,env.ADMIN_ID,"Новое обращение от "+(user.username?"@"+user.username:user.first_name||id)+" (ID "+id+")\n"+message,photo,ticketId);
+        else await sendTelegramSupport(env,env.ADMIN_ID,"Новое обращение от "+(user.username?"@"+user.username:user.first_name||id)+" (ID "+id+")\n"+message,null,ticketId);
+        await env.DB.prepare("INSERT INTO support_messages (ticket_id,sender_id,sender_role,message,photo_file_id,created_at) VALUES (?,?,?,?,?,?)").bind(ticketId,id,"user",message,photoId,now).run();
+        return json({ticket:{id:ticketId,title,status:"open",created_at:now}});
+      }
+      if(url.pathname==="/api/admin/support/tickets"&&request.method==="GET"){
+        if(!admin)return json({error:"Доступ запрещён"},403);
+        const rows=await env.DB.prepare("SELECT t.id,t.user_id,t.title,t.status,t.created_at,t.updated_at,u.username,u.first_name FROM support_tickets t LEFT JOIN users u ON u.id=t.user_id ORDER BY t.updated_at DESC LIMIT 200").all();
+        return json({tickets:rows.results||[]});
+      }
+      const match=url.pathname.match(/^\/api\/support\/tickets\/(\d+)\/messages$/);
+      if(match){
+        const ticketId=Number(match[1]),ticket=await env.DB.prepare("SELECT * FROM support_tickets WHERE id=?").bind(ticketId).first();
+        if(!ticket||(!admin&&ticket.user_id!==id))return json({error:"Заявка не найдена"},404);
+        if(request.method==="GET"){
+          const rows=await env.DB.prepare("SELECT id,sender_role,message,photo_file_id,created_at FROM support_messages WHERE ticket_id=? ORDER BY created_at ASC").bind(ticketId).all();
+          return json({messages:rows.results||[],ticket});
+        }
+        if(request.method==="POST"){
+          const body=await request.json(),message=String(body.message||"").trim(),photo=body.photo||null;
+          if(!message&&!photo)return json({error:"Напиши сообщение или прикрепи скриншот."},400);
+          const now=new Date().toISOString(),role=admin?"admin":"user",recipient=admin?ticket.user_id:env.ADMIN_ID;
+          let photoId=null;
+          if(photo)photoId=await sendTelegramSupport(env,recipient,(admin?"Ответ разработчика":"Сообщение игрока")+"\n"+message,photo,ticketId);
+          else await sendTelegramSupport(env,recipient,(admin?"Ответ разработчика":"Сообщение игрока")+"\n"+message,null,ticketId);
+          await env.DB.prepare("INSERT INTO support_messages (ticket_id,sender_id,sender_role,message,photo_file_id,created_at) VALUES (?,?,?,?,?,?)").bind(ticketId,id,role,message,photoId,now).run();
+          await env.DB.prepare("UPDATE support_tickets SET updated_at=?,status=? WHERE id=?").bind(now,admin?"answered":"open",ticketId).run();
+          return json({ok:true});
+        }
+      }
+      return json({error:"Not found"},404);
     }
     if(url.pathname==="/api/admin"&&request.method==="GET"){
       if(!user.is_admin)return json({error:"Доступ запрещён"},403);
