@@ -43,7 +43,7 @@ if(u.pathname==="/api/game/double/start"&&req.method==="POST"){
  if(user.balance<stake)return json({error:"Недостаточно DROP"},400);
  const now=new Date().toISOString();
  await env.DB.batch([
-  env.DB.prepare("INSERT INTO double_sessions(id,user_id,stake,current_payout,step,status,created_at) SELECT ?,?,?,?,0,'active',? FROM users WHERE id=? AND balance>=? AND balance_locked=0 ON CONFLICT(id) DO NOTHING").bind(sid,id,stake,stake,now,id,stake),
+  env.DB.prepare("INSERT INTO double_sessions(id,user_id,stake,current_payout,step,status,created_at) SELECT ?,?,?,?,0,'active',? FROM users WHERE id=? AND balance>=? AND balance_locked=0 AND NOT EXISTS(SELECT 1 FROM double_sessions WHERE user_id=? AND status='active') ON CONFLICT(id) DO NOTHING").bind(sid,id,stake,stake,now,id,stake),
   env.DB.prepare("UPDATE users SET balance=balance-?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 AND EXISTS(SELECT 1 FROM double_sessions WHERE id=? AND user_id=? AND status='active')").bind(stake,now,id,stake,sid,id),
   env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM double_sessions WHERE id=? AND user_id=?").bind("double-start:"+sid,id,-stake,"DOUBLE UP · ставка "+stake+" DROP",now,sid,id)
  ]);
@@ -58,10 +58,12 @@ if(u.pathname==="/api/game/double/step"&&req.method==="POST"){
  if(!row)return json({error:"Раунд не найден"},404);
  if(row.status!=="active")return json({session:row,continued:false});
  if(row.step>=20)return json({error:"Достигнут предел раунда. Забери выигрыш."},409);
+ const expectedStep=Number(row.step)||0;
  const won=crypto.getRandomValues(new Uint32Array(1))[0]<2061584302;
- await env.DB.prepare("UPDATE double_sessions SET current_payout=CASE WHEN ?=1 THEN current_payout*2 ELSE 0 END,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END WHERE id=? AND user_id=? AND status='active'").bind(won?1:0,won?1:0,sid,id).run();
+ await env.DB.prepare("UPDATE double_sessions SET current_payout=CASE WHEN ?=1 THEN current_payout*2 ELSE 0 END,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END WHERE id=? AND user_id=? AND status='active' AND step=?").bind(won?1:0,won?1:0,sid,id,expectedStep).run();
  const updated=await env.DB.prepare("SELECT * FROM double_sessions WHERE id=? AND user_id=?").bind(sid,id).first();
- return json({session:updated,continued:updated?.status==="active",won:!!won,probability:48});
+ const applied=Number(updated?.step)===expectedStep+1;
+ return json({session:updated,continued:updated?.status==="active",won:applied?!!won:updated?.status==="active",replayed:!applied,probability:48});
 }
 if(u.pathname==="/api/game/double/cashout"&&req.method==="POST"){
  const b=await req.json(),sid=String(b.sessionId||"");
