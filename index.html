@@ -463,10 +463,55 @@ function adjustStake(f){$('stake').value=String(Math.max(20,Math.min(1000000,Mat
 function drawCrash(){$('gameBoard').innerHTML=odds()+'<div class="casino-table premium-crash"><div class="premium-head"><span>MATRESHKA · LIVE CRASH</span><span>ЦЕЛЬ ×4.75</span></div><div id="crashValue" class="premium-number">1.00×</div><svg id="crashSvg" viewBox="0 0 900 280" preserveAspectRatio="none"><path id="crashPath" d="M0 260" fill="none" stroke="#dfbd72" stroke-width="5" stroke-linecap="round"/></svg><div class="premium-foot">SERVER-SETTLED ROUND · FAIR PLAY</div></div>';$('gameControls').innerHTML='<button class="primary" id="playBtn" onclick="startGame()">ЗАПУСТИТЬ САМОЛЁТ</button>'}
 function drawMines(){$('gameBoard').innerHTML=odds()+'<div class="casino-table"><div class="premium-head"><span>VAULT GRID</span><span>25 CELLS · 1 PICK</span></div><div class="premium-mine-grid">'+Array.from({length:25},(_,i)=>'<button class="premium-mine-cell" id="mineCell'+i+'" onclick="pickMine('+i+')">M</button>').join('')+'</div><div class="premium-foot">ВЫБЕРИ ОДНУ ЯЧЕЙКУ · АЛМАЗ = ВЫИГРЫШ</div></div>';$('gameControls').innerHTML='<div class="premium-hint">Сделай ставку, затем выбери ячейку.</div>'}
 function drawCoin(){$('gameBoard').innerHTML=odds()+'<div class="casino-table premium-coin-table"><div class="premium-head">THE MATRESHKA FLIP</div><div class="premium-coin-stage"><div id="dropCoin" class="premium-coin"><div class="coin-side coin-front">M<small>ОРЁЛ</small></div><div class="coin-side coin-back">✦<small>РЕШКА</small></div></div></div><div id="coinCaption" class="premium-foot">ВЫБЕРИ СТОРОНУ</div></div>';$('gameControls').innerHTML='<button class="premium-choice" onclick="flipCoin(\'heads\')">◈ ОРЁЛ</button><button class="premium-choice" onclick="flipCoin(\'tails\')">✦ РЕШКА</button>'}
-function drawPlinko(){const rows=Array.from({length:8},(_,r)=>'<div class="plinko-row">'+Array.from({length:r+4},()=>'<i></i>').join('')+'</div>').join('');$('gameBoard').innerHTML=odds()+'<div class="casino-table"><div class="premium-head"><span>PLINKO · DROP TABLE</span><span>10 POCKETS</span></div><div class="plinko-board"><div class="plinko-pegs">'+rows+'</div><div class="plinko-ball" id="plinkoBall">M</div><div class="plinko-bins">'+Array.from({length:10},(_,i)=>'<b>'+(i===2||i===7?'×4.75':'×0')+'</b>').join('')+'</div></div><div class="premium-foot">2 GOLD POCKETS · 8 EMPTY POCKETS</div></div>';$('gameControls').innerHTML='<button class="primary" onclick="startGame()">DROP BALL</button>'}
+function drawPlinko(){const rows=Array.from({length:8},(_,r)=>'<div class="plinko-row">'+Array.from({length:r+4},()=>'<i></i>').join('')+'</div>').join('');$('gameBoard').innerHTML=odds()+'<div class="casino-table"><div class="premium-head"><span>PLINKO · DROP TABLE</span><span>10 POCKETS</span></div><div class="plinko-board" id="plinkoBoard"><div class="plinko-pegs">'+rows+'</div><div class="plinko-ball" id="plinkoBall">M</div><div class="plinko-bins">'+Array.from({length:10},(_,i)=>'<b>'+(i===2||i===7?'×4.75':'×0')+'</b>').join('')+'</div></div><div class="premium-foot">2 GOLD POCKETS · 8 EMPTY POCKETS</div></div>';$('gameControls').innerHTML='<button class="primary" onclick="startGame()">DROP BALL</button>'}
 async function settle(choice){const stake=Number($('stake').value);if(!Number.isSafeInteger(stake)||stake<20||stake>1000000||stake%4){toast('Ставка от 20 DROP, кратно 4');return null}if(stake>currentBalance()){toast('Недостаточно DROP');return null}if(gameState.active)return null;gameState.active=true;$('gameControls').querySelectorAll('button').forEach(b=>b.disabled=true);try{const d=await api('/api/game/play','POST',{game:currentGame,stake,roundId:crypto.randomUUID(),choice});gameState.result=d.round;gameState.stake=stake;setCurrentBalance(d.balance);return d.round}catch(e){gameState.active=false;$('gameControls').querySelectorAll('button').forEach(b=>b.disabled=false);toast(e.message);return null}}
 function finishVisual(r){$('gameResult').innerHTML='<div class="premium-result '+(r.won?'win':'loss')+'"><small>'+(r.won?'ПОБЕДА':'РАУНД ЗАВЕРШЁН')+'</small><strong>'+(r.won?'+'+fmt(r.net)+' DROP':'−'+fmt(r.stake)+' DROP')+'</strong><span>'+(r.won?'Выплата '+fmt(r.payout)+' DROP · ×4.75':'В этот раз без выплаты')+'</span></div>';$('gameControls').innerHTML='<button class="primary" onclick="resetGame();'+({crash:'drawCrash()',mines:'drawMines()',higher:'drawCoin()',plinko:'drawPlinko()'}[currentGame])+'">СЫГРАТЬ ЕЩЁ</button>';loadHistory()}
-async function startGame(){const r=await settle();if(!r)return;if(currentGame==='crash'){const target=r.won?4.75:1.15+Math.random()*2.8,t=performance.now(),path=$('crashPath'),v=$('crashValue');const anim=n=>{const x=Math.min(1,(n-t)/2100),e=1-(1-x)*(1-x),m=1+(target-1)*e;v.textContent=m.toFixed(2)+'×';path.setAttribute('d','M0 260 Q '+(x*370)+' '+(260-e*80)+' '+(x*900)+' '+(260-e*220));if(x<1)requestAnimationFrame(anim);else finishVisual(r)};requestAnimationFrame(anim)}else{const rbin=r.won?(Math.random()<.5?2:7):[0,1,3,4,5,6,8,9][Math.floor(Math.random()*8)],ball=$('plinkoBall'),bins=[...document.querySelectorAll('.plinko-bins b')],t=performance.now();const anim=n=>{const x=Math.min(1,(n-t)/2200),e=1-(1-x)*(1-x);ball.style.left=(50+(rbin-4.5)*8*e+Math.sin(x*40)*2*(1-x))+'%';ball.style.top=(5+e*77)+'%';if(x<1)requestAnimationFrame(anim);else{bins[rbin].classList.add('landed');finishVisual(r)}};requestAnimationFrame(anim)}}
+function simulatePlinkoPhysics(wantWin){
+ const board=$('plinkoBoard'),rect=board.getBoundingClientRect(),w=rect.width,h=rect.height;
+ const pegs=[...board.querySelectorAll('.plinko-row i')].map(el=>{const r=el.getBoundingClientRect();return{x:r.left-rect.left+r.width/2,y:r.top-rect.top+r.height/2}});
+ const ballR=8,pegR=3.5,gravity=.24;
+ function run(vx0){
+  let x=w/2,y=13,vx=vx0,vy=.4,path=[];
+  for(let f=0;f<520;f++){
+   vy+=gravity;y+=vy;x+=vx;
+   if(x<ballR+2){x=ballR+2;vx=Math.abs(vx)*.78}
+   if(x>w-ballR-2){x=w-ballR-2;vx=-Math.abs(vx)*.78}
+   for(let j=0;j<pegs.length;j++){
+    const q=pegs[j],dx=x-q.x,dy=y-q.y,dist=Math.hypot(dx,dy),min=ballR+pegR;
+    if(dist<min&&dist>0){
+     const nx=dx/dist,ny=dy/dist,dot=vx*nx+vy*ny;
+     if(dot<0){vx-=1.72*dot*nx;vy-=1.72*dot*ny;vx+=(Math.random()-.5)*.24}
+     x=q.x+nx*(min+.4);y=q.y+ny*(min+.4);
+    }
+   }
+   path.push({x,y});
+   if(y>=h-43){const bin=Math.max(0,Math.min(9,Math.floor(x/(w/10))));return{path,bin}}
+  }
+  return null;
+ }
+ for(let n=0;n<180;n++){const result=run((Math.random()-.5)*4.8);if(result&&((result.bin===2||result.bin===7)===wantWin))return result}
+ const target=wantWin?(Math.random()<.5?2:7):[0,1,3,4,5,6,8,9][Math.floor(Math.random()*8)];
+ let path=[],x=w/2,y=13;
+ for(let f=0;f<100;f++){const t=(f+1)/100;x+=(target+0.5-w/20)*.16;y+=2.4;path.push({x:Math.max(9,Math.min(w-9,x)),y})}
+ return{path,bin:target};
+}
+async function startGame(){
+ const r=await settle();if(!r)return;
+ if(currentGame==='crash'){
+  const target=r.won?4.75:1.15+Math.random()*2.8,t=performance.now(),path=$('crashPath'),v=$('crashValue');
+  const anim=n=>{const x=Math.min(1,(n-t)/2100),e=1-(1-x)*(1-x),m=1+(target-1)*e;v.textContent=m.toFixed(2)+'×';path.setAttribute('d','M0 260 Q '+(x*370)+' '+(260-e*80)+' '+(x*900)+' '+(260-e*220));if(x<1)requestAnimationFrame(anim);else finishVisual(r)};
+  requestAnimationFrame(anim);return;
+ }
+ if(currentGame==='plinko'){
+  const board=$('plinkoBoard'),ball=$('plinkoBall'),bins=[...document.querySelectorAll('.plinko-bins b')];
+  const simulation=simulatePlinkoPhysics(r.won),path=simulation.path;let frame=0;
+  const animate=()=>{const q=path[frame];if(!q){bins[simulation.bin].classList.add('landed');finishVisual(r);return}
+   ball.style.left=q.x+'px';ball.style.top=q.y+'px';ball.style.transform='translate(-50%,-50%) rotate('+(frame*17)+'deg)';
+   frame++;requestAnimationFrame(animate)};
+  bins.forEach((b,i)=>b.classList.toggle('winner-pocket',i===2||i===7));
+  requestAnimationFrame(animate);return;
+ }
+}
 async function pickMine(i){const r=await settle();if(!r)return;const c=$('mineCell'+i);c.classList.add(r.won?'revealed-gem':'revealed-mine');c.innerHTML=r.won?'◆':'✕';document.querySelectorAll('.premium-mine-cell').forEach(x=>x.disabled=true);setTimeout(()=>finishVisual(r),650)}
 async function flipCoin(choice){const r=await settle(choice);if(!r)return;const coin=$('dropCoin'),caption=$('coinCaption'),side=r.won?choice:(choice==='heads'?'tails':'heads');coin.classList.add('spinning');coin.classList.toggle('tails-result',side==='tails');caption.textContent='МОНЕТА В ВОЗДУХЕ…';setTimeout(()=>{caption.textContent='ВЫПАЛО: '+(side==='heads'?'ОРЁЛ':'РЕШКА');finishVisual(r)},1400)}
 function playRound(){startGame()}
