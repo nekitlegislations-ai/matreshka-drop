@@ -722,7 +722,7 @@ function drawCrash(){
 function drawCoin(){$('gameBoard').innerHTML='<div class="casino-table premium-coin-table"><div class="premium-head">COIN FLIP · DOUBLE CHANCE</div><div class="premium-coin-stage"><div id="dropCoin" class="premium-coin"><div class="coin-side coin-front">M<small>ОРЁЛ</small></div><div class="coin-side coin-back">✦<small>РЕШКА</small></div></div></div><div id="coinCaption" class="premium-foot">ВЫБЕРИ СТОРОНУ ПОСЛЕ СТАРТА</div></div>';$('gameControls').innerHTML='<button class="primary" onclick="startGame()">НАЧАТЬ РАУНД</button>'}
 function drawPlinko(){
  $('gameBoard').innerHTML='<section class="plinko-casino"><div class="plinko-stage"><canvas id="plinkoCanvas" aria-label="Игровое поле Plinko"></canvas></div><div class="plinko-controls"><div class="plinko-risk"><span>РИСК</span><div class="plinko-risk-options"><button type="button" class="selected" data-risk="low" onclick="setPlinkoRisk(\'low\')">НИЗКИЙ</button><button type="button" data-risk="medium" onclick="setPlinkoRisk(\'medium\')">СРЕДНИЙ</button><button type="button" data-risk="high" onclick="setPlinkoRisk(\'high\')">ВЫСОКИЙ</button></div></div><div class="plinko-ball-picker"><span>ШАРЫ</span><div class="plinko-ball-options"><button type="button" class="selected" data-balls="1" onclick="selectPlinkoBalls(1)">1</button><button type="button" data-balls="2" onclick="selectPlinkoBalls(2)">2</button><button type="button" data-balls="5" onclick="selectPlinkoBalls(5)">5</button><button type="button" data-balls="10" onclick="selectPlinkoBalls(10)">10</button></div></div></div></section>';
- window.plinkoRiskChoice='low';window.plinkoBallCount=1;renderPlinkoBoard();
+ window.plinkoRiskChoice='medium';window.plinkoBallCount=1;renderPlinkoBoard();
  $('gameControls').innerHTML='<button class="primary plinko-launch" onclick="startGame()">БРОСИТЬ ШАРЫ</button>';
 }
 function plinkoMultipliers(risk){return {low:[5.6,2.1,1.1,1,.5,1,1.1,2.1,5.6],medium:[12.6,2.7,1.2,.7,.4,.7,1.2,2.7,12.6],high:[27.6,3.8,1.4,.3,.2,.3,1.4,3.8,27.6]}[risk]||[5.6,2.1,1.1,1,.5,1,1.1,2.1,5.6]}
@@ -746,7 +746,7 @@ function drawPlinkoScene(ctx,w,h,balls){
 }
 async function animatePlinkoPhysics(results){
  const c=$('plinkoCanvas');if(!c||!results?.length)return;const w=c.clientWidth||620,h=c.clientHeight||540,cx=w/2,top=38,base=h-70,dx=Math.min(31,(w-54)/16),dy=(base-top)/8,pegR=Math.max(3.2,Math.min(4.8,dx*.15)),ballR=Math.max(6,Math.min(8,dx*.26)),pocketY=base-3;
- const balls=results.map((r,i)=>({x:cx+(i-(results.length-1)/2)*3,y:top-22,vx:(Math.random()-.5)*34,vy:0,targetX:cx+(2*Number(r.slot)-8)*dx,slot:Number(r.slot),color:['#6edcff','#b7edff','#53b4f0','#d9faff'][i%4],start:performance.now()+i*155,done:false,settle:0}));
+ const balls=results.map((r,i)=>({x:cx+(Math.random()-.5)*8,y:top-22,vx:(Math.random()-.5)*34,vy:0,targetX:cx+(2*Number(r.slot)-8)*dx,slot:Number(r.slot),color:['#6edcff','#b7edff','#53b4f0','#d9faff'][i%4],start:performance.now()+i*155,done:false,settle:0}));
  await new Promise(resolve=>{let last=0;const frame=now=>{const dt=Math.min(.025,(now-(last||now))/1000)||1/60;last=now;let active=false;
  for(const b of balls){if(b.done)continue;if(now<b.start){active=true;continue}active=true;b.vy+=1450*dt;b.vx*=Math.pow(.996,dt*60);b.x+=b.vx*dt;b.y+=b.vy*dt;
  // Resolve real circle-to-circle collisions against every peg; each hit changes direction and spin.
