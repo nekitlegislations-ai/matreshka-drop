@@ -57,7 +57,11 @@ async function ensureCrashTablesInit(env){
 function crashPoint(){const r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;return Math.min(1000,Math.max(1.08,Math.floor((0.95/(1-r))*100)/100));}
 async function crashAutoSettle(env,round,now){
  if(round.phase!=="running")return;
- const current=Math.min(1000,Math.exp(Math.max(0,now-round.flight_started_at)/16000));
+ // Never settle an auto-cashout using time after the actual crash.
+ const crashAt=Number(round.crash_at_ms)||now;
+ const effectiveNow=Math.min(now,crashAt);
+ const elapsed=Math.max(0,effectiveNow-Number(round.flight_started_at));
+ const current=Math.min(1000,Number(round.crash_multiplier)||1000,Math.exp(elapsed/16000));
  const due=await env.DB.prepare("SELECT id,user_id,stake,auto_cashout FROM crash_bets WHERE round_id=? AND status='active' AND auto_cashout IS NOT NULL AND auto_cashout<=? ").bind(round.round_id,current).all();
  for(const bet of (due.results||[])){
   const target=Number(bet.auto_cashout),payout=Math.floor(Number(bet.stake)*target),at=new Date(now).toISOString();
