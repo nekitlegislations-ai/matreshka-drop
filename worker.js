@@ -281,7 +281,7 @@ if(u.pathname==="/api/casino/plinko/drop"&&req.method==="POST"){
  if(row.status!=="active")return json({session:{...row,mine_layout:undefined},won:false,replayed:true});
  if(Number(row.step)>0)return json({error:"Шары этого раунда уже брошены. Забери выплату или начни новый раунд."},409);
  let cfg={};try{cfg=JSON.parse(row.picked_cells||"{}")}catch{}
- const count=Math.max(1,Math.min(10,Number(cfg.balls)||1)),unit=Math.floor(Number(cfg.perBallStake)||Number(row.stake)/count),risk=["low","medium","high"].includes(cfg.risk)?cfg.risk:"medium";
+ const count=Math.max(1,Math.min(10,Number(cfg.balls)||1)),baseStake=Math.floor(Number(row.stake)/count),remainder=Number(row.stake)%count,risk=["low","medium","high"].includes(cfg.risk)?cfg.risk:"medium";
  const tables={
   low:[5.6,2.1,1.1,1,0.5,1,1.1,2.1,5.6],
   medium:[12.6,2.7,1.2,0.7,0.4,0.7,1.2,2.7,12.6],
@@ -291,8 +291,8 @@ if(u.pathname==="/api/casino/plinko/drop"&&req.method==="POST"){
  for(let n=0;n<count;n++){
   const bytes=crypto.getRandomValues(new Uint8Array(8));let slot=0;
   for(const byte of bytes)slot+=byte&1;
-  const multiplier=table[slot],amount=Math.floor(unit*multiplier);
-  payout+=amount;results.push({slot,multiplier,amount});
+  const unit=baseStake+(n<remainder?1:0),multiplier=table[slot],amount=Math.floor(unit*multiplier);
+  payout+=amount;results.push({slot,multiplier,stake:unit,amount});
  }
  const now=new Date().toISOString(),status=payout>0?"active":"lost";
  const update=await env.DB.prepare("UPDATE casino_rounds SET current_payout=?,step=1,status=?,picked_cells=? WHERE id=? AND user_id=? AND status='active' AND step=0").bind(payout,status,JSON.stringify({...cfg,results}),sid,id).run();
