@@ -235,7 +235,7 @@ if(u.pathname==="/api/casino/start"&&req.method==="POST"){
  }
  await env.DB.batch([
   env.DB.prepare("INSERT INTO casino_rounds(id,user_id,game,stake,current_payout,step,status,created_at,mine_layout,picked_cells) SELECT ?,?,?,?,?,0,'active',?,?,? FROM users WHERE id=? AND balance>=? AND balance_locked=0 AND NOT EXISTS(SELECT 1 FROM casino_rounds WHERE user_id=? AND status='active') ON CONFLICT(id) DO NOTHING").bind(sid,id,game,stake,stake,now,layout,"[]",id,stake,id),
-  env.DB.prepare("UPDATE users SET balance=balance-?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 AND EXISTS(SELECT 1 FROM casino_rounds WHERE id=? AND user_id=? AND status='active')").bind(stake,now,id,stake,sid,id),
+  env.DB.prepare("UPDATE users SET balance=balance-?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 AND EXISTS(SELECT 1 FROM casino_rounds WHERE id=? AND user_id=? AND status='active') AND NOT EXISTS(SELECT 1 FROM transactions WHERE id=?)").bind(stake,now,id,stake,sid,id,"casino-start:"+sid),
   env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM casino_rounds WHERE id=? AND user_id=?").bind("casino-start:"+sid,id,-stake,names[game]+" · ставка "+stake+" кредитов",now,sid,id)
  ]);
  const row=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
