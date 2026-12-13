@@ -220,10 +220,12 @@ if(u.pathname==="/api/casino/start"&&req.method==="POST"){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS casino_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL,mine_layout TEXT,picked_cells TEXT NOT NULL DEFAULT '[]')").run();
  const prior=await env.DB.prepare("SELECT * FROM casino_rounds WHERE id=?").bind(sid).first();
  if(prior){if(prior.user_id!==id)return json({error:"Номер раунда уже использован"},409);const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();return json({session:{...prior,mine_layout:undefined},balance:bal?.balance??0,replayed:true})}
+ const active=await env.DB.prepare("SELECT game,stake,step,current_payout FROM casino_rounds WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1").bind(id).first();
+ if(active)return json({error:"У тебя уже есть незавершённый раунд: "+String(active.game||"").toUpperCase()+". Ставка: "+Number(active.stake||0)+", шагов: "+Number(active.step||0)+". Вернись в эту игру и заверши раунд."},409);
  const user=await env.DB.prepare("SELECT balance,balance_locked FROM users WHERE id=?").bind(id).first();
  if(!user)return json({error:"Аккаунт не найден"},404);
  if(user.balance_locked)return json({error:"Баланс временно заблокирован"},403);
- if(user.balance<stake)return json({error:"Недостаточно кредитов"},400);
+ if(Number(user.balance)<stake)return json({error:"Недостаточно кредитов. Баланс: "+Number(user.balance||0)+", ставка: "+stake+"."},400);
  const now=new Date().toISOString();
  let layout=null;
  if(game==="mines"){
