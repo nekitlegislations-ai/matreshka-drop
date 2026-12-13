@@ -200,12 +200,16 @@ if(u.pathname==="/api/game/double/cashout"&&req.method==="POST"){
 }
 
 if(u.pathname==="/api/casino/active"&&req.method==="GET"){
+ // Reconcile the shared CRASH round before checking whether the player has an unfinished casino session.
+ await currentCrashRound(env);
  await closeLegacyCrashRounds(env,id);
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS casino_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL,mine_layout TEXT,picked_cells TEXT NOT NULL DEFAULT '[]')").run();
  const row=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1").bind(id).first();
  return json({session:row||null});
 }
 if(u.pathname==="/api/casino/start"&&req.method==="POST"){
+ // Finalize a CRASH round that may have ended while its game screen was closed.
+ await currentCrashRound(env);
  await closeLegacyCrashRounds(env,id);
  const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),sid=String(b.sessionId||""),mineCount=Number(b.mineCount||3);
  const names={crash:"CRASH",mines:"MINES",higher:"COIN FLIP",plinko:"PLINKO",double:"DOUBLE UP"};
