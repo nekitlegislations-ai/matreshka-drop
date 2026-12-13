@@ -6,11 +6,8 @@ const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".re
 async function sign(data,secret){const k=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return b64(await crypto.subtle.sign("HMAC",k,enc.encode(data)))}
 async function token(payload,env){if(!env.AUTH_SECRET)throw Error("Не настроен AUTH_SECRET");const body=b64(enc.encode(JSON.stringify({...payload,exp:Date.now()+604800000})));return body+"."+await sign(body,env.AUTH_SECRET)}
 async function session(req,env){const h=req.headers.get("Authorization")||"",p=(h.startsWith("Bearer ")?h.slice(7):"").split(".");if(p.length!==2||!env.AUTH_SECRET)throw Error("Сессия истекла. Войди снова.");if(await sign(p[0],env.AUTH_SECRET)!==p[1])throw Error("Недействительная сессия");let x;try{x=JSON.parse(new TextDecoder().decode(unb64(p[0])))}catch{throw Error("Недействительная сессия")}if(x.exp<Date.now())throw Error("Сессия истекла. Войди снова.");return x}
-let schemaPromise=null;
 async function schema(env){
- if(schemaPromise)return schemaPromise;
- schemaPromise=schemaInit(env);
- try{return await schemaPromise}catch(e){schemaPromise=null;throw e}
+ return schemaInit(env);
 }
 async function schemaInit(env){const q=[
 "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,username TEXT,first_name TEXT NOT NULL,last_name TEXT,photo_url TEXT,balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0),created_at TEXT NOT NULL,updated_at TEXT NOT NULL)",
@@ -33,11 +30,8 @@ await env.DB.prepare("UPDATE users SET balance=1000,welcome_credit_granted=1 WHE
 }
 async function saveMessage(env,ticket,sender,role,message,photo,now){let stored=null;if(photo){const m=String(photo).match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);if(!m)throw Error("Разрешены только PNG, JPG и WEBP");if(m[2].length>350000)throw Error("Скриншот слишком большой. Максимум около 250 КБ");stored=photo}await env.DB.prepare("INSERT INTO support_messages(ticket_id,sender_id,sender_role,message,photo_file_id,created_at) VALUES(?,?,?,?,?,?)").bind(ticket,sender,role,message,stored,now).run()}
 
-let crashMigrationPromise=null;
 async function ensureCrashTables(env){
- if(crashMigrationPromise)return crashMigrationPromise;
- crashMigrationPromise=ensureCrashTablesInit(env);
- try{return await crashMigrationPromise}catch(e){crashMigrationPromise=null;throw e}
+ return ensureCrashTablesInit(env);
 }
 async function ensureCrashTablesInit(env){
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS crash_state(id INTEGER PRIMARY KEY CHECK(id=1),round_id TEXT NOT NULL,phase TEXT NOT NULL,betting_started_at INTEGER NOT NULL,flight_started_at INTEGER,crash_multiplier REAL NOT NULL,crash_at_ms INTEGER,finished_at INTEGER)").run();
