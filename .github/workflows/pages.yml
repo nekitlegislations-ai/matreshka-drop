@@ -18,6 +18,19 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Validate source
+        run: |
+          node --check worker.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = [s for s in re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.I) if s.strip()]
+          if not scripts:
+              raise SystemExit("No inline JavaScript found in index.html")
+          Path("/tmp/matreshka-inline.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/matreshka-inline.js
       - name: Prepare site
         run: |
           touch .nojekyll
