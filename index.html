@@ -780,7 +780,7 @@ if(authToken){api('/api/me').then(data=>{player=data.user;enterApp()}).catch(()=
 .security-panel{padding:18px}.security-status{display:flex;align-items:center;gap:13px;padding:4px 0 18px;border-bottom:1px solid #ffffff16}.security-status>span{width:42px;height:42px;display:grid;place-items:center;border:1px solid #d6b36a66;border-radius:12px;color:#e8c782;font-size:21px}.security-status b,.security-status small,.security-tip b,.security-tip small{display:block}.security-status b,.security-tip b{font-size:12px;color:#f0e5d2}.security-status small,.security-tip small{margin-top:4px;color:#a99e98;font-size:10px;line-height:1.55}.security-tip{padding:16px 0;border-bottom:1px solid #ffffff13}.security-panel .profile-logout{margin-top:18px}
 @media(max-width:420px){.notifications-btn{width:39px;height:39px;flex-basis:39px}}
 </style>
-</body></html><style>
+<style>
 /* Colorful neon casino lobby */
 #home .neon-casino{min-height:520px;position:relative;overflow:hidden;border-radius:28px;border:1px solid #d88aff70;isolation:isolate;background:radial-gradient(ellipse at 50% 108%,#ffb32f55,transparent 35%),radial-gradient(ellipse at 12% 35%,#00d9ff44,transparent 32%),radial-gradient(ellipse at 88% 30%,#ff3eae55,transparent 34%),linear-gradient(145deg,#160d2b,#21103d 48%,#100c20);box-shadow:0 24px 70px #0009,inset 0 0 55px #a742ff25}
 #home .neon-casino:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.25;background-image:linear-gradient(#fff2 1px,transparent 1px),linear-gradient(90deg,#fff2 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(transparent,#000 35%,#000)}
@@ -1002,4 +1002,19 @@ header{height:74px;padding:0 4px 17px;border-bottom:1px solid #ffffff14;margin-b
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9deaff!important;outline-offset:3px}
 @media(max-width:700px){#auth.winter-auth{padding:18px 0 26px;align-items:start}#auth.winter-auth .winter-auth-wrap{grid-template-columns:1fr;gap:10px}#auth.winter-auth .winter-auth-card{max-width:none}}
 @media(prefers-reduced-motion:reduce){.crash-flight.running #crashPlane{animation:none!important}}
+</style><style>
+#auth.winter-auth{display:grid!important;min-height:100vh;place-items:center;text-align:left;padding:32px 0}
+#auth.winter-auth .winter-auth-wrap{width:100%;max-width:900px}
+#auth.winter-auth .winter-auth-card{max-width:420px}
+#home .winter-season-banner{margin-top:16px}
+#games .games-feature-grid .crash-art .game-emoji:after,.crash-art .game-emoji:after{content:"☃"!important;position:absolute;inset:0;display:grid;place-items:center;left:0!important;top:0!important;width:100%!important;height:100%!important;clip-path:none!important;background:none!important;color:#e5fbff;font-size:58px;font-weight:900;filter:drop-shadow(0 8px 12px #000) drop-shadow(0 0 16px #75e7ff)}
+.crash-flight #crashPlane{filter:drop-shadow(0 0 9px #a5f2ff) drop-shadow(0 0 22px #55cfff)!important}
+.crash-flight #crashFlightPath{stroke:url(#crashLineGradient)!important}
+.crash-flight.running #crashPlane{animation:winterMascotBob .42s ease-in-out infinite alternate}
+@keyframes winterMascotBob{to{filter:drop-shadow(0 0 14px #ffe5a0) drop-shadow(0 0 28px #55dfff)}}
+.game-controls button{min-height:48px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9deaff!important;outline-offset:3px}
+@media(max-width:700px){#auth.winter-auth{padding:18px 0 26px;align-items:start}#auth.winter-auth .winter-auth-wrap{grid-template-columns:1fr;gap:10px}#auth.winter-auth .winter-auth-card{max-width:none}}
+@media(prefers-reduced-motion:reduce){.crash-flight.running #crashPlane{animation:none!important}}
 </style>
+</body></html>
