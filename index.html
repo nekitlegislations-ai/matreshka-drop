@@ -656,7 +656,7 @@ function renderCrash(d){
   }else $('gameControls').innerHTML='<div class="crash-state-note">РАУНД ЗАВЕРШЁН · СЛЕДУЮЩИЙ СТАРТУЕТ ЧЕРЕЗ МГНОВЕНИЕ</div>';
  }
  if(own?.status==='cashed')$('gameResult').innerHTML='<span class="game-result-good">Забрано ×'+Number(own.cashout_multiplier).toFixed(2)+' · '+fmt(own.payout)+' кр.</span>';
- else if(own?.status==='lost')$('gameResult').innerHTML='<span class="game-result-bad">Самолёт улетел раньше забора. Ставка потеряна.</span>';
+ else if(own?.status==='lost')$('gameResult').innerHTML='<span class="game-result-bad">Раунд завершился раньше забора. Ставка потеряна.</span>';
  else $('gameResult').textContent='Автозабор: '+(own?.auto_cashout?'×'+Number(own.auto_cashout).toFixed(2):'выключен')+'. Минимальный забор — ×1.10.';
 }
 async function placeCrashBet(){if(crashBusy)return;const stake=stakeValue();if(stake===null)return;if(stake>currentBalance()){toast('Недостаточно кредитов');return}const raw=$('crashAuto').value.trim(),autoCashout=raw===''?null:Number(raw);if(autoCashout!==null&&(!Number.isFinite(autoCashout)||autoCashout<1.10||autoCashout>1000)){toast('Автозабор: от ×1.10 до ×1000');$('crashAuto').focus();return}crashBusy=true;$('gameControls').querySelectorAll('button').forEach(b=>b.disabled=true);try{const d=await api('/api/crash/bet','POST',{stake,autoCashout});crashState=d;crashOffset=Number(d.serverNow)-Date.now();setCurrentBalance(d.balance);renderCrash(d);loadHistory()}catch(e){toast(e.message);pollCrash()}finally{crashBusy=false}}
