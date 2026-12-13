@@ -56,6 +56,18 @@ async function ensureCrashTablesInit(env){
   ]);
  }
 }
+async function closeLegacyCrashRounds(env,userId){
+ const rows=await env.DB.prepare("SELECT id,user_id,current_payout FROM casino_rounds WHERE game='crash' AND status='active' AND (? IS NULL OR user_id=?)").bind(userId??null,userId??null).all();
+ for(const row of (rows.results||[])){
+  const amount=Number(row.current_payout)||0,now=new Date().toISOString();
+  await env.DB.batch([
+   env.DB.prepare("UPDATE casino_rounds SET status='paying' WHERE id=? AND user_id=? AND status='active'").bind(row.id,row.user_id),
+   env.DB.prepare("UPDATE users SET balance=balance+(SELECT current_payout FROM casino_rounds WHERE id=? AND user_id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM casino_rounds WHERE id=? AND user_id=? AND status='paying')").bind(row.id,row.user_id,now,row.user_id,row.id,row.user_id),
+   env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM casino_rounds WHERE id=? AND user_id=? AND status='paying'").bind("crash-legacy-close:"+row.id,row.user_id,amount,"CRASH · возврат незавершённого старого раунда",now,row.id,row.user_id),
+   env.DB.prepare("UPDATE casino_rounds SET status='cashed' WHERE id=? AND user_id=? AND status='paying'").bind(row.id,row.user_id)
+  ]);
+ }
+}
 function crashPoint(){const r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;return Math.min(1000,Math.max(1.08,Math.floor((0.95/(1-r))*100)/100));}
 async function crashAutoSettle(env,round,now){
  if(round.phase!=="running")return;
@@ -188,11 +200,13 @@ if(u.pathname==="/api/game/double/cashout"&&req.method==="POST"){
 }
 
 if(u.pathname==="/api/casino/active"&&req.method==="GET"){
+ await closeLegacyCrashRounds(env,id);
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS casino_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL,mine_layout TEXT,picked_cells TEXT NOT NULL DEFAULT '[]')").run();
  const row=await env.DB.prepare("SELECT id,user_id,game,stake,current_payout,step,status,created_at,picked_cells FROM casino_rounds WHERE user_id=? AND status='active' ORDER BY created_at DESC LIMIT 1").bind(id).first();
  return json({session:row||null});
 }
 if(u.pathname==="/api/casino/start"&&req.method==="POST"){
+ await closeLegacyCrashRounds(env,id);
  const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),sid=String(b.sessionId||""),mineCount=Number(b.mineCount||3);
  const names={crash:"CRASH",mines:"MINES",higher:"COIN FLIP",plinko:"PLINKO",double:"DOUBLE UP"};
  if(!names[game])return json({error:"Неизвестная игра"},400);
