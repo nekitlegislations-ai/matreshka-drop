@@ -264,7 +264,7 @@ if(u.pathname==="/api/casino/step"&&req.method==="POST"){
    let safeProbability=1;
    for(let i=0;i<nextPicked.length;i++)safeProbability*=((25-mines.length-i)/(25-i));
    nextPayout=Math.floor(Number(row.stake)*0.95/safeProbability);
-  }else nextPayout=Math.floor(Number(row.current_payout)*(row.game==="higher"?1.90:1.45));
+  }else nextPayout=Math.floor(Number(row.current_payout)*(row.game==="higher"?1.90:row.game==="plinko"?1.58:1.45));
  }
  const expected=Number(row.step)||0;
  const result=await env.DB.prepare("UPDATE casino_rounds SET current_payout=?,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END,picked_cells=? WHERE id=? AND user_id=? AND status='active' AND step=?").bind(nextPayout,won?1:0,JSON.stringify(nextPicked),sid,id,expected).run();
