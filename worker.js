@@ -129,7 +129,7 @@ if(u.pathname==="/api/crash/cashout"&&req.method==="POST"){
  const b=await req.json(),bid=String(b.betId||""),bet=await env.DB.prepare("SELECT * FROM crash_bets WHERE id=? AND user_id=?").bind(bid,id).first();
  if(!bet)return json({error:"Ставка не найдена"},404);if(bet.status==="cashed")return json(await crashStateResponse(env,id));
  const round=await currentCrashRound(env),now=Date.now();
- if(round.round_id!==bet.round_id||round.phase!=="running"||now>=Number(round.crash_at_ms)||bet.status!=="active")return json({error:"Самолёт уже улетел — ставка проиграла."},409);
+ if(round.round_id!==bet.round_id||round.phase!=="running"||now>=Number(round.crash_at_ms)||bet.status!=="active")return json({error:"Раунд уже завершён — ставка проиграла."},409);
  const mult=Math.max(1,Math.floor(Math.min(1000,Math.exp(Math.max(0,now-Number(round.flight_started_at))/16000))*100)/100);if(mult<1.10)return json({error:"Забрать можно начиная с ×1.10"},409);const payout=Math.floor(Number(bet.stake)*mult),iso=new Date(now).toISOString();
  await env.DB.batch([
   env.DB.prepare("UPDATE crash_bets SET status='paying',cashout_multiplier=?,payout=?,settled_at=? WHERE id=? AND user_id=? AND status='active'").bind(mult,payout,now,bid,id),
