@@ -195,12 +195,13 @@ if(u.pathname==="/api/casino/start"&&req.method==="POST"){
  await currentCrashRound(env);
  await closeLegacyCrashRounds(env,id);
  const b=await req.json(),game=String(b.game||""),stake=Number(b.stake),sid=String(b.sessionId||""),mineCount=Number(b.mineCount||3),plinkoBalls=game==="plinko"?Number(b.plinkoBalls||1):1,plinkoRisk=String(b.plinkoRisk||"medium");
- const names={crash:"CRASH",mines:"MINES",higher:"COIN FLIP",plinko:"PLINKO",double:"DOUBLE UP"};
+ const names={crash:"CRASH",mines:"MINES",higher:"COIN FLIP",plinko:"PLINKO",double:"DOUBLE UP",keno:"KENO",nuts:"NUTS"};
  if(!names[game])return json({error:"Неизвестная игра"},400);
  if(!Number.isSafeInteger(stake)||stake<20||stake>1000000)return json({error:"Ставка должна быть целым числом от 20 до 1 000 000 кредитов"},400);
  if(!/^[a-f0-9-]{36}$/i.test(sid))return json({error:"Некорректный номер раунда"},400);
  if(game==="mines"&&(!Number.isInteger(mineCount)||mineCount<3||mineCount>24))return json({error:"Выбери от 3 до 24 мин"},400);
  if(game==="plinko"&&(!Number.isInteger(plinkoBalls)||plinkoBalls<1||plinkoBalls>10||!["low","medium","high"].includes(plinkoRisk)))return json({error:"Выбери от 1 до 10 шаров и допустимый риск"},400);
+ const kenoPicks=Array.isArray(b.kenoPicks)?b.kenoPicks.map(Number):[];if(game==="keno"&&(kenoPicks.length!==8||new Set(kenoPicks).size!==8||kenoPicks.some(n=>!Number.isInteger(n)||n<0||n>39)))return json({error:"Для KENO выбери ровно 8 разных чисел"},400);
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS casino_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL,mine_layout TEXT,picked_cells TEXT NOT NULL DEFAULT '[]')").run();
  const prior=await env.DB.prepare("SELECT * FROM casino_rounds WHERE id=?").bind(sid).first();
  if(prior){if(prior.user_id!==id)return json({error:"Номер раунда уже использован"},409);const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();return json({session:{...prior,mine_layout:undefined},balance:bal?.balance??0,replayed:true})}
@@ -216,9 +217,10 @@ if(u.pathname==="/api/casino/start"&&req.method==="POST"){
   const cells=Array.from({length:25},(_,i)=>i);
   for(let i=cells.length-1;i>0;i--){const a=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[cells[i],cells[a]]=[cells[a],cells[i]]}
   layout=JSON.stringify(cells.slice(0,mineCount).sort((a,b)=>a-b));
- }
+ }else if(game==="keno"){const cells=Array.from({length:40},(_,i)=>i);for(let i=cells.length-1;i>0;i--){const a=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[cells[i],cells[a]]=[cells[a],cells[i]]}layout=JSON.stringify(cells.slice(0,10).sort((a,b)=>a-b));
+ }else if(game==="nuts"){layout=JSON.stringify(Array.from({length:7},()=>crypto.getRandomValues(new Uint32Array(1))[0]%5));}
  await env.DB.batch([
-  env.DB.prepare("INSERT INTO casino_rounds(id,user_id,game,stake,current_payout,step,status,created_at,mine_layout,picked_cells) SELECT ?,?,?,?,?,0,'active',?,?,? FROM users WHERE id=? AND balance>=? AND balance_locked=0 AND NOT EXISTS(SELECT 1 FROM casino_rounds WHERE user_id=? AND status='active') ON CONFLICT(id) DO NOTHING").bind(sid,id,game,stake,stake,now,layout,game==="plinko"?JSON.stringify({balls:plinkoBalls,perBallStake:stake/plinkoBalls,risk:plinkoRisk,results:[]}):"[]",id,stake,id),
+  env.DB.prepare("INSERT INTO casino_rounds(id,user_id,game,stake,current_payout,step,status,created_at,mine_layout,picked_cells) SELECT ?,?,?,?,?,0,'active',?,?,? FROM users WHERE id=? AND balance>=? AND balance_locked=0 AND NOT EXISTS(SELECT 1 FROM casino_rounds WHERE user_id=? AND status='active') ON CONFLICT(id) DO NOTHING").bind(sid,id,game,stake,stake,now,layout,game==="plinko"?JSON.stringify({balls:plinkoBalls,perBallStake:stake/plinkoBalls,risk:plinkoRisk,results:[]}):game==="keno"?JSON.stringify(kenoPicks):"[]",id,stake,id),
   env.DB.prepare("UPDATE users SET balance=balance-?,updated_at=? WHERE id=? AND balance>=? AND balance_locked=0 AND EXISTS(SELECT 1 FROM casino_rounds WHERE id=? AND user_id=? AND status='active') AND NOT EXISTS(SELECT 1 FROM transactions WHERE id=?)").bind(stake,now,id,stake,sid,id,"casino-start:"+sid),
   env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'game',?,?,? FROM casino_rounds WHERE id=? AND user_id=?").bind("casino-start:"+sid,id,-stake,names[game]+" · ставка "+stake+" кредитов",now,sid,id)
  ]);
@@ -232,23 +234,26 @@ if(u.pathname==="/api/casino/step"&&req.method==="POST"){
  const row=await env.DB.prepare("SELECT * FROM casino_rounds WHERE id=? AND user_id=?").bind(sid,id).first();
  if(!row)return json({error:"Раунд не найден"},404);
  if(row.status!=="active")return json({session:{...row,mine_layout:undefined},continued:false,won:false});
- if(row.step>=20)return json({error:"Достигнут лимит раунда. Забери выплату."},409);
+ if(row.step>=(row.game==="nuts"?7:20))return json({error:"Достигнут лимит раунда. Забери выплату."},409);
  let picked=JSON.parse(row.picked_cells||"[]"),won=false,nextPicked=picked,mines=[];
  if(row.game==="mines"){
   if(!Number.isInteger(cell)||cell<0||cell>24)return json({error:"Выбери ячейку на поле"},400);
   if(picked.includes(cell))return json({error:"Эта ячейка уже открыта"},409);
   nextPicked=[...picked,cell];mines=JSON.parse(row.mine_layout||"[]");won=!mines.includes(cell);
+ }else if(row.game==="nuts"){if(!Number.isInteger(cell)||cell<0||cell>4)return json({error:"Выбери одну из пяти клеток"},400);mines=JSON.parse(row.mine_layout||"[]");won=cell===mines[Number(row.step)||0];nextPicked=[...picked,cell];
+ }else if(row.game==="keno"){if(Number(row.step)!==0)return json({error:"Розыгрыш KENO уже проведён"},409);const picks=Array.isArray(picked)?picked:[];mines=JSON.parse(row.mine_layout||"[]");const hits=picks.filter(n=>mines.includes(n)).length;const multipliers=[0,0,0.5,1.5,4,10,25,100,500];const factor=multipliers[hits]||0;won=factor>0;nextPayout=Math.floor(Number(row.stake)*factor);nextPicked=JSON.stringify({picks,hits,draw:mines});
  }else{
   const rng=crypto.getRandomValues(new Uint32Array(1))[0];
   won=row.game==="higher"?rng<2147483648:row.game==="plinko"?rng<2576980378:rng<2791728742;
  }
  let nextPayout=0;
  if(won){
-  if(row.game==="mines"){
+  if(row.game==="keno"){/* payout calculated from hit count above */}
+  else if(row.game==="mines"){
    let safeProbability=1;
    for(let i=0;i<nextPicked.length;i++)safeProbability*=((25-mines.length-i)/(25-i));
    nextPayout=Math.floor(Number(row.stake)*0.95/safeProbability);
-  }else nextPayout=Math.floor(Number(row.current_payout)*(row.game==="higher"?1.90:row.game==="plinko"?1.58:1.45));
+  }else nextPayout=Math.floor(Number(row.current_payout)*(row.game==="higher"?1.90:row.game==="plinko"?1.58:row.game==="nuts"?1.60:1.45));
  }
  const expected=Number(row.step)||0;
  const result=await env.DB.prepare("UPDATE casino_rounds SET current_payout=?,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END,picked_cells=? WHERE id=? AND user_id=? AND status='active' AND step=?").bind(nextPayout,won?1:0,JSON.stringify(nextPicked),sid,id,expected).run();
