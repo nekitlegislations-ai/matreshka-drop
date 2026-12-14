@@ -132,15 +132,15 @@ if(u.pathname==="/api/referrals"&&req.method==="GET"){
  if(admin)return json({error:"Доступ запрещён"},403);
  let profile=await env.DB.prepare("SELECT code FROM referral_profiles WHERE user_id=?").bind(id).first();
  if(!profile){let code="";for(let n=0;n<5&&!profile;n++){code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("");await env.DB.prepare("INSERT OR IGNORE INTO referral_profiles(user_id,code,created_at) VALUES(?,?,?)").bind(id,code,new Date().toISOString()).run();profile=await env.DB.prepare("SELECT code FROM referral_profiles WHERE user_id=?").bind(id).first();}}
- const row=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN EXISTS(SELECT 1 FROM transactions t WHERE t.user_id=rl.invitee_id AND t.type='game' AND t.amount<0) THEN 1 ELSE 0 END) AS qualified FROM referral_links rl WHERE rl.inviter_id=?").bind(id).first();
+ const row=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN julianday('now')-julianday(u.created_at)>=1 AND COALESCE((SELECT SUM(-t.amount) FROM transactions t WHERE t.user_id=u.id AND t.type='game' AND t.amount<0),0)>=10000 THEN 1 ELSE 0 END) AS qualified FROM referral_links rl JOIN users u ON u.id=rl.invitee_id WHERE rl.inviter_id=?").bind(id).first();
  const claimed=await env.DB.prepare("SELECT milestone,reward FROM referral_claims WHERE user_id=? ORDER BY reward DESC").bind(id).all();
- return json({code:profile?.code||"",total:Number(row?.total||0),qualified:Number(row?.qualified||0),claimed:claimed.results||[],tiers:[{count:1,reward:100000},{count:3,reward:200000},{count:5,reward:300000},{count:10,reward:500000},{count:20,reward:1000000},{count:40,reward:2000000}]});
+ return json({code:profile?.code||"",total:Number(row?.total||0),qualified:Number(row?.qualified||0),claimed:claimed.results||[],tiers:[{count:1,reward:5000},{count:3,reward:10000},{count:5,reward:15000},{count:10,reward:25000},{count:20,reward:50000},{count:40,reward:100000}]});
 }
 if(u.pathname==="/api/referrals/claim"&&req.method==="POST"){
  if(admin)return json({error:"Доступ запрещён"},403);
- const b=await req.json(),milestone=Number(b.milestone),tiers={1:100000,3:200000,5:300000,10:500000,20:1000000,40:2000000},reward=tiers[milestone];
+ const b=await req.json(),milestone=Number(b.milestone),tiers={1:5000,3:10000,5:15000,10:25000,20:50000,40:100000},reward=tiers[milestone];
  if(!reward)return json({error:"Неизвестная награда"},400);
- const row=await env.DB.prepare("SELECT COUNT(*) AS qualified FROM referral_links rl WHERE rl.inviter_id=? AND EXISTS(SELECT 1 FROM transactions t WHERE t.user_id=rl.invitee_id AND t.type='game' AND t.amount<0)").bind(id).first();
+ const row=await env.DB.prepare("SELECT COUNT(*) AS qualified FROM referral_links rl JOIN users u ON u.id=rl.invitee_id WHERE rl.inviter_id=? AND julianday('now')-julianday(u.created_at)>=1 AND COALESCE((SELECT SUM(-t.amount) FROM transactions t WHERE t.user_id=u.id AND t.type='game' AND t.amount<0),0)>=10000").bind(id).first();
  if(Number(row?.qualified||0)<milestone)return json({error:"Пока недостаточно активных приглашений"},400);
  const prior=await env.DB.prepare("SELECT MAX(reward) AS reward FROM referral_claims WHERE user_id=?").bind(id).first();
  const delta=reward-Number(prior?.reward||0);if(delta<=0)return json({error:"Эта награда уже получена"},409);
