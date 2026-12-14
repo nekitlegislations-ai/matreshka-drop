@@ -89,7 +89,7 @@ async function crashStateResponse(env,userId){
 }
 
 async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/health")return json({ok:true,service:"matreshka-drop-api"});if(!u.pathname.startsWith("/api/"))return json({error:"Not found"},404);try{if(!env.DB)throw Error("Не подключена база D1");await schema(env);if(req.method==="POST"&&u.pathname==="/api/auth"){
- const b=await req.json(),server=String(b.server||"").trim(),nickname=String(b.nickname||"").trim(),password=String(b.password||""),setupCode=String(b.setupCode||"").trim().toUpperCase();
+ const b=await req.json(),server=String(b.server||"").trim(),nickname=String(b.nickname||"").trim(),password=String(b.password||"");
  if(!/^\d{1,6}$/.test(server))throw Error("Введи номер сервера цифрами");
  if(!/^[A-Za-zА-Яа-яЁё0-9_]{2,32}$/.test(nickname))throw Error("Ник: 2–32 символа, буквы, цифры или подчёркивание");
  if(server==="150"&&nickname.toLocaleLowerCase("ru-RU")==="admins")return json({error:"Это имя зарезервировано для входа администратора"},403);
@@ -97,7 +97,7 @@ async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS
  let user=await env.DB.prepare("SELECT id,password_hash FROM users WHERE id=?").bind(id).first();
  if(user?.password_hash&&!password)return json({needsPassword:true,needsSetup:false,needsLogin:true});
  if(!user&&!password)return json({needsPassword:true,needsSetup:false});
- if(user&&!user.password_hash&&!setupCode&&!password)return json({needsPassword:true,needsSetup:true});
+ if(user&&!user.password_hash)return json({needsPassword:true,needsAdminPassword:true});
  if(!password||password.length<8||password.length>128)return json({error:"Пароль должен содержать от 8 до 128 символов"},400);
  if(!user){
   await env.DB.prepare("INSERT OR IGNORE INTO users(id,username,first_name,balance,created_at,updated_at,server_number,nickname,password_hash) VALUES(?,?,?,0,?,?,?,?,?)").bind(id,nickname,nickname,now,now,server,nickname,await makePasswordRecord(password)).run();
@@ -106,12 +106,7 @@ async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS
   if(!await verifyPassword(password,user.password_hash))return json({error:"Аккаунт уже создан. Войди со своим паролем."},409);
   await env.DB.prepare("UPDATE users SET balance=CASE WHEN balance=0 THEN 1000 ELSE balance END,welcome_credit_granted=1 WHERE id=? AND welcome_credit_granted=0").bind(id).run();
  }else if(!user.password_hash){
-  const issued=await env.DB.prepare("SELECT code_hash,expires_at FROM player_setup_codes WHERE user_id=?").bind(id).first();
-  if(!issued||Date.now()>Number(issued.expires_at)||await sign(id+":"+setupCode,env.AUTH_SECRET)!==issued.code_hash)return json({error:"Неверный или просроченный код активации. Попроси администратора выдать новый код."},403);
-  const rec=await makePasswordRecord(password);
-  const changed=await env.DB.prepare("UPDATE users SET password_hash=?,updated_at=? WHERE id=? AND (password_hash IS NULL OR password_hash='')").bind(rec,now,id).run();
-  if(!changed.meta?.changes)return json({error:"Пароль уже установлен. Войди с ним."},409);
-  await env.DB.prepare("DELETE FROM player_setup_codes WHERE user_id=?").bind(id).run();
+  return json({error:"Для старого аккаунта администратор должен установить пароль. Обратись к администрации."},403);
  }else{
   if(!await verifyPassword(password,user.password_hash))return json({error:"Неверный пароль"},401);
  }
@@ -365,8 +360,8 @@ const current=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(
 return json({round:{id:result.id,game:result.game,stake:result.stake,won:!!result.won,payout:result.payout,net:result.net,multiplier:result.won?4.75:0},balance:current?.balance??0,probability:20,rtp:95});
 }
 if(u.pathname==="/api/transactions"&&req.method==="GET"){const r=await env.DB.prepare("SELECT id,type,amount,description,created_at FROM transactions WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(id).all();return json({transactions:r.results||[]})}
-const setupCodeRoute=u.pathname.match(/^\/api\/admin\/players\/([^/]+)\/setup-code$/);
-if(setupCodeRoute&&req.method==="POST"){if(!admin)return json({error:"Доступ запрещён"},403);const target=decodeURIComponent(setupCodeRoute[1]);const user=await env.DB.prepare("SELECT id,password_hash FROM users WHERE id=?").bind(target).first();if(!user)return json({error:"Игрок не найден"},404);if(user.password_hash)return json({error:"У игрока уже установлен пароль. Сброс пароля пока не требуется."},409);const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",bytes=crypto.getRandomValues(new Uint8Array(10));let code="";for(const x of bytes)code+=alphabet[x%alphabet.length];await env.DB.prepare("INSERT INTO player_setup_codes(user_id,code_hash,expires_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET code_hash=excluded.code_hash,expires_at=excluded.expires_at").bind(target,await sign(target+":"+code,env.AUTH_SECRET),Date.now()+86400000).run();await env.DB.prepare("INSERT INTO admin_audit(admin_id,target_user_id,action,details,created_at) VALUES(?,?,?,?,?)").bind(id,target,"password_setup_code_issued","Одноразовый код на 24 часа",new Date().toISOString()).run();return json({code,expiresInHours:24})}
+const playerPasswordRoute=u.pathname.match(/^\/api\/admin\/players\/([^/]+)\/password$/);
+if(playerPasswordRoute&&req.method==="POST"){if(!admin)return json({error:"Доступ запрещён"},403);const target=decodeURIComponent(playerPasswordRoute[1]),b=await req.json(),password=String(b.password||"");if(password.length<8||password.length>128)return json({error:"Пароль должен содержать от 8 до 128 символов"},400);const user=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(target).first();if(!user)return json({error:"Игрок не найден"},404);const now=new Date().toISOString(),record=await makePasswordRecord(password);await env.DB.prepare("UPDATE users SET password_hash=?,auth_version=COALESCE(auth_version,1)+1,updated_at=? WHERE id=?").bind(record,now,target).run();await env.DB.prepare("DELETE FROM player_setup_codes WHERE user_id=?").bind(target).run();await env.DB.prepare("INSERT INTO admin_audit(admin_id,target_user_id,action,details,created_at) VALUES(?,?,?,?,?)").bind(id,target,"password_set_by_admin","Администратор установил или сменил пароль",now).run();return json({ok:true,message:"Пароль установлен. Старые сессии игрока завершены."})}
 if(u.pathname==="/api/admin/players"&&req.method==="GET"){if(!admin)return json({error:"Доступ запрещён"},403);const q=String(u.searchParams.get("q")||"").trim(),like="%"+q+"%";const r=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked,created_at,(password_hash IS NOT NULL AND password_hash!='') AS has_password FROM users WHERE (?='' OR id LIKE ? OR nickname LIKE ? OR username LIKE ? OR server_number LIKE ?) ORDER BY created_at DESC LIMIT 300").bind(q,like,like,like,like).all();return json({players:r.results||[]})}
 const playerAction=u.pathname.match(/^\/api\/admin\/players\/([^/]+)\/(status|balance)$/);
 if(playerAction&&req.method==="POST"){if(!admin)return json({error:"Доступ запрещён"},403);const target=decodeURIComponent(playerAction[1]),b=await req.json(),now=new Date().toISOString();const user=await env.DB.prepare("SELECT id,balance,is_banned,balance_locked FROM users WHERE id=?").bind(target).first();if(!user)return json({error:"Игрок не найден"},404);
