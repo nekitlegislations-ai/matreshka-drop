@@ -40,6 +40,27 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+      - name: Verify live Worker and CORS
+        run: |
+          set -e
+          for attempt in $(seq 1 12); do
+            if curl -fsS https://matreshka-drop.nekit-legislations.workers.dev/health | grep -q '"ok":true'; then
+              break
+            fi
+            if [ "$attempt" -eq 12 ]; then
+              echo "Worker health check failed after deployment"
+              exit 1
+            fi
+            sleep 5
+          done
+          HEADERS=$(curl -sS -D - -o /dev/null -X OPTIONS \
+            -H "Origin: https://nekitlegislations-ai.github.io" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: content-type" \
+            https://matreshka-drop.nekit-legislations.workers.dev/api/auth)
+          echo "$HEADERS"
+          echo "$HEADERS" | grep -qi 'access-control-allow-origin: \\*'
+          echo "$HEADERS" | grep -qi 'access-control-allow-methods:.*POST'
       - name: Apply D1 schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
