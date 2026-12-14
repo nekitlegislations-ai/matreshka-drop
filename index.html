@@ -2642,3 +2642,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #main .avatar-btn img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 @media(max-width:600px){#home .feature-grid,#games .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
 </style>
+<style id="matreshka-home-game-layout-fix-v1">
+/* Keep the original four lobby games in their grid; align the extra trio horizontally beneath them. */
+#home .feature-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important}
+#home .feature-grid>.feature-trio{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;min-width:0!important}
+#home .feature-grid>.feature-trio>.feature-card{width:100%!important;min-width:0!important}
+@media(max-width:850px){#home .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#home .feature-grid>.feature-trio{grid-column:1/-1!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}}
+@media(max-width:420px){#home .feature-grid>.feature-trio{gap:5px!important}#home .feature-grid>.feature-trio .feature-card{padding:7px!important}#home .feature-grid>.feature-trio .feature-meta h3{font-size:10px!important;letter-spacing:0!important}#home .feature-grid>.feature-trio .feature-meta p{font-size:9px!important;line-height:1.25!important}#home .feature-grid>.feature-trio .feature-art{min-height:82px!important}}
+</style>
