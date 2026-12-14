@@ -90,9 +90,10 @@ async function crashStateResponse(env,userId){
 
 async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/health")return json({ok:true,service:"matreshka-drop-api"});if(!u.pathname.startsWith("/api/"))return json({error:"Not found"},404);try{if(!env.DB)throw Error("Не подключена база D1");await schema(env);if(req.method==="POST"&&u.pathname==="/api/auth"){
  const b=await req.json(),server=String(b.server||"").trim(),nickname=String(b.nickname||"").trim(),password=String(b.password||"");
- if(!/^\d{1,6}$/.test(server))throw Error("Введи номер сервера цифрами");
+ if(!/^\d{1,3}$/.test(server))throw Error("Введи номер игрового сервера от 1 до 34");
  if(!/^[A-Za-zА-Яа-яЁё0-9_]{2,32}$/.test(nickname))throw Error("Ник: 2–32 символа, буквы, цифры или подчёркивание");
  if(server==="150"&&nickname.toLocaleLowerCase("ru-RU")==="admins")return json({error:"Это имя зарезервировано для входа администратора"},403);
+ if(Number(server)<1||Number(server)>34)throw Error("В Matreshka RP доступны игровые серверы с 1 по 34");
  const id="rp:"+server+":"+nickname.toLocaleLowerCase("ru-RU"),now=new Date().toISOString();
  let user=await env.DB.prepare("SELECT id,password_hash FROM users WHERE id=?").bind(id).first();
  if(user?.password_hash&&!password)return json({needsPassword:true,needsSetup:false,needsLogin:true});
