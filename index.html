@@ -1063,6 +1063,115 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 }
 @media(prefers-reduced-motion:reduce){#home .feature-card,#games .feature-card{transition:none!important}}
 </style>
+
+<style id="matreshka-full-product-redesign-v1">
+:root{--bg:#080809!important;--panel:#151112!important;--panel2:#201416!important;--gold:#e7b66b!important;--gold2:#ffe0a6!important;--muted:#a89a9b!important;--line:#ffffff12!important;--red:#ed3d49;--red2:#ff6871}
+#main .page:not(#home){min-height:calc(100vh - 70px)!important;padding-top:30px!important;padding-bottom:115px!important}
+#main .page:not(#home)>h1,#main .page:not(#home) .page-title{font-family:'Playfair Display',Georgia,serif!important;font-size:clamp(27px,4vw,39px)!important;letter-spacing:-.6px!important;color:#fff!important;margin:7px 0 12px!important}
+#main .page:not(#home)>.eyebrow,#main .page:not(#home) .eyebrow{color:#ff737b!important;font-size:8px!important;font-weight:900!important;letter-spacing:2.5px!important}
+#main .page:not(#home)>.sub,#main .page:not(#home) .sub{color:#ac9c9e!important;font-size:12px!important;line-height:1.75!important;max-width:680px!important}
+#main .panel,#main .game-screen,#main .profile-premium-card,#main .admin-tool-card,#main .admin-nav,#main .setting-cell,#main .wallet-total,#main .profile-menu-card,#main .fairness-panel,#main .security-panel,#main .notification-empty,#main .support-chat-messages,#main .support-chat-title{border:1px solid #ffffff14!important;border-radius:18px!important;background:linear-gradient(145deg,#1b1416,#100d0e 78%)!important;box-shadow:0 16px 38px #0007,inset 0 1px #ffffff08!important}
+#main .panel{padding:clamp(17px,3vw,26px)!important}
+#main .wallet-heading,#main .profile-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:14px!important;margin-bottom:22px!important;padding:0 0 17px!important;border-bottom:1px solid #ffffff14!important}
+#main .wallet-heading:after,#main .profile-heading:after{content:"";width:48px;height:2px;align-self:flex-end;background:linear-gradient(90deg,#ff6871,#a5101b);box-shadow:0 0 14px #ff394466}
+#main .wallet-total{position:relative!important;overflow:hidden!important;padding:26px!important;background:radial-gradient(ellipse at 90% 20%,#b07b3c2b,transparent 42%),linear-gradient(120deg,#241811,#110d0d)!important;border-color:#e7b66b3b!important}
+#main .wallet-total:after{content:"◈";position:absolute;right:25px;top:50%;transform:translateY(-50%);font-size:72px;color:#e7b66b17}
+#main .wallet-total small{color:#c6a77e!important;font-size:8px!important;letter-spacing:2.3px!important}
+#main .wallet-total strong{display:block!important;margin-top:8px!important;font-size:clamp(30px,6vw,48px)!important;font-weight:900!important;letter-spacing:-1.5px!important;color:#ffe0a6!important}
+#main .wallet-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin:16px 0!important}
+#main .wallet-action{min-height:78px!important;display:flex!important;align-items:center!important;gap:12px!important;padding:15px!important;border:1px solid #ffffff13!important;border-radius:15px!important;background:linear-gradient(140deg,#1b1416,#100d0e)!important;color:#b9aaab!important}
+#main .wallet-action span{font-size:22px!important;color:#e7b66b!important}
+#main .wallet-action b{font-size:10px!important;text-align:left!important}
+#main .wallet-action i{margin-left:auto!important;color:#827477!important}
+#main .wallet-note{padding:12px 15px!important;border-left:2px solid #e7b66b66!important;background:#ffffff05!important;border-radius:0 10px 10px 0!important}
+#main .wallet-history-heading,#main .profile-section-label{display:flex!important;align-items:center!important;gap:12px!important;margin:27px 0 13px!important;color:#ff737b!important;font-size:9px!important;font-weight:900!important;letter-spacing:2px!important}
+#main .wallet-history-heading i,#main .profile-section-label i{height:1px!important;flex:1!important;background:linear-gradient(90deg,#ff596455,transparent)!important}
+#main .tabs{display:flex!important;gap:7px!important;flex-wrap:wrap!important;margin:15px 0!important;padding:5px!important;border:1px solid #ffffff12!important;border-radius:13px!important;background:#0d0a0b!important}
+#main .tabs .tab{flex:1!important;min-height:39px!important;padding:9px 13px!important;border-radius:9px!important;background:transparent!important;color:#9e9092!important;font-size:10px!important;font-weight:800!important}
+#main .tabs .tab.active{background:linear-gradient(110deg,#50171f,#291115)!important;color:#ff9298!important;box-shadow:inset 0 0 0 1px #ff68712c!important}
+#main .profile-premium-card{position:relative!important;overflow:hidden!important;padding:23px!important;background:radial-gradient(ellipse at 90% 15%,#b12b3538,transparent 42%),linear-gradient(120deg,#2b1519,#120e0f 72%)!important;border-color:#e95b6240!important}
+#main .profile-premium-card:after{content:"M";position:absolute;right:22px;bottom:-48px;font-family:'Playfair Display',serif;font-size:190px;font-weight:900;color:#ffffff08;pointer-events:none}
+#main .profile-card-top,#main .profile-card-main,#main .profile-card-bottom{position:relative!important;z-index:1!important}
+#main .profile-brand-name{font-size:9px!important;letter-spacing:2px!important;color:#ff9298!important}
+#main .profile-card-chip{border:1px solid #e7b66b44!important;border-radius:999px!important;color:#ffe0a6!important;background:#1a120d88!important;padding:6px 10px!important;font-size:8px!important}
+#main .profile-avatar{border:1px solid #ff7b824c!important;background:linear-gradient(145deg,#f05a64,#78121e)!important;box-shadow:0 7px 25px #e3263540!important}
+#main .profile-identity h2{font-family:'Playfair Display',serif!important;font-size:24px!important}
+#main .profile-identity small,#main .profile-member{color:#c0aeb0!important}
+#main .profile-card-bottom{border-top:1px solid #ffffff18!important;margin-top:20px!important;padding-top:15px!important}
+#main .profile-card-bottom small{color:#d1a7a9!important;letter-spacing:1.5px!important}
+#main .profile-card-mark{color:#ff747d!important;font-family:'Playfair Display',serif!important}
+#main .profile-menu-card{padding:5px 17px!important}
+#main .row-action{min-height:65px!important;border-bottom:1px solid #ffffff12!important}
+#main .row-action b{color:#f7eeee!important;font-size:12px!important}
+#main .row-action small{color:#a69698!important;font-size:10px!important}
+#main .row-action i{color:#ff858c!important;font-size:10px!important;font-weight:900!important}
+#main .game-screen{position:relative!important;overflow:hidden!important;margin-top:18px!important;padding:clamp(18px,4vw,32px)!important;border:1px solid #f15a6245!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 0,#542029,#1b1013 58%,#100d0e)!important;box-shadow:0 24px 60px #0009!important}
+#main .game-screen:before{content:"";position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,#ff8288,transparent)}
+#main .game-screen>.eyebrow{color:#ff8990!important;letter-spacing:2.2px!important}
+#main .game-screen h2{font-family:'Playfair Display',serif!important;font-size:30px!important}
+#main .game-balance{padding:12px 15px!important;border:1px solid #e7b66b30!important;border-radius:12px!important;background:#0e0a0a99!important;color:#bba9a9!important}
+#main .game-balance b{color:#ffe0a6!important}
+#main .setting-cell{padding:15px!important;background:#120e0f!important}
+#main .setting-cell label{color:#d5b9b9!important;font-size:9px!important;letter-spacing:1.2px!important}
+#main .stake-line input,#main .stake input{min-height:46px!important;border:1px solid #ffffff20!important;border-radius:11px!important;background:#090809!important;color:#fff!important}
+#main .stake-line button,#main .stake-presets button{border:1px solid #e85a6233!important;border-radius:10px!important;background:#2a1216!important;color:#ff9ba0!important;padding:9px 12px!important}
+#main .play-btn{min-height:49px!important;font-size:11px!important;font-weight:900!important;letter-spacing:1px!important}
+#main .back{border:1px solid #ffffff18!important;border-radius:11px!important;background:#1c1416!important;color:#f0d7d8!important;padding:11px 15px!important}
+#main .fairness-panel h2{font-family:'Playfair Display',serif!important;font-size:21px!important}
+#main .fairness-panel p,#main .fairness-stat span{color:#b4a4a6!important;line-height:1.75!important;font-size:11px!important}
+#main .fairness-stat{display:flex!important;gap:15px!important;align-items:flex-start!important;padding:16px 0!important;border-top:1px solid #ffffff12!important}
+#main .fairness-stat>b{min-width:76px!important;color:#ffe0a6!important;font-size:17px!important}
+#main .security-panel{padding:20px!important}
+#main .security-status{padding:15px!important;border:1px solid #e7b66b25!important;border-radius:13px!important;background:#211710!important}
+#main .security-status b{color:#ffe0a6!important}
+#main .security-tip{padding:15px 4px!important;border-bottom:1px solid #ffffff12!important}
+#main .security-tip b{display:block!important;color:#fff!important;font-size:11px!important}
+#main .security-tip small{display:block!important;margin-top:5px!important;color:#aa999b!important;font-size:10px!important;line-height:1.7!important}
+#main .notification-empty{padding:35px 20px!important;text-align:center!important;background:radial-gradient(ellipse at 50% 0,#681a222b,transparent 65%),linear-gradient(145deg,#1b1416,#100d0e)!important}
+#main .notification-emblem{display:grid!important;place-items:center!important;width:62px!important;height:62px!important;margin:0 auto 17px!important;border:1px solid #ff747b44!important;border-radius:20px!important;background:#34151a!important;color:#ff7d85!important}
+#main .notification-empty h2{font-family:'Playfair Display',serif!important;font-size:23px!important}
+#main .notification-empty p{max-width:360px!important;margin:8px auto 0!important;color:#aa999b!important;font-size:11px!important;line-height:1.7!important}
+#main .support-new-btn{min-height:47px!important;padding:0 19px!important;margin:10px 0 18px!important}
+#main .support-ticket-list{display:grid!important;gap:11px!important}
+#main .support-ticket,#main .support-ticket-card,#main .support-chat-title{border:1px solid #ffffff14!important;border-radius:15px!important;background:linear-gradient(140deg,#1b1416,#100d0e)!important;padding:15px!important}
+#main .support-chat-messages{min-height:220px!important;padding:14px!important}
+#main .support-compose{margin-top:12px!important;padding:13px!important;border:1px solid #ffffff14!important;border-radius:15px!important;background:#151011!important}
+#main .support-compose textarea{width:100%!important;min-height:90px!important;padding:12px!important;border-radius:10px!important;background:#090809!important;color:#fff!important}
+#main .support-back{margin:0 0 14px!important;padding:10px 13px!important;border-radius:10px!important;background:#241316!important;color:#ff9ba0!important}
+#main .admin-masthead{position:relative!important;overflow:hidden!important;padding:25px!important;border:1px solid #e95b6240!important;border-radius:20px!important;background:radial-gradient(ellipse at 90% 20%,#aa253638,transparent 40%),linear-gradient(115deg,#291317,#100d0e 75%)!important;box-shadow:0 18px 42px #0008!important}
+#main .admin-overline{color:#ff858c!important;letter-spacing:2px!important;font-size:8px!important}
+#main .admin-title{font-family:'Playfair Display',serif!important;font-size:38px!important;color:#fff!important}
+#main .admin-title span{color:#e7b66b!important}
+#main .admin-subtitle{color:#b9a7a9!important;font-size:11px!important;line-height:1.7!important}
+#main .admin-crown{color:#e7b66b!important;filter:drop-shadow(0 0 18px #e7b66b55)!important}
+#main .admin-stat-strip{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:14px 0 20px!important}
+#main .admin-stat{padding:13px!important;border:1px solid #ffffff14!important;border-radius:13px!important;background:linear-gradient(140deg,#1b1416,#100d0e)!important}
+#main .admin-stat small{display:block!important;color:#aa8588!important;font-size:7px!important;letter-spacing:1.4px!important}
+#main .admin-stat b{display:block!important;margin-top:6px!important;color:#f6e5e5!important;font-size:10px!important}
+#main .admin-layout{gap:15px!important}
+#main .admin-sidebar{padding:10px!important;border:1px solid #ffffff13!important;border-radius:16px!important;background:#120e0f!important}
+#main .admin-side-label{padding:9px!important;color:#ff858c!important;font-size:8px!important;letter-spacing:2px!important}
+#main .admin-nav{display:flex!important;gap:11px!important;align-items:center!important;margin:5px 0!important;padding:12px!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;text-align:left!important}
+#main .admin-nav.active{border-color:#ff6b7438!important;background:linear-gradient(100deg,#40171d,#211114)!important}
+#main .admin-nav>i{display:grid!important;place-items:center!important;width:31px!important;height:31px!important;border-radius:10px!important;background:#35151a!important;color:#ff858c!important;font-style:normal!important}
+#main .admin-nav b{font-size:10px!important;color:#f8eeee!important}
+#main .admin-nav small{display:block!important;margin-top:4px!important;color:#a89597!important;font-size:8px!important}
+#main .admin-tool-card{padding:18px!important;margin-top:12px!important}
+#main .admin-view-head h2{font-family:'Playfair Display',serif!important;font-size:22px!important}
+#main .admin-view-head p{color:#a99698!important;font-size:10px!important;line-height:1.6!important}
+#main .admin-kicker{color:#ff858c!important;font-size:8px!important;letter-spacing:2px!important}
+#main .admin-view-icon{color:#e7b66b!important}
+#main .admin-page input,#main .admin-page select,#main .admin-page textarea{background:#090809!important;border:1px solid #ffffff20!important;color:#fff!important}
+#main .admin-page button:not(.admin-nav){border-radius:10px!important}
+#main .admin-page .primary{background:linear-gradient(110deg,#ed4853,#a91625)!important;color:#fff!important}
+#main .empty{color:#9e8d90!important}
+#main .toast{border:1px solid #ed55545c!important;border-radius:13px!important;background:#211316!important;box-shadow:0 15px 40px #0009!important}
+#main .casino-dialog-card{border:1px solid #ff68714a!important;border-radius:20px!important;background:linear-gradient(145deg,#241619,#100d0e)!important;box-shadow:0 25px 80px #000c!important}
+#main .casino-dialog-emblem{background:linear-gradient(145deg,#ed4853,#81121e)!important;color:#fff!important}
+#main input:focus,#main textarea:focus,#main select:focus{outline:none!important;border-color:#ff737b!important;box-shadow:0 0 0 3px #ff737b1c!important}
+@media(min-width:900px){#main .page:not(#home){padding-top:38px!important}#main .wallet-page,#main .profile-page,#main #admin{max-width:1080px!important}}
+@media(max-width:700px){#main .page:not(#home){padding-top:22px!important}#main .admin-stat-strip{grid-template-columns:1fr!important}#main .wallet-actions{gap:8px!important}#main .wallet-action{padding:12px!important;gap:8px!important}#main .wallet-action b{font-size:9px!important}#main .admin-masthead{padding:19px!important}#main .admin-title{font-size:31px!important}#main .admin-tool-card{padding:13px!important}#main .fairness-stat{gap:10px!important}#main .fairness-stat>b{min-width:62px!important;font-size:15px!important}}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
 <section id="auth" class="winter-auth"><div class="winter-auth-wrap">
