@@ -581,7 +581,74 @@ body:before{background:radial-gradient(ellipse at 50% -10%,#1d6e9a38,transparent
  #game.plinko-mode .plinko-stage{height:clamp(480px,128vw,580px)}
  #game.plinko-mode .plinko-stake-info{font-size:9px}
 }
-</style></head>
+</style>
+<style id="matreshka-holiday-polish">
+/* Winter casino refresh — consistent controls, open game canvases, clearer mobile touch targets */
+:root{--holiday-violet:#9b5cff;--holiday-cyan:#37d9f4;--holiday-rose:#ff5d9e;--holiday-green:#38e6b2;--holiday-gold:#ffd36b;--holiday-blue:#568bff}
+body{background:radial-gradient(ellipse at 8% 0%,#3b1a6955,transparent 35%),radial-gradient(ellipse at 92% 18%,#064e5a44,transparent 34%),radial-gradient(ellipse at 50% 100%,#4b173c33,transparent 42%),#090710}
+body:before{background-image:radial-gradient(circle,#ffffff60 0 1px,transparent 1.8px),radial-gradient(circle,#a9eaff55 0 1px,transparent 2px);background-size:83px 97px,137px 121px;background-position:8px 13px,44px 29px;opacity:.38}
+#app{max-width:980px}
+header{padding:10px 12px;border:1px solid #a87bff30;border-radius:20px;background:linear-gradient(110deg,#171023eF,#101522eF);box-shadow:0 10px 30px #0005}
+.brand-name{letter-spacing:1.2px;background:linear-gradient(90deg,#f8e6a8,#c9a0ff,#8deaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.balance-pill{background:linear-gradient(135deg,#242039,#14232d);border-color:#6ce4f744}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active{transform:translateY(1px) scale(.975)}
+button:disabled{filter:saturate(.45);opacity:.55}
+.primary,.auth-submit,.stage-enter{background:linear-gradient(105deg,#9b5cff,#df52b7 48%,#ff8b6b)!important;color:white!important;border:1px solid #f4c6ff66!important;box-shadow:0 7px 24px #a348ff38,inset 0 1px #ffffff40!important}
+.back,.casino-dialog-cancel{background:linear-gradient(120deg,#26354f,#25203a)!important;border:1px solid #70caff33!important;color:#d9efff!important}
+.game-controls button:nth-child(2){background:linear-gradient(110deg,#08bfa5,#27d8e8)!important;color:#062026!important;box-shadow:0 6px 20px #00d9bc22}
+.game-controls button:nth-child(3){background:linear-gradient(110deg,#ffb84e,#ff6d91)!important;color:#2b1019!important}
+.game-controls button:nth-child(4){background:linear-gradient(110deg,#6b83ff,#a75cff)!important;color:#fff!important}
+.game-screen{border:0!important;border-radius:0!important;padding:8px 2px 18px!important;background:transparent!important;box-shadow:none!important}
+.game-screen h2{font-size:clamp(23px,5vw,30px);letter-spacing:.7px;background:linear-gradient(90deg,#ffe49b,#e0a4ff,#8eeaff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.game-board{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:8px 0!important;overflow:visible!important}
+#gameResult{margin:12px 0;padding:14px 16px;min-height:44px;border-radius:15px;background:linear-gradient(105deg,#21142f,#14212b);border:1px solid #9c78ff2b;color:#e8e4ff;text-align:center;font-size:12px;font-weight:800;line-height:1.55}
+.game-result-good{color:#5dffcb!important;text-shadow:0 0 16px #2affb444}
+.game-result-bad{color:#ff8cae!important;text-shadow:0 0 16px #ff437244}
+.stake input,.auth-input-wrap input,.casino-dialog-input{background:linear-gradient(140deg,#11101d,#141b27)!important;border:1px solid #8e73ff55!important;border-radius:14px!important;min-height:48px;color:#fff!important;box-shadow:inset 0 1px #ffffff08}
+.stake input:focus,.auth-input-wrap input:focus,.casino-dialog-input:focus{border-color:#53dff4!important;box-shadow:0 0 0 3px #36dff41c!important;outline:none!important}
+.game-controls{gap:10px;flex-wrap:wrap}
+.game-controls button{min-height:52px!important;border-radius:15px!important;font-weight:900!important;letter-spacing:.25px}
+.play-btn{min-height:54px!important;border-radius:16px!important}
+.mine-grid{width:min(100%,390px);gap:clamp(6px,2vw,10px)}
+.mine-cell{border-radius:13px!important;min-width:0;touch-action:manipulation}
+.crash-stage,.crash-flight{border-radius:20px!important}
+#auth.winter-auth:not(.hidden){padding:clamp(18px,5vh,48px) 12px}
+#auth.winter-auth .winter-auth-card,.auth-card{border:1px solid #a978ff66!important;border-radius:26px!important;background:radial-gradient(ellipse at 50% 0%,#39204f,#171323 48%,#10131e)!important;box-shadow:0 24px 70px #0009,0 0 35px #8f45ff13!important}
+#auth.winter-auth .winter-auth-card h1{color:#fff1d2;text-shadow:0 0 22px #b66cff22}
+#auth.winter-auth .winter-auth-card h1 span{background:linear-gradient(90deg,#e5b4ff,#83eaff,#ffe18b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-fields label{color:#cdb9ff!important;letter-spacing:1.4px!important;font-size:10px!important;font-weight:900}
+.auth-input-wrap{border:1px solid #8b6bce44!important;border-radius:14px!important;background:#11101c!important}
+.auth-input-wrap>span{color:#70e7ff!important}
+.auth-security{border:1px solid #4ee4c533!important;border-radius:15px!important;background:linear-gradient(110deg,#122a28,#19152a)!important}
+.auth-security>i{color:#5dffcb!important}
+.auth-note{line-height:1.65!important;color:#9e95b5!important}
+#loginBtn{width:100%;min-height:54px;border-radius:16px!important}
+.bottom-nav{background:linear-gradient(100deg,#100c19f2,#101927f2)!important;border-top:1px solid #8e6bff35!important;box-shadow:0 -10px 28px #0005}
+.nav-inner{gap:7px}
+.nav-btn{min-height:54px;border-radius:15px!important;font-size:10px!important;touch-action:manipulation}
+.nav-btn.active{background:linear-gradient(135deg,#44256c,#183746)!important;color:#e5faff!important;box-shadow:inset 0 0 0 1px #8edfff38,0 4px 15px #8d48ff20}
+.casino-dialog-card{border:1px solid #a77cff66!important;border-radius:24px!important;background:radial-gradient(ellipse at top,#35204a,#171321 65%,#10131c)!important;box-shadow:0 30px 90px #000c,0 0 30px #a34cff22!important}
+.casino-dialog-brand{color:#e8d7ff!important}
+.casino-dialog-emblem{background:linear-gradient(135deg,#9b5cff,#36d9f4)!important;color:#100d1b!important}
+.casino-dialog-actions button{min-height:48px;border-radius:14px!important;font-weight:900!important}
+.toast{background:linear-gradient(110deg,#302047,#162b38)!important;border:1px solid #7ddfff66!important;border-radius:15px!important;box-shadow:0 10px 35px #0008!important}
+@media(max-width:600px){
+ #app{padding:10px 12px 105px}
+ header{gap:8px;padding:8px}
+ .game-screen{padding:3px 0 14px!important}
+ .stake{gap:7px}
+ .stake input{padding:12px 10px;min-height:50px}
+ .game-controls{gap:8px}
+ .game-controls button{flex:1 1 calc(50% - 8px);min-height:54px!important}
+ .mine-grid{width:100%;gap:6px}
+ .mine-cell{border-radius:11px!important;font-size:clamp(16px,5vw,22px)}
+ .nav-btn{min-height:58px}
+ #auth.winter-auth .winter-auth-card{padding:26px 18px!important}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+</head>
 <body translate="no" class="notranslate"><div id="app">
 <section id="auth" class="winter-auth"><div class="winter-auth-wrap">
 <div class="winter-auth-scene"><div class="winter-season-tag">✦ ЗИМНЕЕ ОБНОВЛЕНИЕ 2026 ✦</div>
