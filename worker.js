@@ -235,18 +235,17 @@ if(u.pathname==="/api/casino/step"&&req.method==="POST"){
  if(!row)return json({error:"Раунд не найден"},404);
  if(row.status!=="active")return json({session:{...row,mine_layout:undefined},continued:false,won:false});
  if(row.step>=(row.game==="nuts"?7:20))return json({error:"Достигнут лимит раунда. Забери выплату."},409);
- let picked=JSON.parse(row.picked_cells||"[]"),won=false,nextPicked=picked,mines=[];
+ let picked=JSON.parse(row.picked_cells||"[]"),won=false,nextPicked=picked,mines=[],nextPayout=0;
  if(row.game==="mines"){
   if(!Number.isInteger(cell)||cell<0||cell>24)return json({error:"Выбери ячейку на поле"},400);
   if(picked.includes(cell))return json({error:"Эта ячейка уже открыта"},409);
   nextPicked=[...picked,cell];mines=JSON.parse(row.mine_layout||"[]");won=!mines.includes(cell);
  }else if(row.game==="nuts"){if(!Number.isInteger(cell)||cell<0||cell>4)return json({error:"Выбери одну из пяти клеток"},400);mines=JSON.parse(row.mine_layout||"[]");won=cell===mines[Number(row.step)||0];nextPicked=[...picked,cell];
- }else if(row.game==="keno"){if(Number(row.step)!==0)return json({error:"Розыгрыш KENO уже проведён"},409);const picks=Array.isArray(picked)?picked:[];mines=JSON.parse(row.mine_layout||"[]");const hits=picks.filter(n=>mines.includes(n)).length;const multipliers=[0,0,0.5,1.5,4,10,25,100,500];const factor=multipliers[hits]||0;won=factor>0;nextPayout=Math.floor(Number(row.stake)*factor);nextPicked=JSON.stringify({picks,hits,draw:mines});
+ }else if(row.game==="keno"){if(Number(row.step)!==0)return json({error:"Розыгрыш KENO уже проведён"},409);const picks=Array.isArray(picked)?picked:[];mines=JSON.parse(row.mine_layout||"[]");const hits=picks.filter(n=>mines.includes(n)).length;const multipliers=[0,0,0.5,1.5,4,10,25,100,500];const factor=multipliers[hits]||0;won=factor>0;nextPayout=Math.floor(Number(row.stake)*factor);nextPicked={picks,hits,draw:mines};
  }else{
   const rng=crypto.getRandomValues(new Uint32Array(1))[0];
   won=row.game==="higher"?rng<2147483648:row.game==="plinko"?rng<2576980378:rng<2791728742;
  }
- let nextPayout=0;
  if(won){
   if(row.game==="keno"){/* payout calculated from hit count above */}
   else if(row.game==="mines"){
