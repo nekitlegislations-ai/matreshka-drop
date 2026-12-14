@@ -201,7 +201,7 @@ if(u.pathname==="/api/casino/start"&&req.method==="POST"){
  if(!/^[a-f0-9-]{36}$/i.test(sid))return json({error:"Некорректный номер раунда"},400);
  if(game==="mines"&&(!Number.isInteger(mineCount)||mineCount<3||mineCount>24))return json({error:"Выбери от 3 до 24 мин"},400);
  if(game==="plinko"&&(!Number.isInteger(plinkoBalls)||plinkoBalls<1||plinkoBalls>10||!["low","medium","high"].includes(plinkoRisk)))return json({error:"Выбери от 1 до 10 шаров и допустимый риск"},400);
- const kenoPicks=Array.isArray(b.kenoPicks)?b.kenoPicks.map(Number):[];if(game==="keno"&&(kenoPicks.length!==8||new Set(kenoPicks).size!==8||kenoPicks.some(n=>!Number.isInteger(n)||n<0||n>39)))return json({error:"Для KENO выбери ровно 8 разных чисел"},400);
+ const kenoPicks=Array.isArray(b.kenoPicks)?b.kenoPicks.map(Number):[];if(game==="keno"&&(kenoPicks.length<2||kenoPicks.length>8||new Set(kenoPicks).size!==kenoPicks.length||kenoPicks.some(n=>!Number.isInteger(n)||n<0||n>39)))return json({error:"Для KENO выбери от 2 до 8 разных чисел"},400);
  await env.DB.prepare("CREATE TABLE IF NOT EXISTS casino_rounds(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,game TEXT NOT NULL,stake INTEGER NOT NULL,current_payout INTEGER NOT NULL,step INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL,created_at TEXT NOT NULL,mine_layout TEXT,picked_cells TEXT NOT NULL DEFAULT '[]')").run();
  const prior=await env.DB.prepare("SELECT * FROM casino_rounds WHERE id=?").bind(sid).first();
  if(prior){if(prior.user_id!==id)return json({error:"Номер раунда уже использован"},409);const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();return json({session:{...prior,mine_layout:undefined},balance:bal?.balance??0,replayed:true})}
