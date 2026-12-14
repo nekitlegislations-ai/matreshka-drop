@@ -9,7 +9,7 @@ async function session(req,env){const h=req.headers.get("Authorization")||"",p=(
 async function schema(env){
  return schemaInit(env);
 }
-async function schemaInit(env){const q=[
+async function schemaInit(env){const statements=[
 "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,username TEXT,first_name TEXT NOT NULL,last_name TEXT,photo_url TEXT,balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0),created_at TEXT NOT NULL,updated_at TEXT NOT NULL)",
 "CREATE TABLE IF NOT EXISTS transactions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),type TEXT NOT NULL CHECK(type IN ('topup','game','admin')),amount INTEGER NOT NULL,description TEXT NOT NULL,created_at TEXT NOT NULL)",
 "CREATE INDEX IF NOT EXISTS idx_transactions_user_created ON transactions(user_id,created_at DESC)",
@@ -19,15 +19,7 @@ async function schemaInit(env){const q=[
 "CREATE TABLE IF NOT EXISTS support_tickets(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,title TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL,updated_at TEXT NOT NULL)",
 "CREATE TABLE IF NOT EXISTS support_messages(id INTEGER PRIMARY KEY AUTOINCREMENT,ticket_id INTEGER NOT NULL,sender_id TEXT NOT NULL,sender_role TEXT NOT NULL,message TEXT,photo_file_id TEXT,created_at TEXT NOT NULL)",
 "CREATE INDEX IF NOT EXISTS idx_support_tickets_user ON support_tickets(user_id,updated_at DESC)",
-"CREATE INDEX IF NOT EXISTS idx_support_messages_ticket ON support_messages(ticket_id,created_at ASC)"];for(const s of q)await env.DB.prepare(s).run();try{await env.DB.prepare("ALTER TABLE users ADD COLUMN server_number TEXT").run()}catch{}try{await env.DB.prepare("ALTER TABLE users ADD COLUMN nickname TEXT").run()}catch{}
-try{await env.DB.prepare("ALTER TABLE users ADD COLUMN is_banned INTEGER NOT NULL DEFAULT 0").run()}catch{}
-try{await env.DB.prepare("ALTER TABLE users ADD COLUMN balance_locked INTEGER NOT NULL DEFAULT 0").run()}catch{}
-try{await env.DB.prepare("ALTER TABLE users ADD COLUMN welcome_credit_granted INTEGER NOT NULL DEFAULT 0").run()}catch{}
-const now=new Date().toISOString();await env.DB.prepare("INSERT OR IGNORE INTO users(id,username,first_name,balance,created_at,updated_at,server_number,nickname) VALUES(?,?,?,?,?,?,?,?)").bind("admin","Admins","Администратор",0,now,now,"150","Admins").run();
-await env.DB.prepare("UPDATE users SET balance=CASE WHEN balance=0 THEN 1000 ELSE balance END,welcome_credit_granted=1 WHERE id='admin' AND welcome_credit_granted=0").run();
-await env.DB.prepare("UPDATE users SET welcome_credit_granted=1 WHERE balance>0 AND welcome_credit_granted=0").run();
-await env.DB.prepare("UPDATE users SET balance=1000,welcome_credit_granted=1 WHERE balance=0 AND welcome_credit_granted=0").run();
-}
+"CREATE INDEX IF NOT EXISTS idx_support_messages_ticket ON support_messages(ticket_id,created_at ASC)"].map(sql=>env.DB.prepare(sql));await env.DB.batch(statements);const cols=await env.DB.prepare("PRAGMA table_info(users)").all(),known=new Set((cols.results||[]).map(c=>c.name));for(const [name,sql] of [["server_number","ALTER TABLE users ADD COLUMN server_number TEXT"],["nickname","ALTER TABLE users ADD COLUMN nickname TEXT"],["is_banned","ALTER TABLE users ADD COLUMN is_banned INTEGER NOT NULL DEFAULT 0"],["balance_locked","ALTER TABLE users ADD COLUMN balance_locked INTEGER NOT NULL DEFAULT 0"],["welcome_credit_granted","ALTER TABLE users ADD COLUMN welcome_credit_granted INTEGER NOT NULL DEFAULT 0"]])if(!known.has(name))await env.DB.prepare(sql).run();const now=new Date().toISOString();await env.DB.batch([env.DB.prepare("INSERT OR IGNORE INTO users(id,username,first_name,balance,created_at,updated_at,server_number,nickname) VALUES(?,?,?,?,?,?,?,?)").bind("admin","Admins","Администратор",0,now,now,"150","Admins"),env.DB.prepare("UPDATE users SET balance=CASE WHEN balance=0 THEN 1000 ELSE balance END,welcome_credit_granted=1 WHERE id='admin' AND welcome_credit_granted=0"),env.DB.prepare("UPDATE users SET welcome_credit_granted=1 WHERE balance>0 AND welcome_credit_granted=0"),env.DB.prepare("UPDATE users SET balance=1000,welcome_credit_granted=1 WHERE balance=0 AND welcome_credit_granted=0")]);}
 async function saveMessage(env,ticket,sender,role,message,photo,now){let stored=null;if(photo){const m=String(photo).match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);if(!m)throw Error("Разрешены только PNG, JPG и WEBP");if(m[2].length>350000)throw Error("Скриншот слишком большой. Максимум около 250 КБ");stored=photo}await env.DB.prepare("INSERT INTO support_messages(ticket_id,sender_id,sender_role,message,photo_file_id,created_at) VALUES(?,?,?,?,?,?)").bind(ticket,sender,role,message,stored,now).run()}
 
 async function ensureCrashTables(env){
