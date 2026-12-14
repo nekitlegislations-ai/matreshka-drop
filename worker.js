@@ -9,8 +9,10 @@ async function makePasswordRecord(password){const salt=b64(crypto.getRandomValue
 async function verifyPassword(password,record){const p=String(record||"").split("$");if(p.length!==4||p[0]!=="pbkdf2"||p[1]!=="150000")return false;return await passwordHash(password,p[2])===p[3]}
 async function token(payload,env){if(!env.AUTH_SECRET)throw Error("Не настроен AUTH_SECRET");const body=b64(enc.encode(JSON.stringify({...payload,exp:Date.now()+604800000})));return body+"."+await sign(body,env.AUTH_SECRET)}
 async function session(req,env){const h=req.headers.get("Authorization")||"",p=(h.startsWith("Bearer ")?h.slice(7):"").split(".");if(p.length!==2||!env.AUTH_SECRET)throw Error("Сессия истекла. Войди снова.");if(await sign(p[0],env.AUTH_SECRET)!==p[1])throw Error("Недействительная сессия");let x;try{x=JSON.parse(new TextDecoder().decode(unb64(p[0])))}catch{throw Error("Недействительная сессия")}if(x.exp<Date.now())throw Error("Сессия истекла. Войди снова.");return x}
+let schemaReady=null;
 async function schema(env){
- return schemaInit(env);
+ if(!schemaReady)schemaReady=schemaInit(env).catch(error=>{schemaReady=null;throw error;});
+ return schemaReady;
 }
 async function schemaInit(env){const statements=[
 "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,username TEXT,first_name TEXT NOT NULL,last_name TEXT,photo_url TEXT,balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0),created_at TEXT NOT NULL,updated_at TEXT NOT NULL)",
