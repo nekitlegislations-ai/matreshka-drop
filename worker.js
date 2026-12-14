@@ -22,6 +22,10 @@ async function schemaInit(env){const statements=[
 "CREATE INDEX IF NOT EXISTS idx_transactions_user_created ON transactions(user_id,created_at DESC)",
 "CREATE TABLE IF NOT EXISTS admin_audit(id INTEGER PRIMARY KEY AUTOINCREMENT,admin_id TEXT NOT NULL,target_user_id TEXT NOT NULL,action TEXT NOT NULL,details TEXT,created_at TEXT NOT NULL)",
 "CREATE TABLE IF NOT EXISTS admin_login_attempts(ip_hash TEXT NOT NULL,created_at INTEGER NOT NULL)","CREATE TABLE IF NOT EXISTS player_setup_codes(user_id TEXT PRIMARY KEY,code_hash TEXT NOT NULL,expires_at INTEGER NOT NULL)",
+"CREATE TABLE IF NOT EXISTS referral_profiles(user_id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL)",
+"CREATE TABLE IF NOT EXISTS referral_links(inviter_id TEXT NOT NULL,invitee_id TEXT NOT NULL UNIQUE,code TEXT NOT NULL,created_at TEXT NOT NULL)",
+"CREATE INDEX IF NOT EXISTS idx_referral_links_inviter ON referral_links(inviter_id)",
+"CREATE TABLE IF NOT EXISTS referral_claims(user_id TEXT NOT NULL,milestone INTEGER NOT NULL,reward INTEGER NOT NULL,claim_id TEXT NOT NULL UNIQUE,claimed_at TEXT NOT NULL,PRIMARY KEY(user_id,milestone))",
 "CREATE INDEX IF NOT EXISTS idx_admin_login_attempts_ip_time ON admin_login_attempts(ip_hash,created_at)",
 "CREATE TABLE IF NOT EXISTS support_tickets(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id TEXT NOT NULL,title TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',created_at TEXT NOT NULL,updated_at TEXT NOT NULL)",
 "CREATE TABLE IF NOT EXISTS support_messages(id INTEGER PRIMARY KEY AUTOINCREMENT,ticket_id INTEGER NOT NULL,sender_id TEXT NOT NULL,sender_role TEXT NOT NULL,message TEXT,photo_file_id TEXT,created_at TEXT NOT NULL)",
@@ -110,6 +114,7 @@ async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS
   if(!user?.password_hash)return json({error:"Не удалось создать аккаунт. Попробуй ещё раз."},409);
   if(!await verifyPassword(password,user.password_hash))return json({error:"Аккаунт уже создан. Войди со своим паролем."},409);
   await env.DB.prepare("UPDATE users SET balance=CASE WHEN balance=0 THEN 1000 ELSE balance END,welcome_credit_granted=1 WHERE id=? AND welcome_credit_granted=0").bind(id).run();
+  const referralCode=String(b.referral_code||"").trim().toUpperCase();if(referralCode&&/^[A-Z0-9]{6,12}$/.test(referralCode)){await env.DB.prepare("INSERT OR IGNORE INTO referral_links(inviter_id,invitee_id,code,created_at) SELECT user_id,?,?,? FROM referral_profiles WHERE code=? AND user_id<>?").bind(id,referralCode,now,referralCode,id).run();}
  }else if(!user.password_hash){
   return json({error:"Для старого аккаунта администратор должен установить пароль. Обратись к администрации."},403);
  }else{
@@ -119,7 +124,34 @@ async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS
  return json({user:fresh,token:await token({sub:id,role:"player",ver:Number((await env.DB.prepare("SELECT auth_version FROM users WHERE id=?").bind(id).first())?.auth_version||1)},env)});
 }
 if(req.method==="POST"&&u.pathname==="/api/admin/login"){if(!env.ADMIN_PASSWORD||!env.AUTH_SECRET)throw Error("Админ-вход ещё не настроен в Cloudflare");const b=await req.json();if(String(b.server||"").trim()!=="150"||String(b.nickname||"").trim().toLocaleLowerCase("ru-RU")!=="admins")return json({error:"Доступ только для аккаунта 150 / Admins"},403);const ipHash=await sign(String(req.headers.get("CF-Connecting-IP")||"unknown"),env.AUTH_SECRET),cutoff=Date.now()-15*60*1000,attempts=await env.DB.prepare("SELECT COUNT(*) AS n FROM admin_login_attempts WHERE ip_hash=? AND created_at>?").bind(ipHash,cutoff).first();if(Number(attempts?.n||0)>=8)return json({error:"Слишком много неудачных попыток. Подожди 15 минут."},429);const a=enc.encode(String(b.password||"")),z=enc.encode(env.ADMIN_PASSWORD);let d=a.length^z.length;for(let i=0;i<Math.max(a.length,z.length);i++)d|=(a[i]||0)^(z[i]||0);if(d){await env.DB.prepare("INSERT INTO admin_login_attempts(ip_hash,created_at) VALUES(?,?)").bind(ipHash,Date.now()).run();return json({error:"Неверный пароль администратора"},401)}await env.DB.prepare("DELETE FROM admin_login_attempts WHERE ip_hash=?").bind(ipHash).run();return json({token:await token({sub:"admin",role:"admin"},env),user:{id:"admin",first_name:"Администратор",username:"admin",is_admin:true}})}
-const s=await session(req,env),admin=s.role==="admin",id=String(s.sub);if(u.pathname==="/api/presence"&&req.method==="POST"){const now=Date.now();await env.DB.prepare("INSERT INTO casino_presence(user_id,seen_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET seen_at=excluded.seen_at").bind(id,now).run();await env.DB.prepare("DELETE FROM casino_presence WHERE seen_at<?").bind(now-300000).run();return json({ok:true});}
+
+const s=await session(req,env),admin=s.role==="admin",id=String(s.sub);
+if(u.pathname==="/api/referrals"&&req.method==="GET"){
+ if(admin)return json({error:"Доступ запрещён"},403);
+ let profile=await env.DB.prepare("SELECT code FROM referral_profiles WHERE user_id=?").bind(id).first();
+ if(!profile){let code="";for(let n=0;n<5&&!profile;n++){code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("");await env.DB.prepare("INSERT OR IGNORE INTO referral_profiles(user_id,code,created_at) VALUES(?,?,?)").bind(id,code,new Date().toISOString()).run();profile=await env.DB.prepare("SELECT code FROM referral_profiles WHERE user_id=?").bind(id).first();}}
+ const row=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN EXISTS(SELECT 1 FROM transactions t WHERE t.user_id=rl.invitee_id AND t.type='game' AND t.amount<0) THEN 1 ELSE 0 END) AS qualified FROM referral_links rl WHERE rl.inviter_id=?").bind(id).first();
+ const claimed=await env.DB.prepare("SELECT milestone,reward FROM referral_claims WHERE user_id=? ORDER BY reward DESC").bind(id).all();
+ return json({code:profile?.code||"",total:Number(row?.total||0),qualified:Number(row?.qualified||0),claimed:claimed.results||[],tiers:[{count:1,reward:100000},{count:3,reward:200000},{count:5,reward:300000},{count:10,reward:500000},{count:20,reward:1000000},{count:40,reward:2000000}]});
+}
+if(u.pathname==="/api/referrals/claim"&&req.method==="POST"){
+ if(admin)return json({error:"Доступ запрещён"},403);
+ const b=await req.json(),milestone=Number(b.milestone),tiers={1:100000,3:200000,5:300000,10:500000,20:1000000,40:2000000},reward=tiers[milestone];
+ if(!reward)return json({error:"Неизвестная награда"},400);
+ const row=await env.DB.prepare("SELECT COUNT(*) AS qualified FROM referral_links rl WHERE rl.inviter_id=? AND EXISTS(SELECT 1 FROM transactions t WHERE t.user_id=rl.invitee_id AND t.type='game' AND t.amount<0)").bind(id).first();
+ if(Number(row?.qualified||0)<milestone)return json({error:"Пока недостаточно активных приглашений"},400);
+ const prior=await env.DB.prepare("SELECT MAX(reward) AS reward FROM referral_claims WHERE user_id=?").bind(id).first();
+ const delta=reward-Number(prior?.reward||0);if(delta<=0)return json({error:"Эта награда уже получена"},409);
+ const claimId=crypto.randomUUID(),now=new Date().toISOString(),description="Партнёрская программа · уровень "+milestone+" приглашений";
+ await env.DB.batch([
+  env.DB.prepare("INSERT OR IGNORE INTO referral_claims(user_id,milestone,reward,claim_id,claimed_at) VALUES(?,?,?,?,?)").bind(id,milestone,reward,claimId,now),
+  env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'admin',?,?,? WHERE EXISTS(SELECT 1 FROM referral_claims WHERE user_id=? AND milestone=? AND claim_id=?)").bind("referral:"+claimId,id,delta,description,now,id,milestone,claimId),
+  env.DB.prepare("UPDATE users SET balance=balance+?,updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM transactions WHERE id=?)").bind(delta,now,id,"referral:"+claimId)
+ ]);
+ const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
+ return json({ok:true,credited:delta,balance:Number(bal?.balance||0)});
+}
+if(u.pathname==="/api/presence"&&req.method==="POST"){const now=Date.now();await env.DB.prepare("INSERT INTO casino_presence(user_id,seen_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET seen_at=excluded.seen_at").bind(id,now).run();await env.DB.prepare("DELETE FROM casino_presence WHERE seen_at<?").bind(now-300000).run();return json({ok:true});}
 if(u.pathname.startsWith("/api/game/double/")||u.pathname==="/api/game/play")return json({error:"Старая версия игрового движка отключена. Обнови страницу казино."},410);if(!admin){const gate=await env.DB.prepare("SELECT is_banned,password_hash,auth_version FROM users WHERE id=?").bind(id).first();if(gate?.is_banned)return json({error:"Аккаунт заблокирован администратором"},403);if(!gate?.password_hash)return json({error:"Для аккаунта нужно установить пароль. Выйди и заверши активацию."},401);if(Number(s.ver||0)!==Number(gate.auth_version||1))return json({error:"Сессия устарела. Войди снова с паролем."},401)}
 if(u.pathname==="/api/crash/state"&&req.method==="GET"){return json(await crashStateResponse(env,id));}
 if(u.pathname==="/api/crash/bet"&&req.method==="POST"){
