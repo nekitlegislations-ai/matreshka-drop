@@ -827,6 +827,58 @@ footer{letter-spacing:2.2px}
 <div id="main" class="hidden">
 <header><div class="brand"><div class="brand-icon"><div class="m-symbol" role="img" aria-label="MATRESHKA DROP">M</div></div><div><div class="brand-name">MATRESHKA DROP</div><div class="brand-sub">CASINO</div></div></div><div class="header-actions"><button class="notifications-btn" onclick="showPage('notifications')" aria-label="Уведомления" title="Уведомления"><span><svg class="notification-bell-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><i></i></button><button class="balance-pill" onclick="showPage('wallet')"><small>ТВОЙ БАЛАНС</small><b id="balance"><span class="drop-currency-value">—</span></b></button><button class="avatar-btn" onclick="showPage('profile')" aria-label="Профиль"><span id="avatarFallback" class="avatar-fallback">?</span><img id="avatar" class="hidden" alt=""></button></div></header>
 <section id="home" class="page active">
+<div id="md-duck-club-hero" class="md-duck-club-hero">
+  <div class="md-duck-hero-noise" aria-hidden="true"></div>
+  <div class="md-duck-hero-copy">
+    <div class="md-duck-kicker"><span class="md-live-dot"></span> MATRESHKA DROP <i>•</i> CASINO</div>
+    <div class="md-duck-headline">ТВОЯ ИГРА.<br><b>ТВОИ ПРАВИЛА.</b></div>
+    <p>Добро пожаловать в игровой зал. Выбирай игру и забирай свой момент.</p>
+    <div class="md-duck-hero-actions">
+      <button type="button" class="md-duck-primary" onclick="showPage('games')">ОТКРЫТЬ ИГРЫ <span>↗</span></button>
+      <button type="button" class="md-duck-secondary" onclick="showPage('profile')">МОЙ ПРОФИЛЬ</button>
+    </div>
+    <div class="md-duck-proof"><span>✦</span> ВИРТУАЛЬНАЯ ИГРОВАЯ ВАЛЮТА <i></i> ИГРАЙ ОТВЕТСТВЕННО</div>
+  </div>
+  <div class="md-duck-mascot-wrap" aria-label="Фирменный утёнок Matreshka Drop">
+    <div class="md-duck-orbit md-duck-orbit-one"></div><div class="md-duck-orbit md-duck-orbit-two"></div>
+    <div class="md-duck-coin md-duck-coin-a">M</div><div class="md-duck-coin md-duck-coin-b">✦</div>
+    <svg class="md-duck-mascot" viewBox="0 0 420 390" role="img" aria-label="Крутой утёнок в фиолетовом худи, очках и золотой короне">
+      <defs>
+        <linearGradient id="mdDuckFeather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5c9"/><stop offset=".48" stop-color="#f2d58e"/><stop offset="1" stop-color="#c88a43"/></linearGradient>
+        <linearGradient id="mdDuckHood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a64bff"/><stop offset=".5" stop-color="#6020a7"/><stop offset="1" stop-color="#291044"/></linearGradient>
+        <linearGradient id="mdDuckGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1a8"/><stop offset=".48" stop-color="#e6ad3f"/><stop offset="1" stop-color="#9c5b19"/></linearGradient>
+        <linearGradient id="mdDuckLens" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#30364c"/><stop offset="1" stop-color="#05060b"/></linearGradient>
+        <filter id="mdDuckShadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
+      </defs>
+      <ellipse cx="220" cy="350" rx="140" ry="22" fill="#05020b" opacity=".65" filter="url(#mdDuckShadow)"/>
+      <path d="M92 286 Q57 222 94 155 Q125 91 218 91 Q322 91 351 180 Q383 274 321 331 Q274 371 164 348 Q117 335 92 286Z" fill="url(#mdDuckHood)" stroke="#d4a0ff" stroke-opacity=".55" stroke-width="5"/>
+      <path d="M122 255 Q115 163 174 124 Q232 87 292 130 Q341 165 331 246 Q310 302 229 304 Q151 306 122 255Z" fill="url(#mdDuckFeather)" stroke="#fff0c7" stroke-width="4"/>
+      <path d="M135 182 Q160 105 232 109 Q305 112 328 190 Q298 161 272 169 Q223 185 190 166 Q160 155 135 182Z" fill="#fff1c8" opacity=".55"/>
+      <path d="M148 190 Q178 163 218 178 Q238 186 251 180 Q293 161 319 190 L311 231 Q275 245 244 226 Q221 215 198 229 Q164 244 143 224Z" fill="#11111a" stroke="#d7b4ff" stroke-width="5"/>
+      <path d="M153 194 Q182 174 218 190 L213 226 Q180 239 153 221Z" fill="url(#mdDuckLens)"/>
+      <path d="M252 190 Q285 173 314 194 L309 222 Q282 238 249 226Z" fill="url(#mdDuckLens)"/>
+      <path d="M214 194 L251 194" stroke="#e9c8ff" stroke-width="8" stroke-linecap="round"/>
+      <path d="M164 195 L197 185" stroke="#ffffff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+      <path d="M261 195 L292 185" stroke="#ffffff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
+      <path d="M190 252 Q224 233 264 252 Q247 281 216 280 Q197 276 190 252Z" fill="#f29a24" stroke="#9e4b13" stroke-width="4"/>
+      <path d="M200 256 Q226 264 253 255" fill="none" stroke="#ffd36c" stroke-width="4" stroke-linecap="round"/>
+      <path d="M159 95 L148 35 L193 65 L229 17 L253 65 L300 34 L291 100 Q225 119 159 95Z" fill="url(#mdDuckGold)" stroke="#ffe8a0" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="148" cy="34" r="9" fill="#fff0a5"/><circle cx="229" cy="17" r="10" fill="#fff0a5"/><circle cx="300" cy="34" r="9" fill="#fff0a5"/>
+      <path d="M170 90 Q226 107 284 91 L282 108 Q224 128 172 107Z" fill="#9d5b1d"/>
+      <path d="M166 300 Q213 324 277 303" fill="none" stroke="#e4b85e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M218 309 L218 333" stroke="#e4b85e" stroke-width="5"/>
+      <path d="M218 326 L232 340 L218 354 L204 340Z" fill="url(#mdDuckGold)" stroke="#ffe7a0" stroke-width="3"/>
+      <path d="M95 250 Q63 272 78 310 Q95 340 133 325" fill="none" stroke="#c58bff" stroke-width="15" stroke-linecap="round"/>
+      <path d="M323 246 Q359 265 345 307 Q333 337 298 326" fill="none" stroke="#8e4ed0" stroke-width="15" stroke-linecap="round"/>
+      <path d="M134 331 Q211 365 298 330" fill="none" stroke="#d9b2ff" stroke-opacity=".5" stroke-width="5"/>
+    </svg>
+    <div class="md-duck-mascot-caption"><b>MR. QUACK</b><span>ТВОЙ ПРОВОДНИК В MATRESHKA DROP</span></div>
+  </div>
+  <div class="md-duck-hero-glow"></div>
+</div>
+<div class="md-duck-update" role="button" tabindex="0" onclick="showPage('notifications')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('notifications')}">
+  <div class="md-duck-update-icon">✦</div><div class="md-duck-update-copy"><b>НОВОСТИ И ОБНОВЛЕНИЯ</b><span>Следи за новыми событиями и изменениями MATRESHKA DROP</span></div><strong>ОТКРЫТЬ <span>↗</span></strong>
+</div>
 <div class="neon-casino"><div class="casino-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="casino-sign"><span class="sign-star">✦</span><span>MATRESHKA</span><b>DROP</b><span class="sign-star">✦</span></div><div class="casino-tagline">НЕОНОВАЯ ИГРОВАЯ ЗОНА</div>
 <div class="slot-row game-machines" aria-label="Наши игры">
@@ -1832,4 +1884,56 @@ body{background-image:radial-gradient(ellipse at 50% 0%,#38264b26,transparent 58
 #main>header{background:#14121c!important}
 .panel,.game-screen,.profile-premium-card,.admin-tool-card,.admin-nav,.setting-cell,.wallet-total{background:#191722!important;border-color:#302b3a!important}
 .bottom-nav{background:#12111bf5!important;border-top-color:#30283b!important}
+</style>
+
+<style id="md-duck-club-redesign-v1">
+/* MATRESHKA DROP — signature duck casino identity */
+#home .neon-casino{display:none!important}
+#home .winter-season-banner{display:none!important}
+#home .md-online-widget{margin:0 0 14px!important;display:flex;justify-content:flex-end}
+#home .lobby-heading{margin-top:24px!important}
+#home .md-duck-club-hero{position:relative;isolation:isolate;min-height:340px;display:grid;grid-template-columns:1.04fr .96fr;align-items:center;overflow:hidden;padding:clamp(22px,4vw,44px);border:1px solid #9a5ce766;border-radius:28px;background:radial-gradient(ellipse at 75% 48%,#7429b34d,transparent 42%),radial-gradient(ellipse at 10% 0%,#3a1c5e,transparent 52%),linear-gradient(115deg,#171020 0%,#100c19 58%,#21102d 100%);box-shadow:0 24px 60px #0008,inset 0 1px #ffffff18}
+#home .md-duck-hero-noise{position:absolute;inset:0;z-index:-1;opacity:.18;background-image:radial-gradient(#d7b6ff 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent,#000)}
+#home .md-duck-hero-copy{position:relative;z-index:2;max-width:520px}
+#home .md-duck-kicker{display:flex;align-items:center;gap:9px;color:#c7a6ee;font-size:9px;font-weight:950;letter-spacing:2px}
+#home .md-live-dot{width:7px;height:7px;border-radius:50%;background:#61e5a5;box-shadow:0 0 12px #61e5a5}
+#home .md-duck-kicker i{font-style:normal;color:#6b4d83}
+#home .md-duck-headline{margin:17px 0 10px;font-size:clamp(29px,5vw,53px);line-height:.98;font-weight:1000;letter-spacing:-2px;color:#fff;text-shadow:0 5px 25px #0008}
+#home .md-duck-headline b{color:#c18aff;text-shadow:0 0 28px #9a48e866}
+#home .md-duck-hero-copy>p{max-width:390px;color:#b9adc8;font-size:12px;line-height:1.7;margin:14px 0 20px}
+#home .md-duck-hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+#home .md-duck-hero-actions button{min-height:43px;padding:0 18px;border-radius:13px;font-size:10px;font-weight:950;letter-spacing:.7px;cursor:pointer;transition:transform .2s,filter .2s}
+#home .md-duck-hero-actions button:hover{transform:translateY(-2px);filter:brightness(1.13)}
+#home .md-duck-primary{color:#fff;background:linear-gradient(110deg,#8b35df,#5c1bb1);border:1px solid #d5a5ff66;box-shadow:0 9px 24px #7825bd55}
+#home .md-duck-primary span{margin-left:10px;font-size:15px}
+#home .md-duck-secondary{color:#e5d6f5;background:#ffffff09;border:1px solid #ffffff25}
+#home .md-duck-proof{display:flex;align-items:center;gap:9px;margin-top:24px;color:#9386a4;font-size:8px;font-weight:850;letter-spacing:1px}
+#home .md-duck-proof>span{color:#eac16e;font-size:14px}
+#home .md-duck-proof i{height:3px;width:3px;border-radius:50%;background:#725a87}
+#home .md-duck-mascot-wrap{position:relative;min-height:300px;display:flex;align-items:center;justify-content:center}
+#home .md-duck-mascot{position:relative;z-index:2;width:min(100%,390px);height:auto;overflow:visible;filter:drop-shadow(0 22px 24px #05020caa);animation:mdDuckFloat 5s ease-in-out infinite}
+#home .md-duck-orbit{position:absolute;left:50%;top:51%;border:1px solid #c18aff38;border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg)}
+#home .md-duck-orbit-one{width:330px;height:190px}
+#home .md-duck-orbit-two{width:390px;height:245px;transform:translate(-50%,-50%) rotate(28deg);border-color:#e4b95d25}
+#home .md-duck-coin{position:absolute;z-index:3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#fff0a8,#c17b23);border:2px solid #ffe6a0;color:#6d3d12;font-weight:1000;box-shadow:0 7px 20px #0008}
+#home .md-duck-coin-a{top:18%;right:12%}
+#home .md-duck-coin-b{bottom:17%;left:10%;font-size:17px}
+#home .md-duck-mascot-caption{position:absolute;z-index:4;bottom:2px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+#home .md-duck-mascot-caption b{color:#f4d18a;font-size:12px;letter-spacing:3px;text-shadow:0 0 14px #e7ae4c66}
+#home .md-duck-mascot-caption span{color:#a99bb9;font-size:7px;letter-spacing:1.5px;font-weight:900}
+#home .md-duck-hero-glow{position:absolute;z-index:-1;right:9%;bottom:-100px;width:330px;height:200px;border-radius:50%;background:#8c2fcb55;filter:blur(70px)}
+#home .md-duck-update{display:flex;align-items:center;gap:13px;margin:14px 0 22px;padding:13px 16px;border:1px solid #9b64d744;border-radius:16px;background:linear-gradient(100deg,#21172e,#171321 65%,#24152f);cursor:pointer;transition:border-color .2s,transform .2s}
+#home .md-duck-update:hover{border-color:#c28aff99;transform:translateY(-2px)}
+#home .md-duck-update-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#a64aff,#5d1b9f);color:#fff;font-size:20px;box-shadow:0 7px 18px #7725b955}
+#home .md-duck-update-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+#home .md-duck-update-copy b{font-size:9px;letter-spacing:1.2px;color:#ead8ff}
+#home .md-duck-update-copy span{font-size:9px;color:#a89bb8;line-height:1.4}
+#home .md-duck-update>strong{margin-left:auto;white-space:nowrap;color:#c38cff;font-size:8px;letter-spacing:.8px}
+#home .md-duck-update>strong span{font-size:14px;margin-left:5px}
+#home .feature-card{border-color:#704b9144!important;background:linear-gradient(150deg,#21182e,#12101b)!important}
+#home .feature-card:hover{border-color:#b77ae988!important;box-shadow:0 18px 36px #0007,0 0 24px #9d54d51c!important}
+@keyframes mdDuckFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+@media(max-width:680px){#home .md-duck-club-hero{grid-template-columns:1fr;min-height:0;padding:24px 20px 14px;border-radius:21px}#home .md-duck-headline{font-size:38px}#home .md-duck-hero-copy>p{font-size:11px;margin:10px 0 15px}#home .md-duck-proof{margin-top:17px;font-size:7px}#home .md-duck-mascot-wrap{min-height:235px;margin-top:2px}#home .md-duck-mascot{width:min(82%,310px)}#home .md-duck-orbit-one{width:250px;height:145px}#home .md-duck-orbit-two{width:290px;height:180px}#home .md-duck-mascot-caption{bottom:0}#home .md-duck-update{gap:9px;padding:11px}#home .md-duck-update-copy span{font-size:8px}#home .md-duck-update>strong{font-size:7px}}
+@media(prefers-reduced-motion:reduce){#home .md-duck-mascot{animation:none}}
+body.no-motion #home .md-duck-mascot{animation:none}
 </style>
