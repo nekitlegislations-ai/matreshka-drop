@@ -90,11 +90,12 @@ async function crashStateResponse(env,userId){
 
 async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS")return new Response(null,{headers:cors});if(u.pathname==="/health")return json({ok:true,service:"matreshka-drop-api"});if(!u.pathname.startsWith("/api/"))return json({error:"Not found"},404);try{if(!env.DB)throw Error("Не подключена база D1");await schema(env);if(req.method==="POST"&&u.pathname==="/api/auth"){
  const b=await req.json(),server=String(b.server||"").trim(),nickname=String(b.nickname||"").trim(),password=String(b.password||""),setupCode=String(b.setupCode||"").trim().toUpperCase();
- if(!/^\\d{1,6}$/.test(server))throw Error("Введи номер сервера цифрами");
+ if(!/^\d{1,6}$/.test(server))throw Error("Введи номер сервера цифрами");
  if(!/^[A-Za-zА-Яа-яЁё0-9_]{2,32}$/.test(nickname))throw Error("Ник: 2–32 символа, буквы, цифры или подчёркивание");
  if(server==="150"&&nickname.toLocaleLowerCase("ru-RU")==="admins")return json({error:"Это имя зарезервировано для входа администратора"},403);
  const id="rp:"+server+":"+nickname.toLocaleLowerCase("ru-RU"),now=new Date().toISOString();
  let user=await env.DB.prepare("SELECT id,password_hash FROM users WHERE id=?").bind(id).first();
+ if(user?.password_hash&&!password)return json({needsPassword:true,needsSetup:false,needsLogin:true});
  if(!user&&!password)return json({needsPassword:true,needsSetup:false});
  if(user&&!user.password_hash&&!setupCode&&!password)return json({needsPassword:true,needsSetup:true});
  if(!password||password.length<8||password.length>128)return json({error:"Пароль должен содержать от 8 до 128 символов"},400);
@@ -363,7 +364,7 @@ const current=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(
 return json({round:{id:result.id,game:result.game,stake:result.stake,won:!!result.won,payout:result.payout,net:result.net,multiplier:result.won?4.75:0},balance:current?.balance??0,probability:20,rtp:95});
 }
 if(u.pathname==="/api/transactions"&&req.method==="GET"){const r=await env.DB.prepare("SELECT id,type,amount,description,created_at FROM transactions WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(id).all();return json({transactions:r.results||[]})}
-const setupCodeRoute=u.pathname.match(/^\\/api\\/admin\\/players\\/([^/]+)\\/setup-code$/);
+const setupCodeRoute=u.pathname.match(/^\/api\/admin\/players\/([^/]+)\/setup-code$/);
 if(setupCodeRoute&&req.method==="POST"){if(!admin)return json({error:"Доступ запрещён"},403);const target=decodeURIComponent(setupCodeRoute[1]);const user=await env.DB.prepare("SELECT id,password_hash FROM users WHERE id=?").bind(target).first();if(!user)return json({error:"Игрок не найден"},404);if(user.password_hash)return json({error:"У игрока уже установлен пароль. Сброс пароля пока не требуется."},409);const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",bytes=crypto.getRandomValues(new Uint8Array(10));let code="";for(const x of bytes)code+=alphabet[x%alphabet.length];await env.DB.prepare("INSERT INTO player_setup_codes(user_id,code_hash,expires_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET code_hash=excluded.code_hash,expires_at=excluded.expires_at").bind(target,await sign(target+":"+code,env.AUTH_SECRET),Date.now()+86400000).run();await env.DB.prepare("INSERT INTO admin_audit(admin_id,target_user_id,action,details,created_at) VALUES(?,?,?,?,?)").bind(id,target,"password_setup_code_issued","Одноразовый код на 24 часа",new Date().toISOString()).run();return json({code,expiresInHours:24})}
 if(u.pathname==="/api/admin/players"&&req.method==="GET"){if(!admin)return json({error:"Доступ запрещён"},403);const q=String(u.searchParams.get("q")||"").trim(),like="%"+q+"%";const r=await env.DB.prepare("SELECT id,username,first_name,balance,server_number,nickname,is_banned,balance_locked,created_at,(password_hash IS NOT NULL AND password_hash!='') AS has_password FROM users WHERE (?='' OR id LIKE ? OR nickname LIKE ? OR username LIKE ? OR server_number LIKE ?) ORDER BY created_at DESC LIMIT 300").bind(q,like,like,like,like).all();return json({players:r.results||[]})}
 const playerAction=u.pathname.match(/^\/api\/admin\/players\/([^/]+)\/(status|balance)$/);
