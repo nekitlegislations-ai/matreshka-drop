@@ -860,6 +860,22 @@ footer{color:#796c6e!important}
 .panel,.game-screen,.profile-premium-card,.admin-tool-card,.admin-nav,.setting-cell,.wallet-total{background:#141112!important;border-color:#3a1a1d!important}
 @media(max-width:600px){.md-red-luxury-hero{min-height:300px;padding:29px 20px 24px}.md-red-luxury-title{margin-top:26px}.feature-card .feature-art{min-height:116px}}
 </style>
+<style id="matreshka-red-luxury-home-v2">
+.md-red-luxury-hero{min-height:290px!important;padding:38px 28px 30px!important;background:radial-gradient(ellipse at 86% 30%,#7d101b42,transparent 42%),linear-gradient(112deg,#090909 0%,#18090c 56%,#0a0909 100%)!important}
+.md-red-luxury-hero:before{right:-55px!important;top:-125px!important;width:340px!important;height:340px!important;border-color:#ff46502b!important;box-shadow:0 0 0 22px #ff303508,0 0 0 52px #ff303506,0 0 100px #c30b1938!important}
+.md-red-luxury-kicker{font-size:9px!important;letter-spacing:2px!important;color:#e5c7c9!important}
+.md-red-luxury-welcome{margin-top:42px!important;color:#d9b7ba!important;font-size:10px!important;font-weight:900!important;letter-spacing:4px!important}
+.md-red-luxury-title{margin-top:10px!important;font-size:clamp(29px,7vw,48px)!important;line-height:1.04!important;letter-spacing:-1.6px!important}
+.md-red-luxury-title strong{color:#fff!important;text-shadow:0 0 32px #ff1e2d38!important}
+.md-red-luxury-hero>p{max-width:390px!important;margin:17px 0 28px!important;color:#c0adaf!important;font-size:12px!important;font-weight:500!important;letter-spacing:.15px!important;line-height:1.7!important;text-transform:none!important}
+.md-red-luxury-signature{display:flex!important;align-items:center!important;gap:10px!important;color:#ff5962!important;font-size:8px!important;font-weight:900!important;letter-spacing:2.1px!important}
+.md-red-luxury-signature span{width:24px!important;height:1px!important;background:linear-gradient(90deg,transparent,#f43b46)!important}
+.md-red-luxury-signature span:last-child{background:linear-gradient(90deg,#f43b46,transparent)!important}
+.md-red-section-heading{margin-top:27px!important;padding-bottom:16px!important}
+.md-red-section-heading h2{font-size:clamp(17px,4vw,21px)!important;letter-spacing:.1px!important}
+.md-red-section-heading p{margin:7px 0 0!important;color:#a99b9d!important;font-size:11px!important;letter-spacing:.1px!important}
+@media(max-width:600px){.md-red-luxury-hero{min-height:270px!important;padding:30px 20px 25px!important}.md-red-luxury-welcome{margin-top:36px!important;letter-spacing:3px!important}}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
 <section id="auth" class="winter-auth"><div class="winter-auth-wrap">
@@ -877,16 +893,13 @@ footer{color:#796c6e!important}
 <header><div class="brand"><div class="brand-icon"><div class="m-symbol" role="img" aria-label="MATRESHKA DROP">M</div></div><div><div class="brand-name">MATRESHKA DROP</div><div class="brand-sub">CASINO</div></div></div><div class="header-actions"><button class="notifications-btn" onclick="showPage('notifications')" aria-label="Уведомления" title="Уведомления"><span><svg class="notification-bell-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><i></i></button><button class="balance-pill" onclick="showPage('wallet')"><small>ТВОЙ БАЛАНС</small><b id="balance"><span class="drop-currency-value">—</span></b></button><button class="avatar-btn" onclick="showPage('profile')" aria-label="Профиль"><span id="avatarFallback" class="avatar-fallback">?</span><img id="avatar" class="hidden" alt=""></button></div></header>
 <section id="home" class="page active">
 <div class="md-red-luxury-hero">
-  <div class="md-red-luxury-kicker"><span></span> MATRESHKA DROP <i>·</i> CASINO</div>
-  <div class="md-red-luxury-title">ИГРА<br><strong>НАЧИНАЕТСЯ</strong><em>ЗДЕСЬ</em></div>
-  <p>ТВОЯ УДАЧА. ТВОЙ МОМЕНТ.</p>
-  <div class="md-red-luxury-rule"><span></span><b>MD</b><span></span></div>
-  <div class="md-red-luxury-actions">
-    <button type="button" onclick="showPage('games')">ВЫБРАТЬ ИГРУ <span>↗</span></button>
-    <button type="button" onclick="showPage('profile')">ПРОФИЛЬ</button>
-  </div>
+  <div class="md-red-luxury-kicker"><span></span> КАЗИНО МАТРЁШКА DROP</div>
+  <div class="md-red-luxury-welcome">ДОБРО ПОЖАЛОВАТЬ</div>
+  <div class="md-red-luxury-title"><strong>С ВОЗВРАЩЕНИЕМ!</strong></div>
+  <p>Рады видеть тебя снова. Устраивайся поудобнее — твои любимые игры уже ждут.</p>
+  <div class="md-red-luxury-signature"><span></span> ТВОЯ ИГРОВАЯ АТМОСФЕРА <span></span></div>
 </div>
-<div class="md-online-widget md-online-widget-home"><div class="md-online-pill md-online-home"><i></i><b>ONLINE</b><strong id="homeOnlineCount">—</strong></div></div><div class="md-red-section-heading"><span>КАТАЛОГ</span><h2>ВЫБЕРИ СВОЮ ИГРУ</h2><i></i></div>
+<div class="md-online-widget md-online-widget-home"><div class="md-online-pill md-online-home"><i></i><b>ONLINE</b><strong id="homeOnlineCount">—</strong></div></div><div class="md-red-section-heading"><span>ИГРОВОЙ ЗАЛ</span><h2>ВО ЧТО СЫГРАЕМ СЕГОДНЯ?</h2><p>Выбирай настроение и начинай раунд.</p><i></i></div>
 <div class="feature-grid">
 <button class="feature-card color-crash" onclick="openGame('crash')"><div class="feature-art crash-art"><div class="game-emoji">↗</div><b>2.48×</b><span>↗</span></div><div class="feature-meta"><h3>CRASH</h3><p>Успей забрать до обвала.</p></div></button>
 <button class="feature-card color-mines" onclick="openGame('mines')"><div class="feature-art mines-art"><div class="gem-grid"><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i><i class="gem">◆</i><i></i><i></i><i></i></div></div><div class="feature-meta"><h3>MINES</h3><p>Чувствуй риск. Ищи алмазы.</p></div></button>
