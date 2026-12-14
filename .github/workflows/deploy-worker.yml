@@ -59,7 +59,7 @@ jobs:
             -H "Access-Control-Request-Headers: content-type" \
             https://matreshka-drop.nekit-legislations.workers.dev/api/auth)
           echo "$HEADERS"
-          echo "$HEADERS" | grep -qi 'access-control-allow-origin: \\*'
+          echo "$HEADERS" | grep -Fqi 'access-control-allow-origin: *'
           echo "$HEADERS" | grep -qi 'access-control-allow-methods:.*POST'
       - name: Apply D1 schema
         env:
