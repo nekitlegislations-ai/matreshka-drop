@@ -35,6 +35,7 @@ jobs:
           test -n "$DB_ID" || (echo "Could not find/create D1 database. Check D1 Edit permission on CF_API_TOKEN." && exit 1)
           echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
           sed -i "s/REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID/$DB_ID/" wrangler.toml
+          sed -i "s/REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID/$DB_ID/" wrangler.backup.toml
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -44,7 +45,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy --name matreshka-drop-backup
+        run: npx wrangler deploy --config wrangler.backup.toml
       - name: Verify live Worker and CORS
         run: |
           set -e
@@ -97,10 +98,10 @@ jobs:
         run: |
           if [ -z "$AUTH_SECRET" ]; then AUTH_SECRET=$(openssl rand -hex 32); fi
           printf '%s' "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET
-          printf '%s' "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET --name matreshka-drop-backup
+          printf '%s' "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET --config wrangler.backup.toml
           if [ -n "$ADMIN_PASSWORD" ]; then
             printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD
-            printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD --name matreshka-drop-backup
+            printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD --config wrangler.backup.toml
           else
             echo "ADMIN_PASSWORD is not set; administrator login remains disabled until configured."
           fi
