@@ -1950,3 +1950,32 @@ body.no-motion #home .md-duck-mascot{animation:none}
 </style>
 
 <style id="matreshka-duck-avatar-v1">.avatar-btn{position:relative;overflow:hidden!important;background:linear-gradient(145deg,#4b3270,#20172f)!important;border:1px solid #d6b46a88!important;box-shadow:0 0 0 2px #a779df22,inset 0 1px #ffffff22!important}.avatar-fallback{display:grid!important;place-items:center;width:100%;height:100%;font-size:23px!important;line-height:1;filter:drop-shadow(0 2px 3px #0008)}#profile .profile-avatar{display:grid;place-items:center;font-family:inherit!important;font-size:34px!important;background:radial-gradient(circle at 30% 20%,#74519b,#302044 68%,#171321)!important;border:1px solid #d6b46a99!important;box-shadow:0 8px 24px #0008,inset 0 1px #ffffff25!important}</style>
+
+<style id="matreshka-auth-single-design-fix-v1">
+/* Keep the redesigned auth screen; neutralize the older gray/green auth skin. */
+#auth.winter-auth:not(.hidden){background:radial-gradient(ellipse at 50% 0%,#38264b26,transparent 58%),#0d0c14!important;min-height:100svh!important;padding:clamp(16px,4vh,36px) 12px!important;display:grid!important;place-items:center!important}
+#auth .winter-auth-scene{display:none!important}
+#auth .winter-auth-wrap{display:block!important;width:min(100%,430px)!important;margin:0 auto!important}
+#auth .winter-auth-card{width:100%!important;max-width:none!important;margin:0!important;padding:28px 23px!important;border-radius:22px!important;background:linear-gradient(155deg,#211a2d,#171520 72%)!important;border:1px solid #49385d!important;box-shadow:0 22px 65px #0009,0 0 34px #9d54ff13!important}
+#auth .winter-card-emblem{display:none!important}
+#auth .winter-auth-card .eyebrow{display:block!important;text-align:left!important;margin:20px 0 7px!important;color:#c39be9!important;font-size:9px!important;letter-spacing:2px!important}
+#auth .winter-auth-card h1{display:block!important;text-align:left!important;margin:6px 0 8px!important;color:#fff!important;font-size:26px!important;letter-spacing:-.6px!important}
+#auth .winter-auth-card>p{display:block!important;margin:0 0 18px!important;color:#aaa1b7!important;font-size:12px!important;line-height:1.5!important}
+#auth .md-auth-brand{display:flex!important;align-items:center!important;gap:10px!important;margin-bottom:22px!important}
+#auth .md-auth-brand-mark{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border-radius:13px!important;background:linear-gradient(145deg,#8c5ac2,#422b61)!important;color:white!important}
+#auth .md-auth-brand-name{color:#f7f1ff!important}
+#auth .md-auth-brand-name small{display:block!important;color:#b99bd6!important}
+#auth .md-auth-brand-live{margin-left:auto!important;color:#b9a9ca!important;font-size:9px!important}
+#auth .md-auth-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important;margin:0 0 18px!important;padding:5px!important;border:1px solid #393047!important;border-radius:12px!important;background:#13111b!important}
+#auth .md-auth-tabs button{min-height:40px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#a69bb3!important;font-size:10px!important;font-weight:800!important;letter-spacing:1px!important}
+#auth .md-auth-tabs button.active{background:linear-gradient(110deg,#70469a,#493064)!important;color:#fff!important;box-shadow:0 4px 14px #0005!important}
+#auth .auth-fields label{display:block!important;margin:12px 0 7px 2px!important;color:#c6b8d5!important;font-size:9px!important;letter-spacing:1px!important}
+#auth .auth-input-wrap{min-height:51px!important;border-radius:12px!important;background:#211d2b!important;border:1px solid #393047!important;box-shadow:none!important}
+#auth .auth-input-wrap:focus-within{border-color:#a77ae8!important;box-shadow:0 0 0 3px #a77ae81c!important}
+#auth .auth-input-wrap input{min-height:49px!important;background:transparent!important;color:#f5f1fb!important}
+#auth .auth-input-wrap input::placeholder{color:#777181!important}
+#auth .auth-submit{min-height:52px!important;margin-top:19px!important;border:1px solid #b78ce4!important;border-radius:12px!important;background:linear-gradient(110deg,#8857b9,#59377e)!important;color:#fff!important;box-shadow:0 8px 22px #56347755!important}
+#auth .auth-security{background:#211b2c!important;border:1px solid #443452!important;border-radius:11px!important}
+#auth .auth-security small,#auth .auth-note{color:#a99db5!important}
+@media(max-width:600px){#auth.winter-auth:not(.hidden){padding:16px 12px!important}#auth .winter-auth-card{padding:25px 19px!important}}
+</style>
