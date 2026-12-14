@@ -62,6 +62,14 @@ jobs:
           echo "$HEADERS" | grep -Fqi 'access-control-allow-origin: *'
           echo "$HEADERS" | grep -qi 'access-control-allow-methods:.*POST'
           echo "$HEADERS" | grep -qi 'access-control-allow-headers:.*authorization'
+          RESPONSE=$(curl -sS -i -X POST \
+            -H "Origin: https://nekitlegislations-ai.github.io" \
+            -H "Content-Type: application/json" \
+            --data '{"server":"0","nickname":"test"}' \
+            https://matreshka-drop.nekit-legislations.workers.dev/api/auth)
+          echo "$RESPONSE"
+          echo "$RESPONSE" | grep -Fqi 'access-control-allow-origin: *'
+          echo "$RESPONSE" | grep -q '"error":"Введи номер сервера цифрами"'
       - name: Apply D1 schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
