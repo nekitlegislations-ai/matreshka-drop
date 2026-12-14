@@ -69,7 +69,7 @@ jobs:
             https://matreshka-drop.nekit-legislations.workers.dev/api/auth)
           echo "$RESPONSE"
           echo "$RESPONSE" | grep -Fqi 'access-control-allow-origin: *'
-          echo "$RESPONSE" | grep -q '"error":"Введи номер сервера цифрами"'
+          echo "$RESPONSE" | grep -q '"error":"В Matreshka RP доступны игровые серверы с 1 по 34"'
       - name: Apply D1 schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
