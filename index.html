@@ -1079,11 +1079,11 @@ header{height:74px;padding:0 4px 17px;border-bottom:1px solid #ffffff14;margin-b
  #home .slot-reels{height:55%}
  #home .casino-sign{font-size:20px;letter-spacing:3px}
  #home .casino-tagline{font-size:7px;letter-spacing:3px}
- #home .feature-grid{grid-template-columns:1fr;gap:12px}
- #home .feature-card{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:12px;padding:9px}
- #home .feature-art{height:116px;margin:0}
- #home .feature-meta{padding:8px}
- #home .feature-meta h3{font-size:14px}
+ #home .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #home .feature-card{display:block!important;position:relative!important;height:190px!important;min-height:190px!important;padding:0!important;border-radius:14px!important;overflow:hidden!important}
+ #home .feature-art{position:absolute!important;inset:0 0 43px 0!important;height:auto!important;margin:0!important;display:grid!important;place-items:center!important}
+ #home .feature-meta{position:absolute!important;left:0;right:0;bottom:0;padding:11px 12px!important;background:#1b202b!important}
+ #home .feature-meta h3{font-size:11px!important}
 }
 @media(prefers-reduced-motion:reduce){#home .feature-card{transition:none}}
 
