@@ -2650,3 +2650,14 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media(max-width:850px){#home .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#home .feature-grid>.feature-trio{grid-column:1/-1!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}}
 @media(max-width:420px){#home .feature-grid>.feature-trio{gap:5px!important}#home .feature-grid>.feature-trio .feature-card{padding:7px!important}#home .feature-grid>.feature-trio .feature-meta h3{font-size:10px!important;letter-spacing:0!important}#home .feature-grid>.feature-trio .feature-meta p{font-size:9px!important;line-height:1.25!important}#home .feature-grid>.feature-trio .feature-art{min-height:82px!important}}
 </style>
+
+<style id="md-home-seven-game-layout-v1">
+/* Home lobby: first four games retain a 2x2 layout; the final three sit together in one row. */
+#home .feature-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}
+#home .feature-grid>.feature-card:nth-child(-n+4){grid-column:span 3!important;min-width:0!important}
+#home .feature-grid>.feature-card:nth-child(n+5){grid-column:span 2!important;min-width:0!important;min-height:150px!important;padding:12px!important}
+#home .feature-grid>.feature-card:nth-child(n+5) .feature-art{height:88px!important;min-height:88px!important;margin-bottom:8px!important}
+#home .feature-grid>.feature-card:nth-child(n+5) .feature-meta h3{font-size:clamp(10px,2.4vw,14px)!important}
+#home .feature-grid>.feature-card:nth-child(n+5) .feature-meta p{font-size:9px!important;line-height:1.35!important}
+@media(max-width:600px){#home .feature-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important}#home .feature-grid>.feature-card:nth-child(-n+4){grid-column:span 3!important;min-height:170px!important}#home .feature-grid>.feature-card:nth-child(n+5){grid-column:span 2!important;min-height:124px!important;padding:8px 6px!important}#home .feature-grid>.feature-card:nth-child(n+5) .feature-art{height:65px!important;min-height:65px!important;margin-bottom:5px!important}#home .feature-grid>.feature-card:nth-child(n+5) .feature-meta p{display:none!important}}
+</style>
