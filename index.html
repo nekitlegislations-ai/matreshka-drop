@@ -1466,4 +1466,16 @@ html,body{background:var(--md-base)!important;color:var(--md-text)!important}bod
 @media(max-width:700px){#app{padding:0 12px 94px!important}#main>header{margin:0 -12px 14px!important;padding:0 12px!important}#home .feature-grid,#games .games-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#home .feature-card,#games .feature-card{height:190px!important;min-height:190px!important;border-radius:14px!important}#home .feature-art,#games .feature-art{inset:0 0 43px 0!important}#home .feature-art .game-emoji,#games .feature-art .game-emoji{font-size:64px!important}#home .feature-art b,#games .feature-art b{font-size:20px!important;top:12px!important;left:12px!important}#home .feature-meta,#games .feature-meta{padding:11px 12px!important}#home .feature-meta h3,#games .feature-meta h3{font-size:11px!important}#game .game-screen{padding:12px!important}#game .table-settings{gap:8px!important}}
 @media(max-width:370px){#home .feature-card,#games .feature-card{height:170px!important;min-height:170px!important}#home .feature-art .game-emoji,#games .feature-art .game-emoji{font-size:52px!important}}
 </style>
+
+<style id="mobile-auth-input-fullwidth-fix">
+/* Login fields: full-width typing area and consistent Android/Chrome autofill styling */
+#auth .auth-fields{width:100%;min-width:0}
+#auth .auth-input-wrap{display:flex!important;width:100%!important;min-width:0!important;overflow:hidden!important;align-items:center!important;gap:12px!important}
+#auth .auth-input-wrap>span{flex:0 0 20px!important;width:20px!important}
+#auth .auth-input-wrap input{display:block!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:100%!important;height:52px!important;padding:0 2px!important;margin:0!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;outline:none!important;background:transparent!important;color:#f5f7fb!important;font-size:16px!important;line-height:normal!important;box-shadow:none!important;-webkit-appearance:none!important;appearance:none!important}
+#auth .auth-input-wrap input::placeholder{color:#7e8798!important;opacity:1!important}
+#auth .auth-input-wrap input:-webkit-autofill,#auth .auth-input-wrap input:-webkit-autofill:hover,#auth .auth-input-wrap input:-webkit-autofill:focus,#auth .auth-input-wrap input:-webkit-autofill:active{ -webkit-text-fill-color:#f5f7fb!important;caret-color:#f5f7fb!important;-webkit-box-shadow:0 0 0 1000px #0b0d15 inset!important;box-shadow:0 0 0 1000px #0b0d15 inset!important;border:0!important;border-radius:0!important;transition:background-color 99999s ease-out 0s!important}
+#auth .auth-input-wrap:focus-within{border-color:#8b6bce!important;box-shadow:0 0 0 3px #9b63f51c!important}
+@media(max-width:600px){#auth .auth-input-wrap{min-height:58px!important;padding:0 14px!important}#auth .auth-input-wrap input{font-size:16px!important;height:56px!important}}
+</style>
 </body></html>
