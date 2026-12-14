@@ -56,11 +56,12 @@ jobs:
           HEADERS=$(curl -sS -D - -o /dev/null -X OPTIONS \
             -H "Origin: https://nekitlegislations-ai.github.io" \
             -H "Access-Control-Request-Method: POST" \
-            -H "Access-Control-Request-Headers: content-type" \
+            -H "Access-Control-Request-Headers: content-type,authorization" \
             https://matreshka-drop.nekit-legislations.workers.dev/api/auth)
           echo "$HEADERS"
           echo "$HEADERS" | grep -Fqi 'access-control-allow-origin: *'
           echo "$HEADERS" | grep -qi 'access-control-allow-methods:.*POST'
+          echo "$HEADERS" | grep -qi 'access-control-allow-headers:.*authorization'
       - name: Apply D1 schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
