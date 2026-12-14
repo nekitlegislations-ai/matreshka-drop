@@ -70,6 +70,14 @@ jobs:
           echo "$RESPONSE"
           echo "$RESPONSE" | grep -Fqi 'access-control-allow-origin: *'
           echo "$RESPONSE" | grep -q '"error":"В Matreshka RP доступны игровые серверы с 1 по 34"'
+          AUTH_RESPONSE=$(curl -sS -i -X POST \
+            -H "Origin: https://nekitlegislations-ai.github.io" \
+            -H "Content-Type: application/json" \
+            --data '{"server":"34","nickname":"ConnectionSmokeTest"}' \
+            https://matreshka-drop.nekit-legislations.workers.dev/api/auth)
+          echo "$AUTH_RESPONSE"
+          echo "$AUTH_RESPONSE" | grep -Fqi 'access-control-allow-origin: *'
+          echo "$AUTH_RESPONSE" | grep -q '"needsPassword":true'
       - name: Apply D1 schema
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
