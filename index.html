@@ -1319,7 +1319,7 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 #auth .md-auth-panel-content{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr)!important;align-items:center!important;gap:clamp(18px,4vw,58px)!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important}
 #auth .md-auth-portrait{display:none;position:relative;min-width:0;width:100%;height:min(76vh,690px);align-self:center;justify-self:center;overflow:visible;pointer-events:none}
 #auth .md-auth-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 28px 48px #29051d88);animation:mdGirlFloat 5s ease-in-out infinite}
-#auth.md-auth-register-mode .md-auth-panel-content{grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)!important}
+#auth.md-auth-register-mode .md-auth-panel-content{grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)!important}#auth.md-auth-no-portrait .md-auth-panel-content{grid-template-columns:1fr!important}
 #auth.md-auth-register-mode .md-auth-portrait{display:block}
 #auth .md-auth-monogram{display:none!important}
 #auth .md-auth-heading{font-family:Georgia,serif!important;font-size:clamp(30px,4vw,48px)!important;letter-spacing:-.7px!important;text-shadow:0 3px 22px #35091f55}
@@ -1360,7 +1360,7 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 <div class="md-auth-panel">
 <div class="md-auth-panel-glow"></div>
 <div class="md-auth-panel-content">
-<div class="md-auth-portrait" aria-hidden="true"><img src="./auth-hero.webp" alt=""></div>
+<div class="md-auth-portrait" aria-hidden="true"><img src="./auth-hero.webp" alt="" onerror="this.parentElement.style.display='none';this.closest('#auth').classList.add('md-auth-no-portrait')"></div>
 
 
 <div class="md-auth-monogram">M<span>✧</span></div>
