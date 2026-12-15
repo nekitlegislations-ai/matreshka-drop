@@ -1318,6 +1318,31 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 <div class="md-auth-panel">
 <div class="md-auth-panel-glow"></div>
 <div class="md-auth-panel-content">
+<div class="md-auth-portrait" aria-hidden="true">
+<svg viewBox="0 0 440 250" role="presentation" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="mdHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0b5a0"/><stop offset=".45" stop-color="#8f3442"/><stop offset="1" stop-color="#35131f"/></linearGradient>
+ <linearGradient id="mdDress" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb5a1"/><stop offset=".42" stop-color="#a52d4a"/><stop offset="1" stop-color="#401326"/></linearGradient>
+ <radialGradient id="mdGlow"><stop stop-color="#f4b77b" stop-opacity=".55"/><stop offset="1" stop-color="#c84c65" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="225" cy="210" rx="150" ry="78" fill="url(#mdGlow)"/>
+<path class="md-hair-back" d="M142 245c-22-49-33-120 8-174 25-33 82-45 123-19 45 29 57 100 31 193l-38-25-91 23z" fill="#351421"/>
+<path d="M157 245c-18-40-21-99-2-145 15-37 43-57 71-56 31 1 57 28 62 65 6 46-5 92-17 136z" fill="url(#mdHair)"/>
+<ellipse cx="226" cy="96" rx="43" ry="55" fill="#e7ad91"/>
+<path d="M183 91c-4-46 19-69 53-66 37 3 48 32 41 68-11-18-21-27-39-33-17 18-34 25-55 31z" fill="#421a27"/>
+<path d="M183 90c-8 39-2 77 13 103-31-13-50-41-48-76 2-36 19-65 44-81zM268 75c19 19 24 55 15 89-5 20-16 34-28 45 12-46 9-91 13-134z" fill="#592132"/>
+<path d="M188 147c10 14 24 21 39 21 17 0 30-7 39-21l24 16c24 17 37 44 43 87H119c5-43 20-72 47-88z" fill="#e0a38c"/>
+<path d="M174 160c17 18 35 27 53 27s38-9 54-27c32 17 54 46 66 90H107c13-44 35-73 67-90z" fill="url(#mdDress)"/>
+<path d="M208 181l19 28 18-28 18 69h-72z" fill="#f7c7ad" opacity=".8"/>
+<path d="M185 163c9 20 24 30 42 30 18 0 34-10 44-30" fill="none" stroke="#ffd1bb" stroke-opacity=".65" stroke-width="2"/>
+<path d="M153 75c-18 29-20 73-5 112M291 64c21 37 21 88 4 128" fill="none" stroke="#f4b69c" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
+<circle cx="185" cy="109" r="2" fill="#4a2028"/><circle cx="265" cy="109" r="2" fill="#4a2028"/>
+<path d="M212 132q14 9 28 0" fill="none" stroke="#9e4c54" stroke-width="2" stroke-linecap="round"/>
+<path d="M177 107q9-7 18 0M255 107q9-7 18 0" fill="none" stroke="#60303a" stroke-width="2" stroke-linecap="round"/>
+<g fill="#f7d8a1"><circle cx="161" cy="152" r="3"/><circle cx="292" cy="151" r="3"/><path d="M161 155l-4 18 4 5 4-5zM292 154l-4 18 4 5 4-5z"/></g>
+<g fill="#ffe1b3" opacity=".9"><path d="M90 69l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M348 93l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="118" cy="138" r="2"/><circle cx="329" cy="49" r="2"/></g>
+</svg></div>
+
 
 <div class="md-auth-monogram">M<span>✧</span></div>
 <div id="authChoice">
@@ -2819,4 +2844,28 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #home .feature-grid>.feature-card:nth-child(n+5) .feature-meta h3{font-size:clamp(10px,2.4vw,14px)!important}
 #home .feature-grid>.feature-card:nth-child(n+5) .feature-meta p{font-size:9px!important;line-height:1.35!important}
 @media(max-width:600px){#home .feature-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important}#home .feature-grid>.feature-card:nth-child(-n+4){grid-column:span 3!important;min-height:170px!important}#home .feature-grid>.feature-card:nth-child(n+5){grid-column:span 2!important;min-height:124px!important;padding:8px 6px!important}#home .feature-grid>.feature-card:nth-child(n+5) .feature-art{height:65px!important;min-height:65px!important;margin-bottom:5px!important}#home .feature-grid>.feature-card:nth-child(n+5) .feature-meta p{display:none!important}}
+
+/* MATRESHKA DROP — cinematic illustrated welcome */
+#auth.md-auth-stage{min-height:100vh!important;position:relative!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 12%,#572535 0%,#24111b 38%,#08070c 78%)!important}
+#auth.md-auth-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#f0b77a0b 50%,transparent 70%);animation:mdStageSweep 8s ease-in-out infinite}
+#auth .md-auth-center{position:relative!important;z-index:2!important;width:min(100%,520px)!important}
+#auth .md-auth-panel{max-width:480px!important;border:1px solid #d99a7755!important;background:linear-gradient(155deg,#321a25f5,#140d14f7 70%)!important;box-shadow:0 28px 100px #000b,0 0 65px #b64c6230!important;overflow:hidden!important}
+#auth .md-auth-panel-content{position:relative!important;padding:0 32px 34px!important;background:transparent!important}
+#auth .md-auth-portrait{height:218px!important;margin:0 -32px 2px!important;position:relative!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 70%,#bd5a6533,transparent 67%),linear-gradient(180deg,#4b2534 0%,#291520 72%,#24131b00 100%)!important}
+#auth .md-auth-portrait:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#21121b 100%)}
+#auth .md-auth-portrait svg{width:100%;height:100%;display:block;filter:drop-shadow(0 14px 22px #08050a88);animation:mdPortraitFloat 5.5s ease-in-out infinite}
+#auth .md-hair-back{transform-origin:220px 120px;animation:mdHairSway 4.8s ease-in-out infinite}
+#auth .md-auth-monogram{display:none!important}
+#auth .md-welcome-heading{font-family:Georgia,'Times New Roman',serif!important;font-size:clamp(32px,7vw,42px)!important;letter-spacing:-.4px!important;color:#fff0e8!important;text-shadow:0 2px 25px #f4b88a35!important;margin:8px 0 25px!important}
+#auth .md-auth-choice{background:linear-gradient(110deg,#5b2739,#321a28)!important;border:1px solid #d89c7a55!important;box-shadow:inset 0 1px #ffffff18,0 8px 24px #0005!important}
+#auth .md-auth-choice-primary{background:linear-gradient(110deg,#a63c56,#6a253d)!important;border-color:#f0b18a99!important}
+#auth .md-auth-choice:hover{transform:translateY(-3px)!important;box-shadow:0 12px 28px #0007,0 0 25px #e18b7133!important}
+#auth .md-choice-icon{background:#ffffff16!important;color:#ffe1c1!important}
+#auth .md-auth-choice b{font-family:Georgia,serif!important;font-size:18px!important;color:#fff0e8!important}
+#auth .md-auth-back{color:#f3c7b2!important}
+@keyframes mdPortraitFloat{0%,100%{transform:translateY(2px) scale(1)}50%{transform:translateY(-5px) scale(1.015)}}
+@keyframes mdHairSway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg)}}
+@keyframes mdStageSweep{0%,100%{opacity:.25;transform:translateX(-12%)}50%{opacity:.8;transform:translateX(12%)}}
+@media(max-width:520px){#auth .md-auth-panel-content{padding:0 22px 26px!important}#auth .md-auth-portrait{height:190px!important;margin:0 -22px 3px!important}#auth .md-auth-choice{min-height:60px!important}}
+@media(prefers-reduced-motion:reduce){#auth .md-auth-portrait svg,#auth .md-hair-back,#auth.md-auth-stage:after{animation:none!important}}
 </style>
