@@ -160,7 +160,7 @@ if(u.pathname==="/api/crash/bet"&&req.method==="POST"){
  const b=await req.json(),stake=Number(b.stake),rawAuto=b.autoCashout;
  if(!Number.isSafeInteger(stake)||stake<20||stake>1000000)return json({error:"Ставка должна быть целым числом от 20 до 1 000 000 кредитов"},400);
  const auto=rawAuto===null||rawAuto===undefined||rawAuto===""?null:Number(rawAuto);
- if(auto!==null&&(!Number.isFinite(auto)||auto<1.10||auto>1000))return json({error:"Автозабор должен быть от ×1.10 до ×1000"},400);
+ if(auto!==null&&(!Number.isFinite(auto)||auto<1.10||auto>309))return json({error:"Автозабор должен быть от ×1.10 до ×309"},400);
  const round=await currentCrashRound(env);if(round.phase!=="betting")return json({error:"Приём ставок закрыт. Поставь на следующий раунд."},409);
  const user=await env.DB.prepare("SELECT balance,balance_locked,nickname,server_number,username FROM users WHERE id=?").bind(id).first();
  if(!user)return json({error:"Аккаунт не найден"},404);if(user.balance_locked)return json({error:"Баланс временно заблокирован"},403);if(user.balance<stake)return json({error:"Недостаточно кредитов"},400);
