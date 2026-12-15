@@ -1200,17 +1200,112 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 @media(max-width:380px){#auth.winter-auth{padding:16px 12px!important}#auth .winter-auth-scene{padding-top:2px!important}#auth .winter-brand-lockup{margin:12px 0!important}#auth .winter-showcase{height:96px!important;transform:scale(.76)!important;margin-bottom:-20px!important}#auth .winter-auth-card{padding:19px 16px!important}}
 @media(prefers-reduced-motion:reduce){#auth .winter-showcase *{animation:none!important}}
 </style>
+<style id="md-auth-cinematic-v2">
+#auth.md-auth-stage{position:fixed!important;inset:0!important;z-index:1000!important;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden!important;min-height:100svh!important;padding:clamp(16px,3vw,34px) clamp(16px,4vw,54px)!important;background:#090609!important;color:#fff!important;font-family:Manrope,system-ui,sans-serif!important}
+#auth.md-auth-stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#4c1824a8 0%,#210d1770 34%,transparent 68%),linear-gradient(125deg,#090609 0%,#160910 48%,#090609 100%);z-index:0}
+#auth .md-auth-atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;perspective:900px}
+#auth .md-aurora{position:absolute;width:75vw;height:75vw;max-width:1000px;max-height:1000px;border-radius:50%;filter:blur(85px);opacity:.2;mix-blend-mode:screen;will-change:transform}
+#auth .md-aurora-a{left:-22%;top:-54%;background:conic-gradient(from 30deg,#c02d4d,#e4a85d,#541b4e,#c02d4d);animation:mdAuroraDrift 19s ease-in-out infinite alternate}
+#auth .md-aurora-b{right:-28%;bottom:-62%;background:conic-gradient(from 170deg,#7d2445,#d29b53,#47152e,#7d2445);animation:mdAuroraDrift 23s ease-in-out infinite alternate-reverse}
+#auth .md-orb{position:absolute;border-radius:50%;border:1px solid #f4cf9b35;box-shadow:inset 0 0 35px #d27b5730,0 0 55px #b8464b24;will-change:transform}
+#auth .md-orb:after{content:"";position:absolute;inset:13%;border-radius:50%;border:1px solid #fff2;background:radial-gradient(circle at 30% 25%,#fff3,transparent 55%)}
+#auth .md-orb-a{width:clamp(150px,22vw,330px);aspect-ratio:1;left:5%;top:20%;animation:mdOrbFloat 16s ease-in-out infinite}
+#auth .md-orb-b{width:clamp(90px,13vw,190px);aspect-ratio:1;right:9%;top:17%;animation:mdOrbFloat 13s ease-in-out infinite reverse}
+#auth .md-orb-c{width:clamp(180px,26vw,390px);aspect-ratio:1;right:10%;bottom:-17%;animation:mdOrbFloat 21s ease-in-out infinite}
+#auth .md-starfield{position:absolute;inset:0;opacity:.5;background-image:radial-gradient(1px 1px at 8% 18%,#ffe4b9 98%,transparent),radial-gradient(2px 2px at 24% 72%,#fff 98%,transparent),radial-gradient(1px 1px at 45% 13%,#f2c88b 98%,transparent),radial-gradient(1px 1px at 73% 27%,#fff 98%,transparent),radial-gradient(2px 2px at 89% 61%,#e6b57d 98%,transparent),radial-gradient(1px 1px at 62% 83%,#fff 98%,transparent),radial-gradient(1px 1px at 14% 88%,#f2c88b 98%,transparent);background-size:100% 100%;animation:mdStars 7s ease-in-out infinite alternate}
+#auth .md-light-beam{position:absolute;top:-35%;left:50%;width:1px;height:170%;transform:rotate(28deg);background:linear-gradient(transparent,#f4c98b40,transparent);box-shadow:0 0 70px 20px #c34b5420;animation:mdBeam 12s ease-in-out infinite}
+#auth .md-auth-topbrand,#auth .md-auth-bottom{position:relative;z-index:2;display:flex;align-items:center;gap:12px}
+#auth .md-auth-topbrand{font-size:12px;font-weight:900;letter-spacing:2px;color:#f4e7db}
+#auth .md-auth-topbrand>b,#auth .md-auth-topbrand span b{color:#eac18a}
+#auth .md-auth-brand-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe4a8,#bc5552 68%,#5b1c2d);color:#281016;font-weight:1000;font-size:20px;box-shadow:0 5px 25px #c24e4c55}
+#auth .md-auth-topbrand>i{margin-left:auto;font-style:normal;font-size:9px;letter-spacing:1.5px;color:#bfa5a2;display:flex;align-items:center;gap:7px}
+#auth .md-auth-topbrand>i em{width:6px;height:6px;border-radius:50%;background:#75d7a4;box-shadow:0 0 12px #75d7a4}
+#auth .md-auth-center{position:relative;z-index:1;display:flex;flex:1;align-items:center;justify-content:center;padding:22px 0}
+#auth .md-auth-panel{width:min(100%,470px);position:relative;border-radius:27px;padding:1px;background:linear-gradient(140deg,#f1d5a477,#ffffff19 24%,#b14b555e 60%,#e6b46d77);box-shadow:0 30px 110px #000b,0 0 100px #a32e4824;animation:mdPanelEnter .9s cubic-bezier(.2,.8,.2,1) both}
+#auth .md-auth-panel:before{content:"";position:absolute;inset:-1px;border-radius:28px;background:linear-gradient(110deg,transparent 20%,#fff5 50%,transparent 80%);background-size:220% 100%;animation:mdBorderShimmer 8s linear infinite;pointer-events:none}
+#auth .md-auth-panel-glow{position:absolute;inset:-35px;border-radius:50%;background:#a8324920;filter:blur(55px);z-index:-1}
+#auth .md-auth-panel-content{position:relative;overflow:hidden;border-radius:26px;padding:clamp(25px,4vw,38px) clamp(22px,5vw,43px) 25px;background:radial-gradient(ellipse at 50% -5%,#6b293a66,transparent 52%),linear-gradient(150deg,#211219f5,#100b10f7 70%);backdrop-filter:blur(25px);text-align:center}
+#auth .md-auth-kicker{display:flex;align-items:center;justify-content:center;gap:11px;color:#e8c18d;font-size:9px;font-weight:900;letter-spacing:3px}
+#auth .md-auth-kicker span:first-child,#auth .md-auth-kicker span:last-child{color:#f4d7a2;text-shadow:0 0 12px #e6a35c}
+#auth .md-auth-monogram{position:relative;width:65px;height:65px;margin:20px auto 17px;border-radius:22px;display:grid;place-items:center;font-size:35px;font-weight:1000;color:#291217;background:linear-gradient(145deg,#ffe6b1,#d89a64 48%,#9f3948);box-shadow:0 9px 35px #c14a4e40,inset 0 1px 1px #fff;animation:mdMonogramFloat 4.5s ease-in-out infinite}
+#auth .md-auth-monogram span{position:absolute;right:-8px;top:-9px;color:#ffe5ae;font-size:18px;text-shadow:0 0 15px #f4bc6c;animation:mdTwinkle 2.8s ease-in-out infinite}
+#auth .md-auth-heading{margin:0;color:#fff5ee;font-size:clamp(26px,5vw,35px);line-height:1.14;letter-spacing:-1.3px;font-weight:1000}
+#auth .md-auth-heading span{background:linear-gradient(90deg,#f5d6a0,#d78a73,#f5d6a0);background-size:200% auto;color:transparent;background-clip:text;-webkit-background-clip:text;animation:mdGoldFlow 5s linear infinite}
+#auth .md-auth-heading-small{margin-top:22px;font-size:30px}
+#auth .md-auth-description{max-width:330px;margin:13px auto 25px;color:#bda9a9;font-size:12px;line-height:1.8}
+#auth .md-auth-actions{display:grid;gap:11px}
+#auth .md-auth-choice{width:100%;min-height:70px;padding:12px 16px;border:1px solid #ffffff1a;border-radius:16px;background:linear-gradient(110deg,#ffffff0b,#ffffff04);color:#fff;text-align:left;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .25s,border-color .25s,background .25s,box-shadow .25s}
+#auth .md-auth-choice:hover{transform:translateY(-3px);border-color:#e9bd7a99;background:linear-gradient(110deg,#e5ae6a20,#a33d4b18);box-shadow:0 12px 30px #0005,0 0 25px #c34b4b17}
+#auth .md-auth-choice-primary{border-color:#d6a66c70;background:linear-gradient(110deg,#d7a15b20,#a33d4b17)}
+#auth .md-choice-icon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;color:#f1c98f;font-size:22px;background:linear-gradient(145deg,#f2c47c26,#b7464d24);border:1px solid #f1c98f30}
+#auth .md-auth-choice>span:nth-child(2){display:grid;gap:4px}
+#auth .md-auth-choice b{font-size:13px;letter-spacing:.2px}
+#auth .md-auth-choice small{font-size:10px;color:#bba5a3}
+#auth .md-auth-choice>i{margin-left:auto;font-size:25px;font-style:normal;color:#e7bc83;transition:transform .2s}
+#auth .md-auth-choice:hover>i{transform:translateX(4px)}
+#auth .md-auth-back{display:block;margin:0 0 18px;padding:7px 0;border:0;background:none;color:#c7a9a7;font:700 11px Manrope,Arial,sans-serif;cursor:pointer}
+#auth .md-auth-back:hover{color:#f3ce96}
+#auth .md-google-mount{min-height:55px;margin:24px auto 10px;display:flex;align-items:center;justify-content:center}
+#auth .md-google-fallback{width:100%;max-width:320px;min-height:54px;padding:0 18px;border:1px solid #ffffff30;border-radius:14px;background:linear-gradient(110deg,#fff,#eee9e5);color:#25181a;font:800 13px Manrope,Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;box-shadow:0 8px 26px #0006;transition:transform .2s,box-shadow .2s}
+#auth .md-google-fallback:hover{transform:translateY(-2px);box-shadow:0 13px 35px #0008}
+#auth .md-google-g{font-size:21px;font-weight:1000;color:#4285f4}
+#auth .md-google-fallback>b{margin-left:auto;color:#8b6a60;font-size:17px}
+#auth #googleSignInButton iframe{max-width:100%!important}
+#auth .md-auth-secure{margin-top:17px;padding-top:15px;border-top:1px solid #ffffff16;color:#aa9695;font-size:9px;letter-spacing:.3px}
+#auth .md-auth-secure span{color:#e9bd7a;margin-right:6px}
+#auth .md-auth-panel-foot{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:27px;color:#8e7779;font-size:8px;letter-spacing:1.8px;font-weight:800}
+#auth .md-auth-panel-foot i{width:3px;height:3px;border-radius:50%;background:#d9a36e}
+#auth .md-auth-caption{margin-top:17px;color:#b99e9d;font-size:10px;letter-spacing:.7px;text-align:center}
+#auth .md-auth-caption span{color:#eac18a;margin:0 8px}
+#auth .md-auth-bottom{justify-content:space-between;color:#826f72;font-size:8px;letter-spacing:1.4px;font-weight:700}
+#auth .hidden{display:none!important}
+@keyframes mdAuroraDrift{0%{transform:translate3d(-4%,0,0) rotate(0) scale(.9)}100%{transform:translate3d(12%,12%,0) rotate(70deg) scale(1.13)}}
+@keyframes mdOrbFloat{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(28px,-24px,0) rotate(14deg)}}
+@keyframes mdStars{from{opacity:.22;transform:scale(1)}to{opacity:.65;transform:scale(1.025)}}
+@keyframes mdBeam{0%,100%{opacity:0;transform:translateX(-20vw) rotate(28deg)}50%{opacity:.7;transform:translateX(20vw) rotate(28deg)}}
+@keyframes mdPanelEnter{from{opacity:0;transform:translateY(25px) scale(.97);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes mdBorderShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes mdMonogramFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes mdTwinkle{0%,100%{opacity:.55;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+@keyframes mdGoldFlow{to{background-position:200% center}}
+@media(max-width:520px){#auth.md-auth-stage{padding:14px 14px 18px!important}#auth .md-auth-center{padding:12px 0}#auth .md-auth-panel{width:min(100%,430px)}#auth .md-auth-panel-content{padding:25px 20px 21px}#auth .md-auth-monogram{width:55px;height:55px;font-size:30px;margin:16px auto 14px}#auth .md-auth-heading{font-size:27px}#auth .md-auth-heading-small{font-size:26px}#auth .md-auth-choice{min-height:66px}#auth .md-auth-bottom{font-size:7px;letter-spacing:.7px}}
+@media(max-height:700px){#auth.md-auth-stage{padding-top:12px!important;padding-bottom:12px!important}#auth .md-auth-center{padding:7px 0}#auth .md-auth-panel-content{padding-top:18px;padding-bottom:15px}#auth .md-auth-monogram{width:48px;height:48px;font-size:27px;margin:12px auto}#auth .md-auth-description{margin:9px auto 17px}#auth .md-auth-panel-foot{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){#auth .md-auth-atmosphere *,#auth .md-auth-panel,#auth .md-auth-monogram{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
-<section id="auth" class="winter-auth"><div class="winter-auth-wrap">
-<div class="winter-auth-scene"><div class="winter-season-tag">✦ RED EDITION · 2026 ✦</div>
-<div class="winter-brand-lockup"><div class="winter-brand-emblem">M</div><div><small>MATRESHKA RP · CASINO</small><strong>MATRESHKA <b>DROP</b></strong></div></div>
-<div class="winter-hero-title">Войди<br>в атмосферу <span>MATRESHKA DROP</span></div>
-<p class="winter-hero-copy">Добро пожаловать в закрытый игровой клуб MATRESHKA DROP. Твой аккаунт, твой баланс, твоя игра.</p>
-<div class="winter-showcase"><div class="winter-gift gift-one"><span>✦</span></div><div class="winter-gift gift-two"><span>◆</span></div><div class="winter-snowglobe"><div class="globe-snow">✧ · ◆ · ✧</div><div class="globe-mascot">M</div><div class="globe-base">DROP</div></div><div class="winter-spark spark-one">✦</div><div class="winter-spark spark-two">✧</div><div class="winter-spark spark-three">❄</div></div>
-<div class="winter-feature-row"><span><i>✧</i> Пять игровых режимов</span><span><i>◈</i> Баланс DROP</span></div></div>
-<div class="auth-card winter-auth-card"><div class="md-auth-brand"><span class="md-auth-brand-mark">M</span><span class="md-auth-brand-name">MATRESHKA <b>DROP</b><small>CASINO</small></span><span class="md-auth-brand-live"><i></i> ONLINE <strong id="authOnlineCount">—</strong></span></div>
-<div class="winter-card-emblem"><span>M</span><i>✦</i></div><div class="eyebrow">MATRESHKA DROP</div><h1>Вход в аккаунт</h1><p>Продолжи с Google — это быстро, безопасно и без лишних паролей.</p><div id="googleSignInButton" style="display:flex;justify-content:center;min-height:54px;margin:24px auto 10px"><button id="googleSignInFallback" type="button" onclick="startGoogleLogin()" style="width:100%;max-width:320px;min-height:54px;border:1px solid #e9bd7a66;border-radius:14px;background:linear-gradient(135deg,#fff,#f4eee8);color:#241719;font:800 14px Manrope,Arial,sans-serif;letter-spacing:.1px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;box-shadow:0 8px 25px #0005"><span style="font-size:20px;font-weight:900;color:#4285f4">G</span> Продолжить с Google</button></div><div class="auth-note"><span class="auth-note-shield">✦</span> Защищённый вход через Google · Один аккаунт для всех игр</div></div></div></section>
+<section id="auth" class="md-auth-stage">
+<div class="md-auth-atmosphere" aria-hidden="true"><div class="md-aurora md-aurora-a"></div><div class="md-aurora md-aurora-b"></div><div class="md-orb md-orb-a"></div><div class="md-orb md-orb-b"></div><div class="md-orb md-orb-c"></div><div class="md-starfield"></div><div class="md-light-beam"></div></div>
+<div class="md-auth-topbrand"><span class="md-auth-brand-mark">M</span><span>MATRESHKA <b>DROP</b></span><i><em></em> ONLINE</i></div>
+<div class="md-auth-center">
+<div class="md-auth-panel">
+<div class="md-auth-panel-glow"></div>
+<div class="md-auth-panel-content">
+<div class="md-auth-kicker"><span>✦</span> RED EDITION <span>✦</span></div>
+<div class="md-auth-monogram">M<span>✧</span></div>
+<div id="authChoice">
+<h1 class="md-auth-heading">ТВОЯ ИГРА.<br><span>ТВОЙ ВЫБОР.</span></h1>
+<p class="md-auth-description">Добро пожаловать в MATRESHKA DROP. Выбери, что хочешь сделать.</p>
+<div class="md-auth-actions">
+<button type="button" class="md-auth-choice md-auth-choice-primary" onclick="chooseAuthMode('login')"><span class="md-choice-icon">↗</span><span><b>Войти</b><small>У меня уже есть аккаунт</small></span><i>›</i></button>
+<button type="button" class="md-auth-choice" onclick="chooseAuthMode('register')"><span class="md-choice-icon">✧</span><span><b>Зарегистрироваться</b><small>Я здесь впервые</small></span><i>›</i></button>
+</div>
+</div>
+<div id="authGoogleStep" class="hidden">
+<button type="button" class="md-auth-back" onclick="backToAuthChoice()">← Назад</button>
+<div class="md-auth-kicker"><span>✦</span> <span id="authModeLabel">ВХОД В АККАУНТ</span> <span>✦</span></div>
+<h1 class="md-auth-heading md-auth-heading-small" id="authStepTitle">С возвращением</h1>
+<p class="md-auth-description" id="authStepDescription">Войди безопасно через свой Google-аккаунт.</p>
+<div id="googleSignInButton" class="md-google-mount"><button id="googleSignInFallback" type="button" onclick="startGoogleLogin()" class="md-google-fallback"><span class="md-google-g">G</span> Продолжить с Google <b>→</b></button></div>
+<div class="md-auth-secure"><span>✦</span> Защищённая авторизация Google</div>
+</div>
+</div>
+<div class="md-auth-panel-foot"><span>MATRESHKA DROP</span><i></i><span>ТВОЯ ТЕРРИТОРИЯ ИГРЫ</span></div>
+</div>
+<div class="md-auth-caption"><span>✦</span> Погрузись в атмосферу MATRESHKA DROP <span>✦</span></div>
+</div>
+<div class="md-auth-bottom"><span>© MATRESHKA DROP 2026</span><span>SECURE GOOGLE AUTHENTICATION</span></div>
+</section>
 <div id="main" class="hidden">
 <header><div class="brand"><div class="brand-icon"><div class="m-symbol" role="img" aria-label="MATRESHKA DROP">M</div></div><div><div class="brand-name">MATRESHKA DROP</div><div class="brand-sub">CASINO</div></div></div><div class="header-actions"><button class="notifications-btn" onclick="showPage('notifications')" aria-label="Уведомления" title="Уведомления"><span><svg class="notification-bell-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><i></i></button><button class="balance-pill" onclick="showPage('wallet')"><small>ТВОЙ БАЛАНС</small><b id="balance"><span class="drop-currency-value">—</span></b></button><button class="avatar-btn" onclick="showPage('profile')" aria-label="Профиль"><span id="avatarFallback" class="avatar-fallback">?</span><img id="avatar" class="hidden" alt=""></button></div></header>
 <section id="home" class="page active">
@@ -1292,7 +1387,7 @@ function casinoConfirm(message,title="Подтвердите действие",d
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("casinoDialog").classList.contains("hidden"))closeCasinoDialog(false);if(e.key==="Enter"&&!$("casinoDialog").classList.contains("hidden"))submitCasinoDialog()});
 function getVisitorId(){let id=localStorage.getItem('md_visitor_id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('md_visitor_id',id)}return id}async function refreshOnline(){try{const r=await fetch(API+'/api/online',{cache:'no-store'});if(!r.ok)return;const d=await r.json();['authOnlineCount','homeOnlineCount'].forEach(id=>{const el=$(id);if(el){const count=Number(d.online??0);el.textContent=String(count);el.dataset.zero=count===0?'true':'false'}})}catch(e){}}function sendPresence(){fetch(API+'/api/visitor-presence',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({visitor_id:getVisitorId()})}).catch(()=>{})}if(!window.mdOnlineTimer){sendPresence();refreshOnline();window.mdOnlineTimer=setInterval(()=>{sendPresence();refreshOnline()},20000)}
 async function api(path,method='GET',body){const headers={'Content-Type':method==='POST'&&path==='/api/auth'&&!authToken?'text/plain;charset=UTF-8':'application/json'};if(authToken)headers.Authorization='Bearer '+authToken;let res,lastError;for(let attempt=0;attempt<2;attempt++){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);try{res=await fetch(API+path,{method,headers,body:body?JSON.stringify(body):undefined,mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow',signal:controller.signal});lastError=null;clearTimeout(timeout);break}catch(networkError){clearTimeout(timeout);lastError=networkError;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700))}}if(lastError){if(lastError?.name==='AbortError')throw new Error('Запрос к серверу превысил 30 секунд. Сервер или соединение зависает.');let online=false;try{const health=await fetch(API+'/health',{mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(4000)});if(health.ok){const check=await health.json();online=!!check.ok&&!!check.db}}catch{}throw new Error(online?'Сервер доступен, но запрос входа оборвался. Повтори попытку через несколько секунд.':'Нет соединения с сервером казино. Проверь интернет или попробуй другую сеть.')}let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Ошибка сервера');return data}
-let googleSignInReady=false;async function finishGoogleLogin(credential){try{const data=await api("/api/auth/google-login","POST",{credential,referral_code:localStorage.getItem("md_referral_code")||""});authToken=data.token;localStorage.setItem("md_auth_token",authToken);player=data.user;enterApp()}catch(e){toast(e.message)}}function initGoogleSignIn(){if(googleSignInReady)return;if(!window.google?.accounts?.id)return;googleSignInReady=true;google.accounts.id.initialize({client_id:"830312669737-4v3vnu6oe5ode1a76dviki05u892boug.apps.googleusercontent.com",callback:response=>{if(response?.credential)finishGoogleLogin(response.credential);else toast("Google не вернул данные для входа.")}});const mount=$("googleSignInButton");if(mount){google.accounts.id.renderButton(mount,{theme:"outline",size:"large",text:"continue_with",shape:"pill",width:280,locale:"ru"});const fallback=$("googleSignInFallback");if(fallback)fallback.style.display="none";}}function startGoogleLogin(){if(!window.google?.accounts?.id){toast("Сервис Google пока загружается. Обнови страницу и попробуй ещё раз.");return;}if(!googleSignInReady)initGoogleSignIn();try{google.accounts.id.prompt();}catch(e){toast("Не удалось открыть вход Google. Нажми кнопку ещё раз.");}}window.addEventListener("load",initGoogleSignIn);if(document.readyState==="complete")initGoogleSignIn();
+function chooseAuthMode(mode){const isRegister=mode==="register";const choice=$("authChoice"),step=$("authGoogleStep");if(!choice||!step)return;choice.classList.add("hidden");step.classList.remove("hidden");$("authModeLabel").textContent=isRegister?"РЕГИСТРАЦИЯ":"ВХОД В АККАУНТ";$("authStepTitle").textContent=isRegister?"Создай свой аккаунт":"С возвращением";$("authStepDescription").textContent=isRegister?"Зарегистрируйся одним нажатием через Google. Новый игровой аккаунт создастся автоматически.":"Войди в свой существующий аккаунт MATRESHKA DROP через Google.";const fallback=$("googleSignInFallback");if(fallback)fallback.innerHTML='<span class="md-google-g">G</span> '+(isRegister?"Зарегистрироваться с Google":"Войти через Google")+' <b>→</b>';if(window.google?.accounts?.id&&!googleSignInReady)initGoogleSignIn();}function backToAuthChoice(){const choice=$("authChoice"),step=$("authGoogleStep");if(step)step.classList.add("hidden");if(choice)choice.classList.remove("hidden");}\nlet googleSignInReady=false;async function finishGoogleLogin(credential){try{const data=await api("/api/auth/google-login","POST",{credential,referral_code:localStorage.getItem("md_referral_code")||""});authToken=data.token;localStorage.setItem("md_auth_token",authToken);player=data.user;enterApp()}catch(e){toast(e.message)}}function initGoogleSignIn(){if(googleSignInReady)return;if(!window.google?.accounts?.id)return;googleSignInReady=true;google.accounts.id.initialize({client_id:"830312669737-4v3vnu6oe5ode1a76dviki05u892boug.apps.googleusercontent.com",callback:response=>{if(response?.credential)finishGoogleLogin(response.credential);else toast("Google не вернул данные для входа.")}});const mount=$("googleSignInButton");if(mount){google.accounts.id.renderButton(mount,{theme:"outline",size:"large",text:"continue_with",shape:"pill",width:280,locale:"ru"});const fallback=$("googleSignInFallback");if(fallback)fallback.style.display="none";}}function startGoogleLogin(){if(!window.google?.accounts?.id){toast("Сервис Google пока загружается. Обнови страницу и попробуй ещё раз.");return;}if(!googleSignInReady)initGoogleSignIn();try{google.accounts.id.prompt();}catch(e){toast("Не удалось открыть вход Google. Нажми кнопку ещё раз.");}}window.addEventListener("load",initGoogleSignIn);if(document.readyState==="complete")initGoogleSignIn();
 function enterApp(){renderUser();$('auth').classList.add('hidden');$('auth').style.display='none';$('main').classList.remove('hidden');$('nav').classList.remove('hidden');showPage('home');if(player?.id!=='local-admin-preview'){refreshWallet();sendPresence();if(!window.mdPresenceTimer)window.mdPresenceTimer=setInterval(sendPresence,30000)}}
 async function saveProfileNickname(){const input=$('profileNicknameInput'),button=$('saveNicknameButton'),nickname=String(input?.value||'').trim().replace(/\s+/g,' ');if(!nickname){toast('Введи игровой ник');return}button.disabled=true;try{const data=await api('/api/profile/nickname','POST',{nickname});player.nickname=data.nickname;renderUser();input.value=data.nickname;toast('Ник сохранён')}catch(e){toast(e.message)}finally{button.disabled=false}}\nfunction renderUser(){if(!player)return;const name=player.nickname||player.first_name||'Игрок';$('playerName').textContent=name;$('playerTag').textContent=player.is_admin?'Администратор':'Google-аккаунт';$('profileAccountId').textContent=player.server_number?'Сервер '+player.server_number+' · '+name:(player.is_admin?'Администратор':'Google-аккаунт');renderProfileAvatar();$('adminEntry').classList.toggle('hidden',!player.is_admin)}
 function renderProfileAvatar(){const choice=localStorage.getItem('md_profile_avatar')||'🦊',fallback=$('avatarFallback'),headerImg=$('avatar'),profile=$('profileAvatar');if(choice.startsWith('data:image/')){fallback.classList.add('hidden');headerImg.src=choice;headerImg.classList.remove('hidden');profile.innerHTML='<img class="profile-avatar-image" alt="Аватар профиля" src="'+choice+'">'}else{headerImg.classList.add('hidden');headerImg.removeAttribute('src');fallback.classList.remove('hidden');fallback.textContent=choice;profile.textContent=choice}document.querySelectorAll('.profile-avatar-options button').forEach(b=>b.classList.toggle('selected',b.getAttribute('aria-label')===avatarChoiceLabel(choice)||b.getAttribute('onclick')?.includes("'"+choice+"'")))}
