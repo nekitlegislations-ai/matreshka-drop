@@ -1513,7 +1513,15 @@ header .header-actions{gap:9px!important}header .balance-pill{border-radius:16px
 </style>
 
 <style id="md-google-visible-action-button-v2">
-#auth #googleSignInButton{position:relative!important;display:block!important;width:min(100%,390px)!important;min-height:68px!important;margin:14px auto 0!important;padding:4px!important;overflow:visible!important;pointer-events:auto!important;z-index:40!important}\n#auth #googleSignInFallback{position:relative!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;box-sizing:border-box!important;width:100%!important;min-height:60px!important;padding:0 20px!important;border:1px solid #e4c078!important;border-radius:999px!important;background:linear-gradient(110deg,#fff,#f3e8dc)!important;color:#291c19!important;font:800 15px/1 Arial,sans-serif!important;box-shadow:0 8px 26px #0008,inset 0 1px #fff!important}\n#auth #googleSignInFallback .md-google-g{font-size:27px!important;flex:0 0 auto!important}\n#auth #googleSignInFallback span:nth-child(2){flex:1 1 auto!important;text-align:center!important}\n#auth #googleSignInFallback:active{transform:scale(.985)!important}\n#auth #googleSignInButton iframe{display:none!important}\n#auth .md-auth-form{position:relative!important;z-index:10!important}\n#auth .md-full-auth:after{pointer-events:none!important}\n</style>\n
+#auth #googleSignInButton{position:relative!important;display:block!important;width:min(100%,390px)!important;min-height:68px!important;margin:14px auto 0!important;padding:4px!important;overflow:visible!important;pointer-events:auto!important;z-index:40!important}
+#auth #googleSignInFallback{position:relative!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;box-sizing:border-box!important;width:100%!important;min-height:60px!important;padding:0 20px!important;border:1px solid #e4c078!important;border-radius:999px!important;background:linear-gradient(110deg,#fff,#f3e8dc)!important;color:#291c19!important;font:800 15px/1 Arial,sans-serif!important;box-shadow:0 8px 26px #0008,inset 0 1px #fff!important}
+#auth #googleSignInFallback .md-google-g{font-size:27px!important;flex:0 0 auto!important}
+#auth #googleSignInFallback span:nth-child(2){flex:1 1 auto!important;text-align:center!important}
+#auth #googleSignInFallback:active{transform:scale(.985)!important}
+#auth #googleSignInButton iframe{display:none!important}
+#auth .md-auth-form{position:relative!important;z-index:10!important}
+#auth .md-full-auth:after{pointer-events:none!important}
+</style>\n
 <style id="md-auth-click-layer-repair-v3">
 /* Put the complete auth form above decorative layers and restore touch/click handling. */
 #auth.md-full-auth:not(.hidden){position:fixed!important;z-index:2147483000!important;isolation:isolate!important;pointer-events:auto!important}
@@ -1534,6 +1542,26 @@ header .header-actions{gap:9px!important}header .balance-pill{border-radius:16px
 #auth.md-full-auth:not(.hidden) .md-auth-fx *{pointer-events:none!important}
 #auth.md-full-auth:not(.hidden) .md-auth-tabs button,
 #auth.md-full-auth:not(.hidden) .md-auth-submit{cursor:pointer!important}
+</style>
+
+<style id="md-auth-final-hit-test-repair-v4">
+/* Explicitly keep all real auth controls in the hit-testing layer. */
+#auth.md-full-auth:not(.hidden){pointer-events:auto!important;touch-action:pan-y!important}
+#auth.md-full-auth:not(.hidden) .md-auth-layout,
+#auth.md-full-auth:not(.hidden) .md-auth-form,
+#auth.md-full-auth:not(.hidden) .md-auth-tabs,
+#auth.md-full-auth:not(.hidden) .md-auth-field,
+#auth.md-full-auth:not(.hidden) .md-auth-input,
+#auth.md-full-auth:not(.hidden) button,
+#auth.md-full-auth:not(.hidden) input{pointer-events:auto!important;touch-action:manipulation!important}
+#auth.md-full-auth:not(.hidden) .md-auth-fx,
+#auth.md-full-auth:not(.hidden) .md-auth-fx *,
+#auth.md-full-auth:not(.hidden)::before,
+#auth.md-full-auth:not(.hidden)::after{pointer-events:none!important}
+#auth.md-full-auth:not(.hidden) .md-auth-layout{position:relative!important;z-index:100!important}
+#auth.md-full-auth:not(.hidden) .md-auth-form{position:relative!important;z-index:200!important;transform:none!important}
+#auth.md-full-auth:not(.hidden) .md-auth-form button,
+#auth.md-full-auth:not(.hidden) .md-auth-form input{position:relative!important;z-index:300!important;cursor:pointer!important}
 </style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
