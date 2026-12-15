@@ -1309,6 +1309,48 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 @media(max-width:520px){#auth.md-auth-stage{padding:16px!important}#auth .md-auth-panel-content{padding:28px 20px 24px!important}#auth .md-auth-monogram{width:64px!important;height:64px!important;font-size:35px!important;margin-bottom:19px!important}#auth .md-welcome-heading{font-size:31px!important;margin-bottom:23px!important}#auth .md-auth-choice{min-height:61px!important}}
 @media(prefers-reduced-motion:reduce){#auth .md-auth-panel,#auth .md-welcome-heading,#auth .md-auth-monogram{animation:none!important}}
 </style>
+
+<style id="md-auth-premium-redesign-v2">
+#auth.md-auth-stage{background:radial-gradient(ellipse at 18% 52%,#ffb6b9 0%,#ef6d82 25%,transparent 55%),radial-gradient(ellipse at 86% 16%,#ffd98e 0%,transparent 42%),linear-gradient(125deg,#5d1735 0%,#a82c50 48%,#38132f 100%)!important;padding:clamp(18px,4vw,60px)!important;justify-content:center!important}
+#auth.md-auth-stage:before{background:radial-gradient(circle at 50% 50%,#fff2 0 1px,transparent 2px) 0 0/42px 42px,linear-gradient(120deg,#ffb5a422,#ffdb8d22)!important;opacity:.65}
+#auth .md-auth-atmosphere{opacity:.55}
+#auth .md-auth-panel{width:min(100%,1080px)!important;max-width:1080px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#auth .md-auth-panel:before,#auth .md-auth-panel-glow{display:none!important}
+#auth .md-auth-panel-content{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr)!important;align-items:center!important;gap:clamp(18px,4vw,58px)!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;backdrop-filter:none!important}
+#auth .md-auth-portrait{display:none;position:relative;min-width:0;width:100%;height:min(76vh,690px);align-self:center;justify-self:center;overflow:visible;pointer-events:none}
+#auth .md-auth-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 28px 48px #29051d88);animation:mdGirlFloat 5s ease-in-out infinite}
+#auth.md-auth-register-mode .md-auth-panel-content{grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)!important}
+#auth.md-auth-register-mode .md-auth-portrait{display:block}
+#auth .md-auth-monogram{display:none!important}
+#auth .md-auth-heading{font-family:Georgia,serif!important;font-size:clamp(30px,4vw,48px)!important;letter-spacing:-.7px!important;text-shadow:0 3px 22px #35091f55}
+#auth .md-auth-actions{gap:15px!important;margin-top:30px!important}
+#auth .md-auth-choice{min-height:72px!important;border:1px solid #fff9!important;border-radius:18px!important;background:linear-gradient(110deg,#fffef2,#ffe5df)!important;color:#641a37!important;box-shadow:0 12px 30px #4c0c2d44!important}
+#auth .md-auth-choice-primary{background:linear-gradient(110deg,#fff1bc,#ffc46c)!important;border-color:#fff8df!important;color:#5a1733!important;box-shadow:0 12px 35px #4b0d2f66,0 0 25px #ffe2a755!important}
+#auth .md-choice-icon{background:linear-gradient(145deg,#a92b50,#6d163c)!important;color:#fff!important;border:0!important}
+#auth .md-auth-choice b{font-size:15px!important}
+#auth .md-auth-choice small{color:#8c5367!important}
+#auth .md-auth-choice>i{color:#8d2449!important}
+#auth .md-auth-heading-small{color:#fff7ed!important}
+#auth .md-auth-description{color:#ffe2dc!important}
+#auth .md-auth-back{color:#fff0df!important}
+#auth .md-auth-google-mount,#auth .md-google-mount{min-height:64px!important;margin:26px 0 12px!important;justify-content:flex-start!important}
+#auth .md-google-fallback{max-width:100%!important;width:100%!important;min-height:62px!important;border:1px solid #fff!important;border-radius:18px!important;background:linear-gradient(110deg,#fff,#fff0e8)!important;color:#4b1831!important;font-size:15px!important;box-shadow:0 14px 32px #430d2c55!important}
+#auth #googleSignInButton iframe{max-width:100%!important}
+#auth .md-auth-secure{color:#fff0e5!important;border-color:#fff5!important}
+#auth .md-auth-kicker{color:#ffe5ba!important}
+#auth .md-auth-register-mode #authStepDescription{color:#ffe4e1!important}
+@keyframes mdGirlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media(max-width:720px){
+ #auth.md-auth-stage{padding:18px!important}
+ #auth .md-auth-panel-content,#auth.md-auth-register-mode .md-auth-panel-content{grid-template-columns:1fr!important;gap:8px!important}
+ #auth.md-auth-register-mode .md-auth-portrait{display:block;height:min(43vh,340px);max-width:520px;grid-row:1}
+ #auth.md-auth-register-mode #authGoogleStep{grid-row:2}
+ #auth .md-auth-panel{max-width:520px!important}
+ #auth .md-auth-heading{font-size:clamp(28px,8vw,40px)!important}
+ #auth .md-auth-actions{margin-top:22px!important}
+}
+@media(prefers-reduced-motion:reduce){#auth .md-auth-portrait img{animation:none!important}}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
 <section id="auth" class="md-auth-stage">
@@ -1318,30 +1360,7 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 <div class="md-auth-panel">
 <div class="md-auth-panel-glow"></div>
 <div class="md-auth-panel-content">
-<div class="md-auth-portrait" aria-hidden="true">
-<svg viewBox="0 0 440 250" role="presentation" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="mdHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0b5a0"/><stop offset=".45" stop-color="#8f3442"/><stop offset="1" stop-color="#35131f"/></linearGradient>
- <linearGradient id="mdDress" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb5a1"/><stop offset=".42" stop-color="#a52d4a"/><stop offset="1" stop-color="#401326"/></linearGradient>
- <radialGradient id="mdGlow"><stop stop-color="#f4b77b" stop-opacity=".55"/><stop offset="1" stop-color="#c84c65" stop-opacity="0"/></radialGradient>
-</defs>
-<ellipse cx="225" cy="210" rx="150" ry="78" fill="url(#mdGlow)"/>
-<path class="md-hair-back" d="M142 245c-22-49-33-120 8-174 25-33 82-45 123-19 45 29 57 100 31 193l-38-25-91 23z" fill="#351421"/>
-<path d="M157 245c-18-40-21-99-2-145 15-37 43-57 71-56 31 1 57 28 62 65 6 46-5 92-17 136z" fill="url(#mdHair)"/>
-<ellipse cx="226" cy="96" rx="43" ry="55" fill="#e7ad91"/>
-<path d="M183 91c-4-46 19-69 53-66 37 3 48 32 41 68-11-18-21-27-39-33-17 18-34 25-55 31z" fill="#421a27"/>
-<path d="M183 90c-8 39-2 77 13 103-31-13-50-41-48-76 2-36 19-65 44-81zM268 75c19 19 24 55 15 89-5 20-16 34-28 45 12-46 9-91 13-134z" fill="#592132"/>
-<path d="M188 147c10 14 24 21 39 21 17 0 30-7 39-21l24 16c24 17 37 44 43 87H119c5-43 20-72 47-88z" fill="#e0a38c"/>
-<path d="M174 160c17 18 35 27 53 27s38-9 54-27c32 17 54 46 66 90H107c13-44 35-73 67-90z" fill="url(#mdDress)"/>
-<path d="M208 181l19 28 18-28 18 69h-72z" fill="#f7c7ad" opacity=".8"/>
-<path d="M185 163c9 20 24 30 42 30 18 0 34-10 44-30" fill="none" stroke="#ffd1bb" stroke-opacity=".65" stroke-width="2"/>
-<path d="M153 75c-18 29-20 73-5 112M291 64c21 37 21 88 4 128" fill="none" stroke="#f4b69c" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
-<circle cx="185" cy="109" r="2" fill="#4a2028"/><circle cx="265" cy="109" r="2" fill="#4a2028"/>
-<path d="M212 132q14 9 28 0" fill="none" stroke="#9e4c54" stroke-width="2" stroke-linecap="round"/>
-<path d="M177 107q9-7 18 0M255 107q9-7 18 0" fill="none" stroke="#60303a" stroke-width="2" stroke-linecap="round"/>
-<g fill="#f7d8a1"><circle cx="161" cy="152" r="3"/><circle cx="292" cy="151" r="3"/><path d="M161 155l-4 18 4 5 4-5zM292 154l-4 18 4 5 4-5z"/></g>
-<g fill="#ffe1b3" opacity=".9"><path d="M90 69l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M348 93l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="118" cy="138" r="2"/><circle cx="329" cy="49" r="2"/></g>
-</svg></div>
+<div class="md-auth-portrait" aria-hidden="true"><img src="./auth-hero.webp" alt=""></div>
 
 
 <div class="md-auth-monogram">M<span>✧</span></div>
@@ -1449,7 +1468,7 @@ function casinoConfirm(message,title="Подтвердите действие",d
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("casinoDialog").classList.contains("hidden"))closeCasinoDialog(false);if(e.key==="Enter"&&!$("casinoDialog").classList.contains("hidden"))submitCasinoDialog()});
 function getVisitorId(){let id=localStorage.getItem('md_visitor_id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('md_visitor_id',id)}return id}async function refreshOnline(){try{const r=await fetch(API+'/api/online',{cache:'no-store'});if(!r.ok)return;const d=await r.json();['authOnlineCount','homeOnlineCount'].forEach(id=>{const el=$(id);if(el){const count=Number(d.online??0);el.textContent=String(count);el.dataset.zero=count===0?'true':'false'}})}catch(e){}}function sendPresence(){fetch(API+'/api/visitor-presence',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({visitor_id:getVisitorId()})}).catch(()=>{})}if(!window.mdOnlineTimer){sendPresence();refreshOnline();window.mdOnlineTimer=setInterval(()=>{sendPresence();refreshOnline()},20000)}
 async function api(path,method='GET',body){const headers={'Content-Type':method==='POST'&&path==='/api/auth'&&!authToken?'text/plain;charset=UTF-8':'application/json'};if(authToken)headers.Authorization='Bearer '+authToken;let res,lastError;for(let attempt=0;attempt<2;attempt++){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);try{res=await fetch(API+path,{method,headers,body:body?JSON.stringify(body):undefined,mode:'cors',credentials:'omit',cache:'no-store',redirect:'follow',signal:controller.signal});lastError=null;clearTimeout(timeout);break}catch(networkError){clearTimeout(timeout);lastError=networkError;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700))}}if(lastError){if(lastError?.name==='AbortError')throw new Error('Запрос к серверу превысил 30 секунд. Сервер или соединение зависает.');let online=false;try{const health=await fetch(API+'/health',{mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(4000)});if(health.ok){const check=await health.json();online=!!check.ok&&!!check.db}}catch{}throw new Error(online?'Сервер доступен, но запрос входа оборвался. Повтори попытку через несколько секунд.':'Нет соединения с сервером казино. Проверь интернет или попробуй другую сеть.')}let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Ошибка сервера');return data}
-function chooseAuthMode(mode){const isRegister=mode==="register";const choice=$("authChoice"),step=$("authGoogleStep");if(!choice||!step)return;choice.classList.add("hidden");step.classList.remove("hidden");$("authModeLabel").textContent=isRegister?"РЕГИСТРАЦИЯ":"ВХОД В АККАУНТ";$("authStepTitle").textContent=isRegister?"Создай свой аккаунт":"С возвращением";$("authStepDescription").textContent=isRegister?"Зарегистрируйся одним нажатием через Google. Новый игровой аккаунт создастся автоматически.":"Войди в свой существующий аккаунт MATRESHKA DROP через Google.";const fallback=$("googleSignInFallback");if(fallback)fallback.innerHTML='<span class="md-google-g">G</span> '+(isRegister?"Зарегистрироваться с Google":"Войти через Google")+' <b>→</b>';if(window.google?.accounts?.id&&!googleSignInReady)initGoogleSignIn();}function backToAuthChoice(){const choice=$("authChoice"),step=$("authGoogleStep");if(step)step.classList.add("hidden");if(choice)choice.classList.remove("hidden");}
+function chooseAuthMode(mode){const isRegister=mode==="register";const choice=$("authChoice"),step=$("authGoogleStep");if(!choice||!step)return;const stage=$("auth");if(stage){stage.classList.toggle("md-auth-register-mode",isRegister);stage.classList.toggle("md-auth-login-mode",!isRegister);}choice.classList.add("hidden");step.classList.remove("hidden");$("authModeLabel").textContent=isRegister?"РЕГИСТРАЦИЯ":"ВХОД В АККАУНТ";$("authStepTitle").textContent=isRegister?"Создай свой аккаунт":"С возвращением";$("authStepDescription").textContent=isRegister?"Зарегистрируйся одним нажатием через Google. Новый игровой аккаунт создастся автоматически.":"Войди в свой существующий аккаунт MATRESHKA DROP через Google.";const fallback=$("googleSignInFallback");if(fallback)fallback.innerHTML='<span class="md-google-g">G</span> '+(isRegister?"Зарегистрироваться с Google":"Войти через Google")+' <b>→</b>';if(window.google?.accounts?.id&&!googleSignInReady)initGoogleSignIn();}function backToAuthChoice(){const choice=$("authChoice"),step=$("authGoogleStep"),stage=$("auth");if(step)step.classList.add("hidden");if(choice)choice.classList.remove("hidden");if(stage){stage.classList.remove("md-auth-register-mode","md-auth-login-mode");}}
 let googleSignInReady=false;async function finishGoogleLogin(credential){try{const data=await api("/api/auth/google-login","POST",{credential,referral_code:localStorage.getItem("md_referral_code")||""});authToken=data.token;localStorage.setItem("md_auth_token",authToken);player=data.user;enterApp()}catch(e){toast(e.message)}}function initGoogleSignIn(){if(googleSignInReady)return;if(!window.google?.accounts?.id)return;googleSignInReady=true;google.accounts.id.initialize({client_id:"830312669737-4v3vnu6oe5ode1a76dviki05u892boug.apps.googleusercontent.com",callback:response=>{if(response?.credential)finishGoogleLogin(response.credential);else toast("Google не вернул данные для входа.")}});const mount=$("googleSignInButton");if(mount){google.accounts.id.renderButton(mount,{theme:"outline",size:"large",text:"continue_with",shape:"pill",width:280,locale:"ru"});const fallback=$("googleSignInFallback");if(fallback)fallback.style.display="none";}}function startGoogleLogin(){if(!window.google?.accounts?.id){toast("Сервис Google пока загружается. Обнови страницу и попробуй ещё раз.");return;}if(!googleSignInReady)initGoogleSignIn();try{google.accounts.id.prompt();}catch(e){toast("Не удалось открыть вход Google. Нажми кнопку ещё раз.");}}window.addEventListener("load",initGoogleSignIn);if(document.readyState==="complete")initGoogleSignIn();
 function enterApp(){renderUser();$('auth').classList.add('hidden');$('auth').style.display='none';$('main').classList.remove('hidden');$('nav').classList.remove('hidden');showPage('home');if(player?.id!=='local-admin-preview'){refreshWallet();sendPresence();if(!window.mdPresenceTimer)window.mdPresenceTimer=setInterval(sendPresence,30000)}}
 async function saveProfileNickname(){const input=$('profileNicknameInput'),button=$('saveNicknameButton'),nickname=String(input?.value||'').trim().replace(/\s+/g,' ');if(!nickname){toast('Введи игровой ник');return}button.disabled=true;try{const data=await api('/api/profile/nickname','POST',{nickname});player.nickname=data.nickname;renderUser();input.value=data.nickname;toast('Ник сохранён')}catch(e){toast(e.message)}finally{button.disabled=false}}
