@@ -4,9 +4,9 @@ const enc=new TextEncoder();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
 async function sign(data,secret){const k=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return b64(await crypto.subtle.sign("HMAC",k,enc.encode(data)))}
-async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(salt),iterations:150000,hash:"SHA-256"},key,256);return b64(bits)}
-async function makePasswordRecord(password){const salt=b64(crypto.getRandomValues(new Uint8Array(16)));return "pbkdf2$150000$"+salt+"$"+await passwordHash(password,salt)}
-async function verifyPassword(password,record){const p=String(record||"").split("$");if(p.length!==4||p[0]!=="pbkdf2"||p[1]!=="150000")return false;return await passwordHash(password,p[2])===p[3]}
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(salt),iterations:100000,hash:"SHA-256"},key,256);return b64(bits)}
+async function makePasswordRecord(password){const salt=b64(crypto.getRandomValues(new Uint8Array(16)));return "pbkdf2$100000$"+salt+"$"+await passwordHash(password,salt)}
+async function verifyPassword(password,record){const p=String(record||"").split("$");if(p.length!==4||p[0]!=="pbkdf2"||p[1]!=="100000")return false;return await passwordHash(password,p[2])===p[3]}
 async function token(payload,env){if(!env.AUTH_SECRET)throw Error("Не настроен AUTH_SECRET");const body=b64(enc.encode(JSON.stringify({...payload,exp:Date.now()+604800000})));return body+"."+await sign(body,env.AUTH_SECRET)}
 async function session(req,env){const h=req.headers.get("Authorization")||"",p=(h.startsWith("Bearer ")?h.slice(7):"").split(".");if(p.length!==2||!env.AUTH_SECRET)throw Error("Сессия истекла. Войди снова.");if(await sign(p[0],env.AUTH_SECRET)!==p[1])throw Error("Недействительная сессия");let x;try{x=JSON.parse(new TextDecoder().decode(unb64(p[0])))}catch{throw Error("Недействительная сессия")}if(x.exp<Date.now())throw Error("Сессия истекла. Войди снова.");return x}
 let schemaReady=null;
