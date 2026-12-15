@@ -1574,7 +1574,41 @@ function currentBalance(){return Number(player?.balance||0)}
 function setCurrentBalance(v){if(player)player.balance=Math.max(0,Math.floor(v));const x=fmt(player?.balance||0);renderDropCurrency('balance',x);renderDropCurrency('walletBalance',x);renderDropCurrency('gameBalance',x)}
 function odds(){return ''}
 function gameCopy(type){return ({crash:['CRASH','Ставь до взлёта, следи за зимним маскотом и забирай выплату вручную или на авто-коэффициенте.'],mines:['MINES','По умолчанию всего 3 мины: чаще находи алмазы, а выплату забирай после любого открытия.'],higher:['COIN FLIP','Орёл или решка: шанс 50%, выплата ×1.90.'],plinko:['PLINKO','Шар катится по игровому полю и отскакивает от колышков.'],double:['DOUBLE UP','Шанс успеха 65%, выплата растёт на ×1.45.'],keno:['KENO','Выбери 8 чисел из 40. Розыгрыш 10 чисел и выплата по совпадениям.'],nuts:['NUTS','Поднимайся по семи уровням: выбери одну из пяти дорожек и забирай выплату.']})[type]}
-function openGame(type){$('game').classList.toggle('plinko-mode',type==='plinko');if(crashPollTimer){clearInterval(crashPollTimer);crashPollTimer=null}currentGame=type;resetGame();const d=gameCopy(type)||gameCopy('double');$('gameTitle').textContent=d[0];$('gameDesc').textContent=type==='crash'?'Ставь до старта, следи за зимним маскотом и забирай выплату вручную или автоматически.':d[1];$('mineSettings').style.display=type==='mines'?'block':'none';$('crashAutoSettings').style.display=type==='crash'?'block':'none';const stakeLabel=document.querySelector('label[for="stake"]');if(stakeLabel)stakeLabel.textContent=type==='plinko'?'ОБЩАЯ СТАВКА НА ВСЕ ШАРЫ · M':'СТАВКА · валюта MATRESHKA DROP';renderDropCurrency('gameBalance',fmt(currentBalance()));showPage('game');if(type==='crash')drawCrash();if(type==='mines')drawMines();if(type==='higher')drawCoin();if(type==='plinko')drawPlinko();if(type==='double')drawDouble();if(type==='keno')drawKeno();if(type==='nuts')drawNuts();if(type!=='crash')restoreCasinoRound()}
+function openGame(type){
+ const supported=['crash','mines','higher','plinko','double','keno','nuts'];
+ if(!supported.includes(type)){toast('Эта игра временно недоступна');return}
+ const gamePage=$('game');
+ if(!gamePage){toast('Не найден экран игры');return}
+ try{
+  showPage('game');
+  gamePage.classList.toggle('plinko-mode',type==='plinko');
+  if(crashPollTimer){clearInterval(crashPollTimer);crashPollTimer=null}
+  currentGame=type;
+  resetGame();
+  const d=gameCopy(type);
+  $('gameTitle').textContent=d[0];
+  $('gameDesc').textContent=type==='crash'?'Ставь до старта, следи за множителем и забирай выплату вовремя.':d[1];
+  $('mineSettings').style.display=type==='mines'?'block':'none';
+  $('crashAutoSettings').style.display=type==='crash'?'block':'none';
+  const stakeLabel=document.querySelector('label[for="stake"]');
+  if(stakeLabel)stakeLabel.textContent=type==='plinko'?'ОБЩАЯ СТАВКА НА ВСЕ ШАРЫ · M':'СТАВКА · M';
+  renderDropCurrency('gameBalance',fmt(currentBalance()));
+  if(type==='crash')drawCrash();
+  else if(type==='mines')drawMines();
+  else if(type==='higher')drawCoin();
+  else if(type==='plinko')drawPlinko();
+  else if(type==='double')drawDouble();
+  else if(type==='keno')drawKeno();
+  else if(type==='nuts')drawNuts();
+  if(type!=='crash')restoreCasinoRound();
+  window.scrollTo({top:0,behavior:'instant'});
+ }catch(error){
+  console.error('MATRESHKA openGame error:',error);
+  showPage('game');
+  toast('Не удалось открыть игру. Обнови страницу и попробуй ещё раз.');
+ }
+}
+window.openGame=openGame;
 function resetGame(){casinoSession=null;casinoPicked=[];gameState={active:false,stake:0,result:null};$('gameResult').textContent='Выбери ставку и начни игру.';$('gameBoard').innerHTML='';$('gameControls').innerHTML='<button class="primary" onclick="startGame()">НАЧАТЬ РАУНД</button>'}
 function adjustStake(f){const el=$('stake');el.value=String(Math.max(20,Math.min(1000000,Math.round((Number(el.value)||100)*f))))}
 function setStake(n){$('stake').value=String(Math.max(20,Math.min(1000000,Math.floor(Number(n)||20))))}
