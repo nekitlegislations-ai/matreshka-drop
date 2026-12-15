@@ -108,7 +108,7 @@ async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS
  let user=await env.DB.prepare("SELECT id,password_hash FROM users WHERE id=?").bind(id).first();
  if(user?.password_hash&&!password)return json({needsPassword:true,needsSetup:false,needsLogin:true});
  if(!user&&!password)return json({needsPassword:true,needsSetup:false});
- if(user&&!user.password_hash)return json({needsPassword:true,needsSetup:true,needsLogin:false});
+ if(user&&!user.password_hash)return json({needsPassword:true,needsSetup:true,needsLogin:true});
  if(!password||password.length<8||password.length>128)return json({error:"Пароль должен содержать от 8 до 128 символов"},400);
  if(!user){
   await env.DB.prepare("INSERT OR IGNORE INTO users(id,username,first_name,balance,created_at,updated_at,server_number,nickname,password_hash) VALUES(?,?,?,0,?,?,?,?,?)").bind(id,nickname,nickname,now,now,server,nickname,await makePasswordRecord(password)).run();
