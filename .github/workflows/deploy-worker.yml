@@ -89,12 +89,13 @@ jobs:
             # Exercise complete account setup and password login.
             TEST_PASSWORD='WorkflowSmokePassword-2026'
             BODY=$(jq -nc --arg password "$TEST_PASSWORD" '{server:"34",nickname:"ConnectionSmokeTest",password:$password}')
-            SETUP_RESPONSE=$(curl -fsS -X POST \
+            SETUP_RESPONSE=$(curl -sS -X POST \
               -H "Origin: https://nekitlegislations-ai.github.io" \
               -H "Content-Type: application/json" \
               --data "$BODY" \
               https://matreshka-drop.nekit-legislations.workers.dev/api/auth)
-            echo "$SETUP_RESPONSE" | jq -e '.token and .user.id == "rp:34:connectionsmoketest"' >/dev/null
+            echo "Password setup response: $SETUP_RESPONSE"
+          echo "$SETUP_RESPONSE" | jq -e '.token and .user.id == "rp:34:connectionsmoketest"' >/dev/null
             TOKEN=$(echo "$SETUP_RESPONSE" | jq -r '.token')
             LOGIN_RESPONSE=$(curl -fsS -X POST \
               -H "Origin: https://nekitlegislations-ai.github.io" \
