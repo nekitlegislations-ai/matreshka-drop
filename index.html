@@ -1580,6 +1580,13 @@ header .header-actions{gap:9px!important}header .balance-pill{border-radius:16px
  #game:has(#crashFlight) #crashFlight{height:480px!important;min-height:480px!important;border-radius:20px!important}
  #game:has(#crashFlight) .crash-multiplier{top:18px!important;font-size:58px!important}
 }
+
+/* Premium metallic rocket: animated hot exhaust, restrained cinematic glow. */
+#game:has(#crashFlight) #crashPlane{filter:drop-shadow(0 8px 9px #071522aa) drop-shadow(0 0 13px #ffb45c88)!important}
+#game:has(#crashFlight) #crashPlane .md-rocket-exhaust{transform-box:fill-box;transform-origin:50% 0%;animation:mdRocketBurn .105s infinite alternate ease-in-out}
+#game:has(#crashFlight) #crashPlane .md-rocket-exhaust path:first-child{filter:drop-shadow(0 0 9px #ff6a36)}
+@keyframes mdRocketBurn{from{transform:scaleY(.82) scaleX(.9);opacity:.86}to{transform:scaleY(1.16) scaleX(1.08);opacity:1}}
+@media(prefers-reduced-motion:reduce){#game:has(#crashFlight) #crashPlane .md-rocket-exhaust{animation:none!important}}
 </style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
@@ -1817,7 +1824,48 @@ function animateCrash(){
 }
 
 function drawCrash(){
- $('gameBoard').innerHTML='<div class="crash-shell"><div id="crashHistory" class="crash-history"><span>История раундов загружается…</span></div><div id="crashFlight" class="crash-flight"><div class="crash-topline"><span id="crashCountdown" class="crash-countdown" aria-hidden="true"></span></div><div id="crashValue" class="crash-multiplier">×1.00</div><svg viewBox="0 0 900 390" preserveAspectRatio="none" aria-label="Ракета взлетает с зелёной поляны в небо"><defs>\n<linearGradient id="crashSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#142d58"/><stop offset=".58" stop-color="#4f91c4"/><stop offset="1" stop-color="#b5d8e9"/></linearGradient>\n<linearGradient id="crashRocket" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8da8c8"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#7e9cbd"/></linearGradient>\n<linearGradient id="crashFlame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff7a6"/><stop offset=".45" stop-color="#ffad42"/><stop offset="1" stop-color="#ff563e" stop-opacity="0"/></linearGradient>\n<filter id="rocketGlow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>\n</defs>\n<rect width="900" height="390" fill="url(#crashSky)"/>\n<g fill="#e8f5ff" opacity=".8"><circle cx="95" cy="68" r="2"/><circle cx="188" cy="44" r="1.5"/><circle cx="745" cy="52" r="2"/><circle cx="820" cy="110" r="1.5"/><circle cx="610" cy="35" r="1.5"/></g>\n<circle cx="740" cy="85" r="39" fill="#fff1c4" opacity=".9"/><circle cx="740" cy="85" r="52" fill="#ffe9ad" opacity=".12"/>\n<g fill="#fff" opacity=".8"><path d="M95 145q8-20 29-12 13-27 39-12 23-5 28 17h-96z"/><path d="M600 175q8-18 28-10 12-24 34-10 20-5 25 15h-87z"/></g>\n<path d="M0 282Q150 225 300 270T610 255T900 260V390H0Z" fill="#527e68"/>\n<path d="M0 316Q180 268 360 315T700 300T900 307V390H0Z" fill="#315e4d"/>\n<path d="M0 350Q170 323 340 350T670 340T900 345V390H0Z" fill="#214a3b"/>\n<g fill="#173f35"><path d="M35 325l28-90 28 90zM70 336l34-112 34 112zM790 325l30-95 30 95zM840 337l30-118 30 118z"/></g>\n<g id="crashFlightPath" fill="none" stroke="#ffe0a0" stroke-width="5" stroke-linecap="round" opacity=".75"><path d="M440 315"/></g>\n<g id="crashPlane" transform="translate(440 315) scale(2.05)" filter="url(#rocketGlow)">\n<path d="M-9 24Q0 42 9 24L5 2H-5Z" fill="url(#crashFlame)"/>\n<path d="M-21 12L-17 -25Q-14 -48 0 -59Q14 -48 17 -25L21 12L34 30L15 25L0 34L-15 25L-34 30Z" fill="url(#crashRocket)" stroke="#fff" stroke-width="2"/>\n<path d="M-11 -24Q0 -38 11 -24L8 -10H-8Z" fill="#65c8ed" stroke="#e8f8ff" stroke-width="2"/>\n<path d="M-17 13L-31 31L-13 25M17 13L31 31L13 25" fill="#d64e55" stroke="#ffd4c2" stroke-width="1.5"/>\n<path d="M-5 -47Q0 -56 5 -47" stroke="#fff" stroke-width="3" fill="none"/>\n<path d="M-3 -8H3" stroke="#fff" stroke-width="2" opacity=".7"/>\n</g></svg><div id="crashStatus" class="crash-status">ОЖИДАНИЕ СТАВОК</div></div><div class="crash-live"><div class="crash-live-head"><b>СТАВКИ ЭТОГО РАУНДА</b><div class="crash-live-total"><small>ОБЩИЙ БАНК</small><strong id="crashTotal">0 M</strong></div></div><div id="crashBets"><div class="crash-empty">Пока никто не поставил.</div></div></div></div>';
+ $('gameBoard').innerHTML='<div class="crash-shell"><div id="crashHistory" class="crash-history"><span>История раундов загружается…</span></div><div id="crashFlight" class="crash-flight"><div class="crash-topline"><span id="crashCountdown" class="crash-countdown" aria-hidden="true"></span></div><div id="crashValue" class="crash-multiplier">×1.00</div><svg viewBox="0 0 900 390" preserveAspectRatio="none" aria-label="Ракета взлетает с зелёной поляны в небо"><defs>\n<linearGradient id="crashSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#142d58"/><stop offset=".58" stop-color="#4f91c4"/><stop offset="1" stop-color="#b5d8e9"/></linearGradient>\n<linearGradient id="crashRocket" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8da8c8"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#7e9cbd"/></linearGradient>\n<linearGradient id="crashFlame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff7a6"/><stop offset=".45" stop-color="#ffad42"/><stop offset="1" stop-color="#ff563e" stop-opacity="0"/></linearGradient>\n<filter id="rocketGlow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>\n</defs>\n<rect width="900" height="390" fill="url(#crashSky)"/>\n<g fill="#e8f5ff" opacity=".8"><circle cx="95" cy="68" r="2"/><circle cx="188" cy="44" r="1.5"/><circle cx="745" cy="52" r="2"/><circle cx="820" cy="110" r="1.5"/><circle cx="610" cy="35" r="1.5"/></g>\n<circle cx="740" cy="85" r="39" fill="#fff1c4" opacity=".9"/><circle cx="740" cy="85" r="52" fill="#ffe9ad" opacity=".12"/>\n<g fill="#fff" opacity=".8"><path d="M95 145q8-20 29-12 13-27 39-12 23-5 28 17h-96z"/><path d="M600 175q8-18 28-10 12-24 34-10 20-5 25 15h-87z"/></g>\n<path d="M0 282Q150 225 300 270T610 255T900 260V390H0Z" fill="#527e68"/>\n<path d="M0 316Q180 268 360 315T700 300T900 307V390H0Z" fill="#315e4d"/>\n<path d="M0 350Q170 323 340 350T670 340T900 345V390H0Z" fill="#214a3b"/>\n<g fill="#173f35"><path d="M35 325l28-90 28 90zM70 336l34-112 34 112zM790 325l30-95 30 95zM840 337l30-118 30 118z"/></g>\n<g id="crashFlightPath" fill="none" stroke="#ffe0a0" stroke-width="5" stroke-linecap="round" opacity=".75"><path d="M440 315"/></g>\n<g id="crashPlane" transform="translate(440 315) scale(1.75)" filter="url(#rocketGlow)">
+<!-- layered exhaust plume -->
+<g class="md-rocket-exhaust">
+ <path d="M-10 34 C-13 57 -5 76 0 94 C7 72 14 56 10 34Z" fill="#ff542d" opacity=".82"/>
+ <path d="M-6 31 C-8 49 -2 65 0 76 C4 59 9 46 6 31Z" fill="#ffb13b"/>
+ <path d="M-3 31 C-4 43 -1 52 0 59 C3 47 4 39 3 31Z" fill="#fff5c8"/>
+ <path d="M-17 36 C-23 51 -18 66 -11 73 C-13 56 -8 48 -8 36Z" fill="#ff7137" opacity=".55"/>
+ <path d="M17 36 C23 51 18 66 11 73 C13 56 8 48 8 36Z" fill="#ff7137" opacity=".55"/>
+</g>
+<!-- engine bell -->
+<path d="M-13 20 L-10 38 Q0 44 10 38 L13 20Z" fill="#343f50" stroke="#aab9c9" stroke-width="1.8"/>
+<path d="M-9 24 L-7 35 Q0 39 7 35 L9 24Z" fill="#111d2b"/>
+<path d="M-13 20H13" stroke="#e4edf5" stroke-width="2.5"/>
+<!-- stabilizer fins -->
+<path d="M-17 -2 L-31 28 L-13 24 L-8 12Z" fill="#a92f3b" stroke="#f1b6a8" stroke-width="1.5"/>
+<path d="M17 -2 L31 28 L13 24 L8 12Z" fill="#a92f3b" stroke="#f1b6a8" stroke-width="1.5"/>
+<path d="M-25 23L-14 19M25 23L14 19" stroke="#f7d8c8" stroke-width="1.2" opacity=".8"/>
+<!-- main metallic fuselage -->
+<path d="M-17 17 L-19 -24 Q-18 -53 0 -75 Q18 -53 19 -24 L17 17 Q0 27 -17 17Z" fill="url(#crashRocket)" stroke="#dce8f3" stroke-width="1.8"/>
+<path d="M-17 14 L-15 -28 Q-14 -53 0 -72 L0 21Z" fill="#71879f" opacity=".38"/>
+<path d="M1 -70 Q16 -48 16 -23 L14 13 L1 19Z" fill="#fff" opacity=".48"/>
+<!-- nose cap and seams -->
+<path d="M-12 -51 Q0 -77 12 -51 Q7 -57 0 -58 Q-7 -57 -12 -51Z" fill="#d9e3ed" stroke="#fff" stroke-width="1"/>
+<path d="M-18 -23 Q0 -18 18 -23" fill="none" stroke="#71859a" stroke-width="2"/>
+<path d="M-17 8 Q0 13 17 8" fill="none" stroke="#6b7d91" stroke-width="1.5"/>
+<!-- porthole with glass reflections -->
+<circle cx="0" cy="-35" r="10.5" fill="#263e56" stroke="#dce9f4" stroke-width="3"/>
+<circle cx="0" cy="-35" r="7.5" fill="#277ca7" stroke="#8bd8f3" stroke-width="1.4"/>
+<path d="M-5 -39 Q-1 -44 4 -39" fill="none" stroke="#e9fbff" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M-4 -31Q0 -28 4 -31" fill="none" stroke="#174d70" stroke-width="1.4"/>
+<!-- side panels, rivets and insignia -->
+<path d="M-13 -13 L-13 2 M13 -13 L13 2" stroke="#52677d" stroke-width="2"/>
+<path d="M-11 -7H-7M7 -7H11" stroke="#f4f7fa" stroke-width="1.4"/>
+<circle cx="-14" cy="-18" r="1.5" fill="#f8fbff"/><circle cx="14" cy="-18" r="1.5" fill="#f8fbff"/>
+<circle cx="-13" cy="12" r="1.4" fill="#e9f1f8"/><circle cx="13" cy="12" r="1.4" fill="#e9f1f8"/>
+<path d="M-5 -1L0 5L5 -1" fill="none" stroke="#b53a43" stroke-width="2.4"/>
+<path d="M-3 -1H3" stroke="#fff" stroke-width="1.2"/>
+<!-- antenna and rear details -->
+<path d="M0 -75V-81" stroke="#e8edf4" stroke-width="2"/>
+<circle cx="0" cy="-82" r="2" fill="#ffcf78"/>
+<path d="M-8 19H8" stroke="#f3f6fa" stroke-width="1.4"/>
+</g></svg>><div id="crashStatus" class="crash-status">ОЖИДАНИЕ СТАВОК</div></div><div class="crash-live"><div class="crash-live-head"><b>СТАВКИ ЭТОГО РАУНДА</b><div class="crash-live-total"><small>ОБЩИЙ БАНК</small><strong id="crashTotal">0 M</strong></div></div><div id="crashBets"><div class="crash-empty">Пока никто не поставил.</div></div></div></div>';
  $('gameControls').innerHTML='<div class="crash-state-note">Подожди открытия окна ставок…</div>';
  $('gameResult').textContent='Коэффициент начинается с ×1.00 и растёт до завершения раунда.';
  crashState=null;crashOwnStatus=null;crashBetsSignature='';crashHistorySignature='';crashControlsSignature='';if(crashAnimationFrame)cancelAnimationFrame(crashAnimationFrame);crashAnimationFrame=requestAnimationFrame(animateCrash);pollCrash();if(crashPollTimer)clearInterval(crashPollTimer);crashPollTimer=setInterval(pollCrash,1000);
