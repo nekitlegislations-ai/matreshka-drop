@@ -2323,6 +2323,96 @@ input:focus,textarea:focus,select:focus,.auth-input-wrap:focus-within{border-col
 #referrals .md-ref-loading{padding:20px;text-align:center;color:#a99a99;font-size:10px}
 @media(max-width:440px){#referrals .md-ref-tier{grid-template-columns:48px 1fr;gap:9px}#referrals .md-ref-tier-count{width:44px;height:46px}#referrals .md-ref-tier button{grid-column:1/-1;width:100%}#referrals .md-ref-link-row{align-items:stretch;flex-direction:column}#referrals .md-ref-link-row button{width:100%}}
 </style>
+
+<style id="matreshka-game-gold-luxury-v1">
+/* MATRESHKA DROP — visual-only luxury gold pass. Game logic, DOM IDs and controls stay untouched. */
+:root{--md-game-gold:#e8c477;--md-game-gold-hi:#ffe7a8;--md-game-gold-deep:#9b7134;--md-game-ink:#090909;--md-game-panel:#15120d;--md-game-line:#b68b493d}
+#home .feature-card,#games .feature-card,#home .lobby-game,#games .lobby-game{
+ border:1px solid var(--md-game-line)!important;
+ background:radial-gradient(ellipse at 50% 0,#4a371a55 0%,transparent 58%),linear-gradient(145deg,#211b10 0%,#100e0a 58%,#090909 100%)!important;
+ box-shadow:inset 0 1px #fff2,0 12px 30px #0009!important;
+ border-radius:18px!important;transition:border-color .22s,transform .22s,box-shadow .22s!important
+}
+#home .feature-card:hover,#games .feature-card:hover,#home .lobby-game:hover,#games .lobby-game:hover{
+ border-color:#e8c477a8!important;transform:translateY(-3px)!important;
+ box-shadow:inset 0 1px #fff3,0 18px 38px #000b,0 0 24px #d5a94b1c!important
+}
+#home .feature-meta h3,#games .feature-meta h3,#home .lobby-game h3,#games .lobby-game h3{color:#f5e4bd!important;letter-spacing:.5px!important}
+#home .feature-meta p,#games .feature-meta p,#home .lobby-game p,#games .lobby-game p{color:#b9aa8c!important}
+#home .feature-art,#games .feature-art,#home .lobby-game-art,#games .lobby-game-art{
+ border-radius:13px!important;filter:saturate(.82) contrast(1.05)
+}
+#game .game-screen{
+ color:#f8efd9!important;border:1px solid #d6ad5c66!important;border-radius:22px!important;
+ background:radial-gradient(ellipse at 50% 0,#4b371c 0%,#21190e 32%,#0b0a08 78%)!important;
+ box-shadow:inset 0 1px #fff2,0 20px 55px #000b,0 0 32px #c18d3920!important
+}
+#game .game-screen h2,#game .game-screen h3{color:#fff0c8!important}
+#game .game-screen .eyebrow,#game .game-screen .sub{color:#d8b978!important}
+#game .game-screen p{color:#c6b99f!important}
+#game .game-board{
+ border:1px solid #c49a4d55!important;border-radius:18px!important;
+ background:radial-gradient(ellipse at 50% 15%,#3a2a14 0%,#17130c 56%,#090908 100%)!important;
+ box-shadow:inset 0 1px #fff2,inset 0 0 42px #d19b3410,0 12px 28px #0008!important
+}
+#game .game-controls button,#game .table-settings button,#game button.game-action{
+ border:1px solid #c69b505c!important;border-radius:12px!important;
+ background:linear-gradient(180deg,#302516,#171109)!important;color:#f6e5bd!important;
+ box-shadow:inset 0 1px #fff2,0 5px 14px #0006!important;
+ transition:transform .16s,filter .16s,border-color .16s,box-shadow .16s!important
+}
+#game .game-controls button.primary,#game .game-controls .primary,#game button.primary{
+ background:linear-gradient(110deg,#f6df9e 0%,#d1a64e 48%,#91652a 100%)!important;
+ color:#171006!important;border-color:#ffe8ad!important;
+ box-shadow:inset 0 1px #fff8,0 7px 22px #b884303d!important;font-weight:900!important
+}
+#game .game-controls button:not(:disabled):active,#game .table-settings button:not(:disabled):active{transform:translateY(2px) scale(.99)!important}
+#game input,#game select,#game textarea{
+ color:#fff0cb!important;background:#0d0b08!important;border:1px solid #b88d4b77!important;border-radius:10px!important
+}
+#game input:focus,#game select:focus,#game textarea:focus{outline:2px solid #e8c47755!important;border-color:#f0d18a!important}
+#game .crash-scene{
+ border:1px solid #cba45d77!important;border-radius:16px!important;
+ background:radial-gradient(ellipse at 75% 15%,#6b4b1c 0%,transparent 38%),linear-gradient(180deg,#17140d,#0c0b08 72%,#171006)!important;
+ box-shadow:inset 0 0 55px #000b,0 12px 28px #0008!important
+}
+#game .crash-flight-line{stroke:#f2cd78!important;filter:drop-shadow(0 0 9px #e6b95d)!important}
+#game .crash-flight-glow{stroke:#ffdc91!important}
+#game .crash-flight-value{color:#ffe7a8!important;border-color:#d6ad5c66!important;background:#100d08e8!important;text-shadow:0 0 22px #e6b95d66!important}
+#game .crash-history,#game .crash-cashout-panel{
+ background:linear-gradient(100deg,#2b2111,#100e09)!important;border-color:#bd914b66!important
+}
+#game .crash-cashout-panel strong,#game .cashout-mult{color:#ffe5a0!important}
+#game #crashCashout:not(:disabled){
+ background:linear-gradient(110deg,#fff0b5,#d9ad54 55%,#a97931)!important;color:#1b1205!important;
+ border:1px solid #ffebad!important;box-shadow:0 0 24px #d6a64c55!important
+}
+#game .mine-grid .mine-cell,#game .mine-cell{
+ border:1px solid #b58b4c88!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#4a371b,#241a0d 55%,#120e08)!important;
+ box-shadow:inset 0 1px #fff2,0 5px 12px #0007!important
+}
+#game .mine-grid .mine-cell:not(:disabled):hover{border-color:#ffe3a0!important;filter:brightness(1.18)}
+#game .coin-stage,#game .plinko-stage,#game .plinko-board,#game .keno-board{
+ border-color:#c49a4d66!important;background-color:#100d08!important
+}
+#game .drop-coin{filter:drop-shadow(0 0 20px #d8aa4d55)}
+#game .plinko-layout,#game .plinko-board{border-color:#b98e4c66!important}
+#game .plinko-layout canvas,#game #plinkoCanvas{filter:drop-shadow(0 0 10px #d5a54a22)}
+#game .game-result,#game .result-panel{border-color:#d0a65366!important;background:linear-gradient(145deg,#302312,#120e08)!important;color:#ffebbb!important}
+#game .game-balance{color:#cbbd9e!important}
+#game .game-balance b{color:#ffe09a!important}
+#game .crash-status{color:#d4c29c!important}
+@media(max-width:600px){
+ #game .game-screen{padding:14px 11px!important;border-radius:18px!important}
+ #game .game-board{border-radius:14px!important}
+ #game .game-controls button{min-height:48px!important}
+ #home .feature-card,#games .feature-card{border-radius:15px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #home .feature-card,#games .feature-card,#home .lobby-game,#games .lobby-game,#game .game-controls button{transition:none!important}
+}
+</style>
 </body></html>
 <style id="nuts-matreshka-premium-redesign">
 /* NUTS: premium MATRESHKA DROP visual treatment, with a populated idle game board */
