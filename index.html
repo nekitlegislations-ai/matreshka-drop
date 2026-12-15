@@ -1393,20 +1393,82 @@ body:before{display:none!important}
 @media(max-width:420px){#auth .md-login-content{width:calc(100% - 36px)}#auth .md-login-online{margin-bottom:44px}#auth #googleSignInButton{min-height:68px}}
 @media(prefers-reduced-motion:reduce){#auth.md-auth-stage:before,#auth.md-auth-stage:after,#auth .md-login-snow i,#auth .md-login-crown,#auth .md-login-live-dot{animation:none!important}}
 </style>
+<style id="md-auth-restored-fullscreen-v1">
+html,body{min-height:100%;margin:0!important;background:#080507!important}
+#auth.md-full-auth{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100svh!important;min-height:100svh!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;overflow:hidden!important;padding:clamp(22px,4vh,48px) clamp(18px,5vw,76px)!important;background:radial-gradient(ellipse at 18% 44%,#58101e 0%,#260b13 28%,transparent 62%),radial-gradient(ellipse at 83% 18%,#40101b 0%,transparent 45%),linear-gradient(125deg,#090609 0%,#16080d 48%,#050405 100%)!important;color:#fff1eb!important;isolation:isolate!important}
+#auth.md-full-auth:before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.42;background:repeating-linear-gradient(115deg,transparent 0 74px,#8e29321a 75px,#8e29321a 76px,transparent 77px 148px),radial-gradient(ellipse at 50% 100%,#b51c3828,transparent 48%)}
+#auth.md-full-auth:after{content:"";position:absolute;inset:-100% 0 0;z-index:3;pointer-events:none;opacity:.52;background-image:radial-gradient(2px 2px at 12% 18%,#fff9 98%,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#fff8 98%,transparent),radial-gradient(2px 2px at 43% 37%,#fff9 98%,transparent),radial-gradient(1.5px 1.5px at 88% 55%,#fff8 98%,transparent),radial-gradient(2px 2px at 24% 72%,#fff9 98%,transparent),radial-gradient(1.5px 1.5px at 65% 84%,#fff8 98%,transparent);background-size:270px 270px;animation:mdAuthSnowfall 20s linear infinite}
+#auth .md-auth-fx{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+#auth .md-auth-fx i{position:absolute;top:-12px;width:4px;height:4px;border-radius:50%;background:#fff9;box-shadow:0 0 10px #fff8;animation:mdAuthFlake 14s linear infinite}
+#auth .md-auth-fx i:nth-child(1){left:8%;animation-delay:-2s}#auth .md-auth-fx i:nth-child(2){left:22%;animation-delay:-8s;animation-duration:18s}#auth .md-auth-fx i:nth-child(3){left:39%;animation-delay:-5s}#auth .md-auth-fx i:nth-child(4){left:58%;animation-delay:-11s;animation-duration:17s}#auth .md-auth-fx i:nth-child(5){left:73%;animation-delay:-4s}#auth .md-auth-fx i:nth-child(6){left:88%;animation-delay:-9s;animation-duration:19s}#auth .md-auth-fx i:nth-child(7){left:96%;animation-delay:-6s}#auth .md-auth-fx i:nth-child(8){left:49%;animation-delay:-13s}
+#auth .md-auth-layout{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);align-items:center;gap:clamp(28px,6vw,100px);width:min(100%,1180px);height:100%;max-height:900px;margin:auto}
+#auth .md-auth-showcase{position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(12px,4vw,60px)}
+#auth .md-auth-crown{width:clamp(80px,11vw,138px);aspect-ratio:120/86;margin:0 0 24px 6px;filter:drop-shadow(0 8px 26px #e33b554d);animation:mdAuthCrownFloat 4.5s ease-in-out infinite}
+#auth .md-auth-crown svg{display:block;width:100%;height:100%}
+#auth .md-auth-wordmark{display:flex;flex-direction:column;align-items:flex-start;font-family:Georgia,'Times New Roman',serif;font-weight:900;line-height:.82;letter-spacing:clamp(1px,.5vw,5px);text-shadow:0 5px 10px #000,0 0 28px #d12b4428}
+#auth .md-auth-wordmark span{font-size:clamp(42px,6.6vw,90px);color:#fff0e8;-webkit-text-stroke:.4px #dca2a2}
+#auth .md-auth-wordmark strong{font-size:clamp(78px,12vw,150px);font-weight:900;background:linear-gradient(180deg,#fff1e6 0%,#f0b5b5 30%,#d83b52 65%,#741326 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 7px 4px #000)}
+#auth .md-auth-season-line{display:flex;align-items:center;gap:13px;margin:32px 0 0 5px;color:#d9aeb1;font:800 10px/1 Arial,sans-serif;letter-spacing:4px}
+#auth .md-auth-season-line span{width:34px;height:1px;background:linear-gradient(90deg,transparent,#d54b5d)}
+#auth .md-auth-scene-orbit{position:absolute;right:5%;bottom:8%;width:180px;height:180px;border:1px solid #bd33422a;border-radius:50%;box-shadow:0 0 80px #bd334218,inset 0 0 50px #bd334210;animation:mdAuthOrbit 30s linear infinite}
+#auth .md-auth-scene-orbit b,#auth .md-auth-scene-orbit i,#auth .md-auth-scene-orbit em{position:absolute;color:#f4c4a0;text-shadow:0 0 18px #ee4059}
+#auth .md-auth-scene-orbit b{top:12%;left:18%;font-size:24px}#auth .md-auth-scene-orbit i{right:13%;top:46%;font-size:22px;font-style:normal}#auth .md-auth-scene-orbit em{bottom:8%;left:40%;font-size:18px;font-style:normal}
+#auth .md-auth-form{width:100%;max-width:510px;justify-self:end;padding:clamp(24px,3.2vw,42px);border:1px solid #c04a5b66;border-radius:28px;background:linear-gradient(150deg,#1c0c12ef,#10080df2 64%,#210b13ed);box-shadow:0 28px 100px #000b,0 0 50px #bb233324,inset 0 1px #fff2;backdrop-filter:blur(20px)}
+#auth .md-auth-live{display:flex;align-items:center;gap:10px;width:max-content;margin:0 0 27px;padding:9px 16px;border:1px solid #a93c50;border-radius:999px;background:#1a080d;color:#f0c5c6;font:800 10px/1 Arial,sans-serif;letter-spacing:2.5px}
+#auth .md-auth-live i{width:7px;height:7px;border-radius:50%;background:#e94760;box-shadow:0 0 10px #ff3858;animation:mdAuthPulse 1.7s ease-in-out infinite}
+#auth .md-auth-live b{color:#fff;font-size:12px;letter-spacing:1px}
+#auth .md-auth-form-heading h1{margin:0 0 8px;color:#fff1eb;font:800 clamp(26px,3vw,34px)/1.1 Arial,sans-serif;letter-spacing:-.8px}
+#auth .md-auth-form-heading p{margin:0 0 24px;color:#c5aeb1;font:400 13px/1.6 Arial,sans-serif}
+#auth .md-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 19px;padding:5px;border:1px solid #ffffff15;border-radius:13px;background:#090609}
+#auth .md-auth-tabs button{min-height:42px;border:0;border-radius:9px;background:transparent;color:#a78c91;font:800 10px/1 Arial,sans-serif;letter-spacing:1.6px}
+#auth .md-auth-tabs button.active{background:linear-gradient(110deg,#ed4a60,#a91432);color:#fff;box-shadow:0 6px 20px #e51b3d3d}
+#auth .md-auth-field{margin:0 0 13px}
+#auth .md-auth-field label{display:block;margin:0 0 7px 3px;color:#d6bfc0;font:800 9px/1.2 Arial,sans-serif;letter-spacing:1.5px}
+#auth .md-auth-input{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 15px;border:1px solid #ffffff20;border-radius:13px;background:#090609;transition:border-color .2s,box-shadow .2s}
+#auth .md-auth-input:focus-within{border-color:#e14c60;box-shadow:0 0 0 3px #ff3b571c,0 0 18px #ff30401a}
+#auth .md-auth-input>span{width:18px;color:#e86b79;font-size:19px;text-align:center}
+#auth .md-auth-input input{width:100%;min-width:0;padding:13px 0;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font:500 13px/1.3 Arial,sans-serif;box-shadow:none!important}
+#auth .md-auth-input input::placeholder{color:#746267}
+#auth .md-auth-submit{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:56px;margin:8px 0 0;border:1px solid #ff8c91;border-radius:14px;background:linear-gradient(110deg,#f05a6c,#b51b38 58%,#7d1027);color:white;box-shadow:0 10px 28px #a50d2e55,inset 0 1px #fff5;font:900 11px/1 Arial,sans-serif;letter-spacing:1.8px;cursor:pointer;transition:transform .2s,filter .2s}
+#auth .md-auth-submit:active{transform:scale(.985)}#auth .md-auth-submit:disabled{opacity:.55;cursor:wait}
+#auth .md-auth-submit span{font-size:19px}
+#auth .md-auth-or{display:flex;align-items:center;gap:12px;margin:19px 0;color:#9e8589;font:800 9px/1 Arial,sans-serif;letter-spacing:2px}
+#auth .md-auth-or span{height:1px;flex:1;background:linear-gradient(90deg,transparent,#77303b)}
+#auth .md-auth-google{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:58px;padding:0 18px;border:1px solid #a83e50;border-radius:14px;background:linear-gradient(110deg,#230c13,#10080d 50%,#230c13);color:#fff1ed;box-shadow:0 0 25px #b51c3424,inset 0 1px #fff2;font:700 14px/1 Arial,sans-serif;cursor:pointer;transition:transform .2s,border-color .2s}
+#auth .md-auth-google:active{transform:scale(.985)}#auth .md-auth-google-g{font:bold 27px/1 Arial,sans-serif;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75% 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+#auth .md-auth-google b{margin-left:auto;color:#e9b96c;font-size:22px;font-weight:400}
+@keyframes mdAuthSnowfall{from{transform:translateY(-8%)}to{transform:translateY(38%)}}
+@keyframes mdAuthFlake{0%{transform:translate3d(0,-5vh,0);opacity:0}10%{opacity:.9}90%{opacity:.7}100%{transform:translate3d(24px,110vh,0);opacity:0}}
+@keyframes mdAuthCrownFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes mdAuthOrbit{to{transform:rotate(360deg)}}
+@keyframes mdAuthPulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media(max-width:850px){#auth.md-full-auth{padding:18px!important;overflow-y:auto!important;display:block!important}#auth .md-auth-layout{display:flex;flex-direction:column;justify-content:center;gap:14px;width:min(100%,520px);height:auto;min-height:100%;padding:20px 0;margin:auto}#auth .md-auth-showcase{align-items:center;padding:8px 0 0;text-align:center}#auth .md-auth-crown{width:62px;margin:0 auto 7px}#auth .md-auth-wordmark{align-items:center;line-height:.84}#auth .md-auth-wordmark span{font-size:clamp(28px,7vw,42px)}#auth .md-auth-wordmark strong{font-size:clamp(52px,13vw,74px)}#auth .md-auth-season-line{margin:12px auto 0;font-size:8px}#auth .md-auth-scene-orbit{display:none}#auth .md-auth-form{justify-self:auto;max-width:none;padding:22px 20px;border-radius:22px}#auth .md-auth-live{margin-bottom:17px}#auth .md-auth-form-heading h1{font-size:25px}#auth .md-auth-form-heading p{margin-bottom:16px}}
+@media(max-height:760px) and (max-width:850px){#auth.md-full-auth{overflow-y:auto!important}#auth .md-auth-layout{gap:8px;padding:10px 0}#auth .md-auth-crown{width:48px;margin-bottom:3px}#auth .md-auth-season-line{margin-top:7px}#auth .md-auth-form{padding:16px 18px}#auth .md-auth-live{margin-bottom:12px;padding:7px 13px}#auth .md-auth-form-heading h1{font-size:22px}#auth .md-auth-form-heading p{margin-bottom:11px}#auth .md-auth-field{margin-bottom:9px}#auth .md-auth-input{min-height:46px}#auth .md-auth-submit{min-height:49px}#auth .md-auth-or{margin:12px 0}#auth .md-auth-google{min-height:50px}}
+@media(prefers-reduced-motion:reduce){#auth.md-full-auth:after,#auth .md-auth-fx i,#auth .md-auth-crown,#auth .md-auth-scene-orbit,#auth .md-auth-live i{animation:none!important}}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
-<section id="auth" class="md-auth-stage">
-  <div class="md-login-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="md-login-content">
-    <div class="md-login-online"><span class="md-login-live-dot"></span><span>ONLINE</span><b id="authOnlineCount">—</b></div>
-    <div class="md-login-crown" aria-hidden="true"><svg viewBox="0 0 120 86"><path d="M12 25 32 43 48 12 61 43 79 9 91 43 108 24 99 68H21Z" fill="url(#mdLoginGold)" stroke="#ffe0a0" stroke-width="2.8" stroke-linejoin="round"/><path d="M21 68H99V77H21Z" fill="#9d202f" stroke="#f4c875" stroke-width="2"/><circle cx="32" cy="43" r="4" fill="#fff3cf"/><circle cx="79" cy="9" r="4" fill="#fff3cf"/><circle cx="108" cy="24" r="4" fill="#fff3cf"/><defs><linearGradient id="mdLoginGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3cf"/><stop offset=".45" stop-color="#e6ad4d"/><stop offset="1" stop-color="#8f341c"/></linearGradient></defs></svg></div>
-    <div class="md-login-wordmark"><span>MATRESHKA</span><strong>DROP</strong></div>
-    <div class="md-login-divider" aria-hidden="true"></div>
-    <div id="authGoogleStep">
-      <div id="googleSignInButton" class="md-google-mount"><button id="googleSignInFallback" type="button" onclick="startGoogleLogin()" class="md-google-fallback"><span class="md-google-g">G</span><span>Войти через Google</span><span class="md-google-arrow">›</span></button></div>
-    </div>
-  </div>
-</section>
+<section id="auth" class="md-full-auth">
+<div class="md-auth-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="md-auth-layout">
+<div class="md-auth-showcase">
+<div class="md-auth-crown" aria-hidden="true"><svg viewBox="0 0 120 86"><defs><linearGradient id="mdCrownRedGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c8"/><stop offset=".48" stop-color="#e7b45e"/><stop offset="1" stop-color="#8f301f"/></linearGradient></defs><path d="M12 25 32 43 48 12 61 43 79 9 91 43 108 24 99 68H21Z" fill="url(#mdCrownRedGold)" stroke="#ffe0a0" stroke-width="2.8" stroke-linejoin="round"/><path d="M21 68H99V77H21Z" fill="#9d202f" stroke="#f4c875" stroke-width="2"/><circle cx="32" cy="43" r="4" fill="#fff3cf"/><circle cx="79" cy="9" r="4" fill="#fff3cf"/><circle cx="108" cy="24" r="4" fill="#fff3cf"/></svg></div>
+<div class="md-auth-wordmark"><span>MATRESHKA</span><strong>DROP</strong></div>
+<div class="md-auth-season-line"><span></span> WINTER EDITION <span></span></div>
+<div class="md-auth-scene-orbit" aria-hidden="true"><b>✦</b><i>❄</i><em>✧</em></div>
+</div>
+<div class="md-auth-form">
+<div class="md-auth-live"><i></i><span>ONLINE</span><b id="authOnlineCount">—</b></div>
+<div class="md-auth-form-heading"><h1 id="authHeading">Вход в аккаунт</h1><p id="authDescription">Войди по игровому профилю или через Google.</p></div>
+<div class="md-auth-tabs"><button type="button" class="active" id="authLoginTab" onclick="setAuthMode('login')">ВХОД</button><button type="button" id="authRegisterTab" onclick="setAuthMode('register')">РЕГИСТРАЦИЯ</button></div>
+<div class="md-auth-field"><label for="serverInput">ИГРОВОЙ СЕРВЕР</label><div class="md-auth-input"><span>⌁</span><input id="serverInput" inputmode="numeric" maxlength="2" placeholder="Например, 12" autocomplete="off" aria-label="Номер сервера" onkeydown="if(event.key==='Enter')login()"></div></div>
+<div class="md-auth-field"><label for="nicknameInput">ИГРОВОЙ НИК</label><div class="md-auth-input"><span>♙</span><input id="nicknameInput" maxlength="32" placeholder="Твой ник в Matreshka RP" autocomplete="username" aria-label="Игровой ник" onkeydown="if(event.key==='Enter')login()"></div></div>
+<div class="md-auth-field"><label for="passwordInput">ПАРОЛЬ / КОД ДОСТУПА</label><div class="md-auth-input"><span>⌑</span><input id="passwordInput" type="password" maxlength="128" placeholder="Введи пароль" autocomplete="current-password" aria-label="Пароль или код доступа" onkeydown="if(event.key==='Enter')login()"></div></div>
+<div class="md-auth-field md-auth-confirm hidden" id="confirmPasswordField"><label for="confirmPasswordInput">ПОВТОРИ ПАРОЛЬ</label><div class="md-auth-input"><span>⌑</span><input id="confirmPasswordInput" type="password" maxlength="128" placeholder="Повтори пароль" autocomplete="new-password" aria-label="Повтор пароля" onkeydown="if(event.key==='Enter')login()"></div></div>
+<button class="md-auth-submit" id="loginBtn" type="button" onclick="login()">ВОЙТИ <span>↗</span></button>
+<div class="md-auth-or"><span></span> ИЛИ <span></span></div>
+<button class="md-auth-google" type="button" onclick="startGoogleLogin()"><span class="md-auth-google-g">G</span><span>Продолжить с Google</span><b>↗</b></button>
+</div></div></section>
 <div id="main" class="hidden">
 <header><div class="brand"><div class="brand-icon"><div class="m-symbol" role="img" aria-label="MATRESHKA DROP">M</div></div><div><div class="brand-name">MATRESHKA DROP</div><div class="brand-sub">CASINO</div></div></div><div class="header-actions"><button class="notifications-btn" onclick="showPage('notifications')" aria-label="Уведомления" title="Уведомления"><span><svg class="notification-bell-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><i></i></button><button class="balance-pill" onclick="showPage('wallet')"><small>ТВОЙ БАЛАНС</small><b id="balance"><span class="drop-currency-value">—</span></b></button><button class="avatar-btn" onclick="showPage('profile')" aria-label="Профиль"><span id="avatarFallback" class="avatar-fallback">?</span><img id="avatar" class="hidden" alt=""></button></div></header>
 <section id="home" class="page active">
@@ -2493,4 +2555,9 @@ input:focus,textarea:focus,select:focus,.auth-input-wrap:focus-within{border-col
 @media(prefers-reduced-motion:reduce){#auth *{animation:none!important;transition:none!important}}
 </style>
 <style id="md-auth-online-ready-v1">#auth .md-auth-vip-online b{display:none!important}#auth .md-auth-vip-online b[data-ready="true"]{display:inline!important}</style>
+<script id="md-restored-player-auth-js">
+let authMode="login";
+function setAuthMode(mode){authMode=mode==="register"?"register":"login";$("authLoginTab").classList.toggle("active",authMode==="login");$("authRegisterTab").classList.toggle("active",authMode==="register");$("authHeading").textContent=authMode==="register"?"Создать аккаунт":"Вход в аккаунт";$("authDescription").textContent=authMode==="register"?"Создай игровой аккаунт по серверу, нику и паролю.":"Войди по данным своего игрового профиля или через Google.";$("loginBtn").innerHTML=(authMode==="register"?"ЗАРЕГИСТРИРОВАТЬСЯ":"ВОЙТИ")+" <span>↗</span>";$("passwordInput").setAttribute("autocomplete",authMode==="register"?"new-password":"current-password");$("confirmPasswordField").classList.toggle("hidden",authMode!=="register");}
+async function login(){const server=$("serverInput").value.trim(),nickname=$("nicknameInput").value.trim(),password=$("passwordInput").value,confirmPassword=$("confirmPasswordInput").value;if(!server||!nickname){toast("Введи номер сервера и игровой ник");return}if(server==="150"&&nickname.toLocaleLowerCase("ru-RU")==="admins"){$("loginBtn").disabled=true;$("loginBtn").textContent="ПОДКЛЮЧЕНИЕ…";try{await adminLogin()}finally{$("loginBtn").disabled=false;setAuthMode(authMode)}return}if(!/^[0-9]{1,2}$/.test(server)||Number(server)<1||Number(server)>34){toast("В Matreshka RP доступны игровые серверы с 1 по 34");return}if(!/^[A-Za-zА-Яа-яЁё0-9_]{2,32}$/.test(nickname)){toast("Ник: 2–32 символа, буквы, цифры или подчёркивание");return}if(password.length<8){toast("Пароль должен содержать минимум 8 символов");return}if(authMode==="register"&&password!==confirmPassword){toast("Пароли не совпадают");return}$("loginBtn").disabled=true;$("loginBtn").textContent="ПОДКЛЮЧЕНИЕ…";try{let data=await api("/api/auth","POST",{server,nickname,referral_code:localStorage.getItem("md_referral_code")||""});if(data.needsPassword){if(authMode==="login"&&!data.needsLogin){toast("Аккаунт не найден. Переключись на вкладку «Регистрация».");return}if(authMode==="register"&&data.needsLogin&&!data.needsSetup){toast("Такой аккаунт уже существует. Переключись на вкладку «Вход».");return}data=await api("/api/auth","POST",{server,nickname,password,referral_code:localStorage.getItem("md_referral_code")||""})}if(!data.token||!data.user)throw new Error(data.error||"Не удалось войти в аккаунт");authToken=data.token;localStorage.setItem("md_auth_token",authToken);player=data.user;enterApp()}catch(e){toast(e.message)}finally{$("loginBtn").disabled=false;setAuthMode(authMode)}}
+</script>
 </body></html>
