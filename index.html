@@ -1272,23 +1272,58 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 @media(max-height:700px){#auth.md-auth-stage{padding-top:12px!important;padding-bottom:12px!important}#auth .md-auth-center{padding:7px 0}#auth .md-auth-panel-content{padding-top:18px;padding-bottom:15px}#auth .md-auth-monogram{width:48px;height:48px;font-size:27px;margin:12px auto}#auth .md-auth-description{margin:9px auto 17px}#auth .md-auth-panel-foot{margin-top:16px}}
 @media(prefers-reduced-motion:reduce){#auth .md-auth-atmosphere *,#auth .md-auth-panel,#auth .md-auth-monogram{animation:none!important;transition:none!important}}
 </style>
+
+<style id="md-auth-centered-clean-performance">
+/* Centered, clean sign-in screen */
+#auth.md-auth-stage{justify-content:center!important;align-items:center!important;padding:20px!important;background:radial-gradient(ellipse at 50% 42%,#321522 0%,#170d13 43%,#090709 100%)!important}
+#auth.md-auth-stage:before{background:radial-gradient(ellipse at 50% 45%,#6e28351c,transparent 58%)!important}
+#auth .md-auth-topbrand,#auth .md-auth-bottom,#auth .md-auth-caption,
+#auth .md-auth-kicker,#auth .md-auth-panel-foot{display:none!important}
+#auth .md-auth-center{flex:0 1 auto!important;width:100%!important;padding:0!important;justify-content:center!important}
+#auth .md-auth-panel{width:min(100%,440px)!important;border-radius:26px!important;box-shadow:0 24px 70px #0009,0 0 42px #9f35451c!important;animation:mdAuthCardIn .55s ease-out both!important}
+#auth .md-auth-panel:before{display:none!important}
+#auth .md-auth-panel-glow{display:none!important}
+#auth .md-auth-panel-content{padding:clamp(28px,5vw,43px) clamp(22px,6vw,46px) 30px!important;border-radius:25px!important;background:linear-gradient(155deg,#28171d,#130e12 72%)!important;backdrop-filter:none!important}
+#auth .md-auth-monogram{width:72px!important;height:72px!important;margin:0 auto 23px!important;border-radius:23px!important;font-family:Georgia,serif!important;font-size:39px!important;box-shadow:0 8px 26px #c14a4e30,inset 0 1px 1px #fff!important;animation:mdWelcomeFloat 4s ease-in-out infinite!important}
+#auth .md-auth-monogram span{animation:none!important}
+#auth .md-welcome-heading{margin:0 0 27px!important;font-family:'Playfair Display',Georgia,serif!important;font-size:clamp(29px,7vw,39px)!important;font-weight:700!important;letter-spacing:-.7px!important;line-height:1.15!important;color:#fff0e8!important;animation:mdWelcomeText .65s ease-out both!important}
+#auth .md-auth-actions{gap:12px!important}
+#auth .md-auth-choice{min-height:64px!important;padding:11px 16px!important;border-radius:15px!important;gap:13px!important;transition:transform .18s ease,border-color .18s ease,background .18s ease!important;box-shadow:none!important}
+#auth .md-auth-choice:hover{transform:translateY(-2px)!important;box-shadow:none!important}
+#auth .md-auth-choice b{font-family:'Playfair Display',Georgia,serif!important;font-size:17px!important;font-weight:700!important;letter-spacing:.1px!important}
+#auth .md-auth-choice small{display:none!important}
+#auth .md-choice-icon{width:40px!important;height:40px!important;flex-basis:40px!important;border-radius:12px!important}
+#auth .md-auth-choice>i{font-size:27px!important}
+#auth .md-auth-heading-small{font-family:'Playfair Display',Georgia,serif!important}
+#auth .md-auth-description{display:none!important}
+#auth .md-google-mount{margin-top:18px!important}
+#auth .md-auth-secure{margin-top:12px!important}
+#auth .md-auth-atmosphere{perspective:none!important}
+#auth .md-aurora,#auth .md-orb,#auth .md-light-beam{display:none!important}
+#auth .md-starfield{opacity:.22!important;animation:none!important}
+@keyframes mdAuthCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mdWelcomeText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mdWelcomeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(max-width:520px){#auth.md-auth-stage{padding:16px!important}#auth .md-auth-panel-content{padding:28px 20px 24px!important}#auth .md-auth-monogram{width:64px!important;height:64px!important;font-size:35px!important;margin-bottom:19px!important}#auth .md-welcome-heading{font-size:31px!important;margin-bottom:23px!important}#auth .md-auth-choice{min-height:61px!important}}
+@media(prefers-reduced-motion:reduce){#auth .md-auth-panel,#auth .md-welcome-heading,#auth .md-auth-monogram{animation:none!important}}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
 <section id="auth" class="md-auth-stage">
 <div class="md-auth-atmosphere" aria-hidden="true"><div class="md-aurora md-aurora-a"></div><div class="md-aurora md-aurora-b"></div><div class="md-orb md-orb-a"></div><div class="md-orb md-orb-b"></div><div class="md-orb md-orb-c"></div><div class="md-starfield"></div><div class="md-light-beam"></div></div>
-<div class="md-auth-topbrand"><span class="md-auth-brand-mark">M</span><span>MATRESHKA <b>DROP</b></span><i><em></em> ONLINE</i></div>
+
 <div class="md-auth-center">
 <div class="md-auth-panel">
 <div class="md-auth-panel-glow"></div>
 <div class="md-auth-panel-content">
-<div class="md-auth-kicker"><span>✦</span> RED EDITION <span>✦</span></div>
+
 <div class="md-auth-monogram">M<span>✧</span></div>
 <div id="authChoice">
-<h1 class="md-auth-heading">ТВОЯ ИГРА.<br><span>ТВОЙ ВЫБОР.</span></h1>
-<p class="md-auth-description">Добро пожаловать в MATRESHKA DROP. Выбери, что хочешь сделать.</p>
+<h1 class="md-auth-heading md-welcome-heading">Добро пожаловать</h1>
+
 <div class="md-auth-actions">
-<button type="button" class="md-auth-choice md-auth-choice-primary" onclick="chooseAuthMode('login')"><span class="md-choice-icon">↗</span><span><b>Войти</b><small>У меня уже есть аккаунт</small></span><i>›</i></button>
-<button type="button" class="md-auth-choice" onclick="chooseAuthMode('register')"><span class="md-choice-icon">✧</span><span><b>Зарегистрироваться</b><small>Я здесь впервые</small></span><i>›</i></button>
+<button type="button" class="md-auth-choice md-auth-choice-primary" onclick="chooseAuthMode('login')"><span class="md-choice-icon">↗</span><span><b>Войти в аккаунт</b></span><i>›</i></button>
+<button type="button" class="md-auth-choice" onclick="chooseAuthMode('register')"><span class="md-choice-icon">✧</span><span><b>Создать аккаунт</b></span><i>›</i></button>
 </div>
 </div>
 <div id="authGoogleStep" class="hidden">
@@ -1300,11 +1335,11 @@ body:before{background:radial-gradient(ellipse at 50% -18%,#a30e1d24,transparent
 <div class="md-auth-secure"><span>✦</span> Защищённая авторизация Google</div>
 </div>
 </div>
-<div class="md-auth-panel-foot"><span>MATRESHKA DROP</span><i></i><span>ТВОЯ ТЕРРИТОРИЯ ИГРЫ</span></div>
+
 </div>
-<div class="md-auth-caption"><span>✦</span> Погрузись в атмосферу MATRESHKA DROP <span>✦</span></div>
+
 </div>
-<div class="md-auth-bottom"><span>© MATRESHKA DROP 2026</span><span>SECURE GOOGLE AUTHENTICATION</span></div>
+
 </section>
 <div id="main" class="hidden">
 <header><div class="brand"><div class="brand-icon"><div class="m-symbol" role="img" aria-label="MATRESHKA DROP">M</div></div><div><div class="brand-name">MATRESHKA DROP</div><div class="brand-sub">CASINO</div></div></div><div class="header-actions"><button class="notifications-btn" onclick="showPage('notifications')" aria-label="Уведомления" title="Уведомления"><span><svg class="notification-bell-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><i></i></button><button class="balance-pill" onclick="showPage('wallet')"><small>ТВОЙ БАЛАНС</small><b id="balance"><span class="drop-currency-value">—</span></b></button><button class="avatar-btn" onclick="showPage('profile')" aria-label="Профиль"><span id="avatarFallback" class="avatar-fallback">?</span><img id="avatar" class="hidden" alt=""></button></div></header>
