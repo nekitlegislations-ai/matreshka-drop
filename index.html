@@ -2994,4 +2994,15 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 #wallet .wallet-total{flex-wrap:wrap!important;row-gap:7px!important}
 #wallet .wallet-total>strong{margin-top:0!important}
 </style>
+
+<style id="md-header-balance-label-v1">
+/* Restore the label in the top header balance pill beside the profile photo. */
+#main>header .md-header-balance{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-width:94px!important;min-height:44px!important;padding:5px 9px!important}
+#main>header .md-header-balance::before{content:"ТВОЙ БАЛАНС";display:block!important;color:#d9bd9a!important;font-size:8px!important;font-weight:900!important;letter-spacing:1.35px!important;line-height:1!important;text-shadow:0 1px 10px #d6ad7022!important;white-space:nowrap!important}
+#main>header .md-header-balance #balance{display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;line-height:1!important}
+#main>header .md-header-balance .drop-currency-inline{gap:5px!important}
+#main>header .md-header-balance .drop-currency-mark{width:16px!important;height:16px!important;flex-basis:16px!important}
+#main>header .md-header-balance .drop-currency-value{font-size:11px!important;max-width:76px!important}
+@media(max-width:390px){#main>header .md-header-balance{min-width:82px!important;padding:5px 6px!important}#main>header .md-header-balance::before{font-size:7px!important;letter-spacing:1px!important}}
+</style>
 </body></html>
