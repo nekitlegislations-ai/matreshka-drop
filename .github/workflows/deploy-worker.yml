@@ -100,8 +100,8 @@ jobs:
           PROTECTED_RESPONSE=$(curl -fsS \
             -H "Origin: https://nekitlegislations-ai.github.io" \
             -H "Authorization: Bearer $TOKEN" \
-            https://matreshka-drop.nekit-legislations.workers.dev/api/wallet)
-          echo "$PROTECTED_RESPONSE" | jq -e '.balance != null' >/dev/null
+            https://matreshka-drop.nekit-legislations.workers.dev/api/me)
+          echo "$PROTECTED_RESPONSE" | jq -e '.user.balance != null' >/dev/null
           npx wrangler d1 execute matreshka-drop-db --remote --command='DELETE FROM users WHERE id="rp:34:connectionsmoketest";'
       - name: Apply D1 schema
         env:
