@@ -71,7 +71,7 @@ async function crashAutoSettle(env,round,now){
  const crashAt=Number(round.crash_at_ms)||now;
  const effectiveNow=Math.min(now,crashAt);
  const elapsed=Math.max(0,effectiveNow-Number(round.flight_started_at));
- const current=Math.min(1000,Number(round.crash_multiplier)||1000,Math.exp(elapsed/16000));
+ const current=Math.min(309,Number(round.crash_multiplier)||309,Math.exp(elapsed/16000));
  const due=await env.DB.prepare("SELECT id,user_id,stake,auto_cashout FROM crash_bets WHERE round_id=? AND status='active' AND auto_cashout IS NOT NULL AND auto_cashout<=? ").bind(round.round_id,current).all();
  for(const bet of (due.results||[])){
   const target=Number(bet.auto_cashout),payout=Math.floor(Number(bet.stake)*target),at=new Date(now).toISOString();
@@ -179,7 +179,7 @@ if(u.pathname==="/api/crash/cashout"&&req.method==="POST"){
  if(!bet)return json({error:"Ставка не найдена"},404);if(bet.status==="cashed")return json(await crashStateResponse(env,id));
  const round=await currentCrashRound(env),now=Date.now();
  if(round.round_id!==bet.round_id||round.phase!=="running"||now>=Number(round.crash_at_ms)||bet.status!=="active")return json({error:"Раунд уже завершён — ставка проиграла."},409);
- const mult=Math.max(1,Math.floor(Math.min(1000,Math.exp(Math.max(0,now-Number(round.flight_started_at))/16000))*100)/100);if(mult<1.10)return json({error:"Забрать можно начиная с ×1.10"},409);const payout=Math.floor(Number(bet.stake)*mult),iso=new Date(now).toISOString();
+ const mult=Math.max(1,Math.floor(Math.min(309,Math.exp(Math.max(0,now-Number(round.flight_started_at))/16000))*100)/100);if(mult<1.10)return json({error:"Забрать можно начиная с ×1.10"},409);const payout=Math.floor(Number(bet.stake)*mult),iso=new Date(now).toISOString();
  await env.DB.batch([
   env.DB.prepare("UPDATE crash_bets SET status='paying',cashout_multiplier=?,payout=?,settled_at=? WHERE id=? AND user_id=? AND status='active'").bind(mult,payout,now,bid,id),
   env.DB.prepare("UPDATE users SET balance=balance+(SELECT payout FROM crash_bets WHERE id=? AND status='paying'),updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM crash_bets WHERE id=? AND status='paying')").bind(bid,iso,id,bid),
