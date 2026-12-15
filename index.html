@@ -1525,7 +1525,7 @@ header .header-actions{gap:9px!important}header .balance-pill{border-radius:16px
 <div id="googleAuthDiagnostic" role="alert" aria-live="polite" hidden style="max-width:390px;margin:12px auto 0;padding:12px 16px;border:1px solid #d85b68;border-radius:12px;background:#260d13;color:#ffdce0;font:13px/1.5 Arial,sans-serif;text-align:center;overflow-wrap:anywhere"></div>
 </div></div></section>
 <div id="main" class="hidden">
-<header><div class="brand"><div class="brand-icon"><div class="m-symbol" role="img" aria-label="MATRESHKA DROP">M</div></div><div><div class="brand-name">MATRESHKA DROP</div><div class="brand-sub">CASINO</div></div></div><div class="header-actions"><div class="md-online-pill md-online-header"><i></i><b>ONLINE</b><strong id="homeOnlineCount">—</strong></div><button class="balance-pill" onclick="showPage('wallet')"><small>ТВОЙ БАЛАНС</small><b id="balance"><span class="drop-currency-value">—</span></b></button><button class="avatar-btn" onclick="showPage('profile')" aria-label="Профиль"><span id="avatarFallback" class="avatar-fallback">?</span><img id="avatar" class="hidden" alt=""></button></div></header>
+<header class="md-compact-header"><div class="brand md-brand-online"><div class="brand-icon"><div class="m-symbol" role="img" aria-label="MATRESHKA DROP">M</div></div><div class="md-brand-copy"><div class="brand-name">MATRESHKA DROP</div><div class="brand-sub">CASINO</div><div class="md-online-pill md-online-header"><i></i><b>ONLINE</b><strong id="homeOnlineCount">—</strong></div></div></div><div class="header-actions md-header-actions"><button class="balance-pill md-header-balance" onclick="showPage('wallet')" aria-label="Открыть баланс"><span class="md-mini-m" aria-hidden="true">M</span><b id="balance"><span class="drop-currency-value">—</span></b></button><button class="md-topup-short" type="button" onclick="showPage('wallet')" aria-label="Пополнить баланс">＋<span>Пополнить</span></button><button class="avatar-btn" onclick="showPage('profile')" aria-label="Профиль"><span id="avatarFallback" class="avatar-fallback">?</span><img id="avatar" class="hidden" alt=""></button></div></header>
 <section id="home" class="page active">
 <div class="md-red-luxury-hero">
   
@@ -2945,4 +2945,32 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opaci
 #wallet .wallet-total .drop-currency-mark{width:clamp(82px,26vw,132px)!important;height:clamp(82px,26vw,132px)!important;max-width:132px!important;max-height:132px!important;flex-basis:auto!important}
 #wallet .wallet-total .drop-currency-value{font-size:clamp(23px,6vw,32px)!important;color:#f2d39d!important}
 @media(max-width:600px){#home .md-red-luxury-hero{min-height:238px!important;margin:12px 0 22px!important;padding:22px 13px 24px!important}#home .md-red-luxury-title strong{font-size:clamp(34px,8.7vw,48px)!important}#wallet .wallet-total{min-height:220px!important}}
+</style><style id="md-compact-header-wallet-v1">
+#main>header.md-compact-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:8px 0 12px!important;margin-bottom:16px!important;border-bottom:1px solid #d6ad7020!important;min-width:0!important}
+.md-brand-online{flex:0 1 auto!important;min-width:0!important;gap:8px!important}
+.md-brand-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;min-width:0!important}
+.md-brand-copy .brand-name{font-size:clamp(10px,2.7vw,13px)!important;letter-spacing:.5px!important;white-space:nowrap!important}
+.md-brand-copy .brand-sub{display:none!important}
+.md-brand-copy .md-online-header{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;letter-spacing:1px!important}
+.md-brand-copy .md-online-header b{font-size:8px!important;letter-spacing:1px!important;color:#9b8a92!important}
+.md-brand-copy .md-online-header strong{font-size:10px!important;margin-left:0!important;color:#f4dfc7!important}
+.md-brand-copy .md-online-header i{width:5px!important;height:5px!important;flex-basis:5px!important}
+.md-header-actions{gap:5px!important;flex:0 0 auto!important;min-width:0!important}
+#main>header .md-header-balance{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:row!important;gap:6px!important;min-width:0!important;max-width:none!important;min-height:36px!important;padding:5px 8px!important;border-radius:11px!important;background:linear-gradient(145deg,#211019,#0d080c)!important;border:1px solid #d6ad7055!important;overflow:visible!important}
+#main>header .md-header-balance small{display:none!important}
+#main>header .md-header-balance .drop-currency-inline{gap:4px!important;flex-direction:row!important}
+#main>header .md-header-balance .drop-currency-mark{width:18px!important;height:18px!important;flex-basis:18px!important}
+#main>header .md-header-balance .drop-currency-value{font-size:clamp(9px,2.6vw,12px)!important;max-width:76px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.md-mini-m{display:grid!important;place-items:center!important;flex:0 0 21px!important;width:21px!important;height:21px!important;border-radius:6px!important;background:linear-gradient(145deg,#51205f,#1a0b22)!important;border:1px solid #c17bff88!important;color:#d9a2ff!important;font-family:Georgia,serif!important;font-size:13px!important;font-weight:900!important;box-shadow:0 0 10px #a342ff30!important}
+.md-topup-short{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-height:36px!important;padding:0 8px!important;border-radius:10px!important;background:linear-gradient(115deg,#e84661,#a81434)!important;border:1px solid #ffb1b855!important;color:#fff4ed!important;font-size:15px!important;font-weight:900!important;box-shadow:0 4px 13px #d51c4324!important;white-space:nowrap!important}
+.md-topup-short span{font-size:8px!important;letter-spacing:.2px!important}
+@media(max-width:390px){#main>header.md-compact-header{gap:5px!important}.brand-icon{width:36px!important;height:36px!important;border-radius:10px!important}.md-brand-copy .brand-name{font-size:9px!important}.md-topup-short{padding:0 6px!important}.md-topup-short span{font-size:7px!important}.md-header-balance{padding:4px 5px!important}}
+/* Wallet amount uses a compact horizontal identity tile, not a large vertical logo */
+#wallet .wallet-total{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:14px!important;min-height:112px!important;padding:18px!important;border-radius:18px!important;background:linear-gradient(145deg,#211019,#10090e)!important;border:1px solid #d6ad7045!important;overflow:hidden!important}
+#wallet .wallet-total>small{display:none!important}
+#wallet .wallet-total>strong{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:auto!important;margin:0!important;font-size:clamp(20px,5vw,29px)!important;line-height:1.1!important;overflow-wrap:normal!important}
+#wallet .wallet-total .drop-currency-inline{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important}
+#wallet .wallet-total .drop-currency-mark{width:42px!important;height:42px!important;max-width:42px!important;max-height:42px!important;flex:0 0 42px!important;padding:5px!important;border-radius:11px!important;background:linear-gradient(145deg,#51205f,#1a0b22)!important;border:1px solid #c17bff88!important;box-shadow:0 0 13px #a342ff25!important}
+#wallet .wallet-total .drop-currency-value{font-size:clamp(20px,5vw,29px)!important;color:#f2d39d!important;white-space:nowrap!important}
+@media(max-width:600px){#wallet .wallet-total{min-height:100px!important;padding:15px 12px!important}#wallet .wallet-total .drop-currency-inline{gap:10px!important}#wallet .wallet-total .drop-currency-mark{width:38px!important;height:38px!important;flex-basis:38px!important}}
 </style></body></html>
