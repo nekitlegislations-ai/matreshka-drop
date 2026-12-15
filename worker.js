@@ -108,7 +108,7 @@ async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS
  let user=await env.DB.prepare("SELECT id,password_hash FROM users WHERE id=?").bind(id).first();
  if(user?.password_hash&&!password)return json({needsPassword:true,needsSetup:false,needsLogin:true});
  if(!user&&!password)return json({needsPassword:true,needsSetup:false});
- if(user&&!user.password_hash)return json({needsPassword:true,needsAdminPassword:true});
+ if(user&&!user.password_hash)return json({needsPassword:true,needsSetup:true,needsLogin:false});
  if(!password||password.length<8||password.length>128)return json({error:"Пароль должен содержать от 8 до 128 символов"},400);
  if(!user){
   await env.DB.prepare("INSERT OR IGNORE INTO users(id,username,first_name,balance,created_at,updated_at,server_number,nickname,password_hash) VALUES(?,?,?,0,?,?,?,?,?)").bind(id,nickname,nickname,now,now,server,nickname,await makePasswordRecord(password)).run();
@@ -118,7 +118,10 @@ async function handle(req,env){const u=new URL(req.url);if(req.method==="OPTIONS
   await env.DB.prepare("UPDATE users SET balance=CASE WHEN balance=0 THEN 1000 ELSE balance END,welcome_credit_granted=1 WHERE id=? AND welcome_credit_granted=0").bind(id).run();
   const referralCode=String(b.referral_code||"").trim().toUpperCase();if(referralCode&&/^[A-Z0-9]{6,12}$/.test(referralCode)){await env.DB.prepare("INSERT OR IGNORE INTO referral_links(inviter_id,invitee_id,code,created_at) SELECT user_id,?,?,? FROM referral_profiles WHERE code=? AND user_id<>?").bind(id,referralCode,now,referralCode,id).run();}
  }else if(!user.password_hash){
-  return json({error:"Для старого аккаунта администратор должен установить пароль. Обратись к администрации."},403);
+  const record=await makePasswordRecord(password);
+  await env.DB.prepare("UPDATE users SET password_hash=?,auth_version=COALESCE(auth_version,1),updated_at=? WHERE id=? AND password_hash IS NULL").bind(record,now,id).run();
+  user=await env.DB.prepare("SELECT id,password_hash FROM users WHERE id=?").bind(id).first();
+  if(!user?.password_hash||!await verifyPassword(password,user.password_hash))return json({error:"Не удалось установить пароль аккаунта. Возможно, пароль уже задан — войди с ним."},409);
  }else{
   if(!await verifyPassword(password,user.password_hash))return json({error:"Неверный пароль"},401);
  }
