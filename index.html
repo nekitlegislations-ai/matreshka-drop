@@ -2560,4 +2560,45 @@ let authMode="login";
 function setAuthMode(mode){authMode=mode==="register"?"register":"login";$("authLoginTab").classList.toggle("active",authMode==="login");$("authRegisterTab").classList.toggle("active",authMode==="register");$("authHeading").textContent=authMode==="register"?"Создать аккаунт":"Вход в аккаунт";$("authDescription").textContent=authMode==="register"?"Создай игровой аккаунт по серверу, нику и паролю.":"Войди по данным своего игрового профиля или через Google.";$("loginBtn").innerHTML=(authMode==="register"?"ЗАРЕГИСТРИРОВАТЬСЯ":"ВОЙТИ")+" <span>↗</span>";$("passwordInput").setAttribute("autocomplete",authMode==="register"?"new-password":"current-password");$("confirmPasswordField").classList.toggle("hidden",authMode!=="register");}
 async function login(){const server=$("serverInput").value.trim(),nickname=$("nicknameInput").value.trim(),password=$("passwordInput").value,confirmPassword=$("confirmPasswordInput").value;if(!server||!nickname){toast("Введи номер сервера и игровой ник");return}if(server==="150"&&nickname.toLocaleLowerCase("ru-RU")==="admins"){$("loginBtn").disabled=true;$("loginBtn").textContent="ПОДКЛЮЧЕНИЕ…";try{await adminLogin()}finally{$("loginBtn").disabled=false;setAuthMode(authMode)}return}if(!/^[0-9]{1,2}$/.test(server)||Number(server)<1||Number(server)>34){toast("В Matreshka RP доступны игровые серверы с 1 по 34");return}if(!/^[A-Za-zА-Яа-яЁё0-9_]{2,32}$/.test(nickname)){toast("Ник: 2–32 символа, буквы, цифры или подчёркивание");return}if(password.length<8){toast("Пароль должен содержать минимум 8 символов");return}if(authMode==="register"&&password!==confirmPassword){toast("Пароли не совпадают");return}$("loginBtn").disabled=true;$("loginBtn").textContent="ПОДКЛЮЧЕНИЕ…";try{let data=await api("/api/auth","POST",{server,nickname,referral_code:localStorage.getItem("md_referral_code")||""});if(data.needsPassword){if(authMode==="login"&&!data.needsLogin){toast("Аккаунт не найден. Переключись на вкладку «Регистрация».");return}if(authMode==="register"&&data.needsLogin&&!data.needsSetup){toast("Такой аккаунт уже существует. Переключись на вкладку «Вход».");return}data=await api("/api/auth","POST",{server,nickname,password,referral_code:localStorage.getItem("md_referral_code")||""})}if(!data.token||!data.user)throw new Error(data.error||"Не удалось войти в аккаунт");authToken=data.token;localStorage.setItem("md_auth_token",authToken);player=data.user;enterApp()}catch(e){toast(e.message)}finally{$("loginBtn").disabled=false;setAuthMode(authMode)}}
 </script>
+<style id="md-auth-overlay-and-mobile-fix-v1">
+/* The auth screen must obey the hidden state; the ID selector otherwise beats .hidden. */
+#auth.md-full-auth.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#nav.bottom-nav.hidden{display:none!important}
+body:has(#auth.md-full-auth:not(.hidden)) #main,
+body:has(#auth.md-full-auth:not(.hidden)) #nav{display:none!important}
+#auth.md-full-auth:not(.hidden){z-index:2147483000!important}
+@media(max-width:850px){
+ #auth.md-full-auth:not(.hidden){display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;padding:calc(12px + env(safe-area-inset-top)) 15px calc(20px + env(safe-area-inset-bottom))!important}
+ #auth .md-auth-layout{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;gap:10px!important;width:min(100%,520px)!important;height:auto!important;min-height:100%!important;max-height:none!important;margin:0 auto!important;padding:0!important}
+ #auth .md-auth-showcase{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;padding:0!important}
+ #auth .md-auth-crown{width:48px!important;height:35px!important;margin:0 auto 4px!important}
+ #auth .md-auth-wordmark{align-items:center!important;line-height:.82!important}
+ #auth .md-auth-wordmark span{font-size:clamp(27px,7vw,37px)!important}
+ #auth .md-auth-wordmark strong{font-size:clamp(49px,12vw,65px)!important}
+ #auth .md-auth-season-line{margin:7px auto 0!important;font-size:7px!important;letter-spacing:3px!important}
+ #auth .md-auth-scene-orbit{display:none!important}
+ #auth .md-auth-form{flex:0 0 auto!important;width:100%!important;max-width:none!important;margin:0 auto!important;padding:16px 15px!important;border-radius:19px!important}
+ #auth .md-auth-live{margin:0 0 12px!important;padding:7px 12px!important;font-size:9px!important}
+ #auth .md-auth-form-heading h1{font-size:22px!important}
+ #auth .md-auth-form-heading p{margin:0 0 12px!important;font-size:11px!important;line-height:1.4!important}
+ #auth .md-auth-tabs{margin-bottom:12px!important;padding:4px!important}
+ #auth .md-auth-tabs button{min-height:36px!important;font-size:9px!important}
+ #auth .md-auth-field{margin:0 0 8px!important}
+ #auth .md-auth-field label{margin-bottom:5px!important;font-size:8px!important}
+ #auth .md-auth-input{min-height:43px!important;border-radius:11px!important}
+ #auth .md-auth-input input{padding:10px 0!important;font-size:12px!important}
+ #auth .md-auth-submit{min-height:47px!important;margin-top:5px!important}
+ #auth .md-auth-or{margin:10px 0!important}
+ #auth .md-auth-google{min-height:48px!important;font-size:13px!important}
+}
+@media(max-width:380px){
+ #auth.md-full-auth:not(.hidden){padding-left:11px!important;padding-right:11px!important}
+ #auth .md-auth-form{padding:13px 12px!important}
+ #auth .md-auth-layout{gap:7px!important}
+ #auth .md-auth-wordmark span{font-size:26px!important}
+ #auth .md-auth-wordmark strong{font-size:48px!important}
+ #auth .md-auth-field{margin-bottom:6px!important}
+ #auth .md-auth-input{min-height:40px!important}
+}
+</style>
 </body></html>
