@@ -1446,6 +1446,29 @@ html,body{min-height:100%;margin:0!important;background:#080507!important}
 @media(max-height:760px) and (max-width:850px){#auth.md-full-auth{overflow-y:auto!important}#auth .md-auth-layout{gap:8px;padding:10px 0}#auth .md-auth-crown{width:48px;margin-bottom:3px}#auth .md-auth-season-line{margin-top:7px}#auth .md-auth-form{padding:16px 18px}#auth .md-auth-live{margin-bottom:12px;padding:7px 13px}#auth .md-auth-form-heading h1{font-size:22px}#auth .md-auth-form-heading p{margin-bottom:11px}#auth .md-auth-field{margin-bottom:9px}#auth .md-auth-input{min-height:46px}#auth .md-auth-submit{min-height:49px}#auth .md-auth-or{margin:12px 0}#auth .md-auth-google{min-height:50px}}
 @media(prefers-reduced-motion:reduce){#auth.md-full-auth:after,#auth .md-auth-fx i,#auth .md-auth-crown,#auth .md-auth-scene-orbit,#auth .md-auth-live i{animation:none!important}}
 </style>
+<style id="md-auth-clean-premium-v2">
+/* Clean premium auth polish */
+#auth .md-auth-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:0!important;margin:0 0 22px!important;border:0!important;border-radius:0!important;background:transparent!important}
+#auth .md-auth-tabs button{min-height:48px!important;border:1px solid #d6a64c55!important;border-radius:13px!important;background:linear-gradient(180deg,#17110b,#0b0806)!important;color:#c9b99b!important;font:800 11px/1 Arial,sans-serif!important;letter-spacing:1.6px!important;box-shadow:inset 0 1px #fff1!important;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s!important}
+#auth .md-auth-tabs button.active{border-color:#f0c66f!important;background:linear-gradient(135deg,#f3d58c,#b87b2c)!important;color:#211506!important;box-shadow:0 6px 20px #d39a3c35,inset 0 1px #fff9!important}
+#auth .md-auth-tabs button:active{transform:scale(.98)}
+#auth .md-auth-field label{color:#e5c987!important;letter-spacing:1.7px!important}
+#auth .md-auth-input{border-color:#9c713e66!important;background:linear-gradient(135deg,#100c09,#090706)!important;box-shadow:inset 0 1px #fff1,0 5px 16px #0005!important}
+#auth .md-auth-input:focus-within{border-color:#e8bd68!important;box-shadow:0 0 0 3px #d9a64a1c,0 0 22px #d9a64a22!important}
+#auth .md-auth-submit{border:1px solid #ffe4a0!important;background:linear-gradient(110deg,#f4d58c,#c28a39 55%,#8d5a20)!important;color:#241708!important;box-shadow:0 9px 26px #b27b2f44,inset 0 1px #fff9!important;font-weight:900!important}
+#auth .md-auth-submit span{color:#2b1a08!important}
+#auth .md-auth-or{display:none!important}
+#auth #googleSignInButton{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:60px!important;margin:18px auto 0!important;padding:5px!important;border:1px solid #d7ad61!important;border-radius:15px!important;background:linear-gradient(135deg,#21180d,#0d0a07 55%,#21180d)!important;box-shadow:inset 0 1px #fff2,0 8px 24px #0007,0 0 20px #d6a64b18!important;overflow:hidden!important}
+#auth #googleSignInButton iframe{display:none!important}
+#auth #googleSignInFallback{display:flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;gap:13px!important;width:100%!important;min-height:48px!important;padding:0 16px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#fff0d0!important;font:700 14px/1 Arial,sans-serif!important;letter-spacing:.1px!important;cursor:pointer!important}
+#auth #googleSignInFallback .md-auth-google-g{font-size:27px!important}
+#auth #googleSignInFallback b{margin-left:auto!important;color:#e8c477!important;font-size:21px!important}
+#auth .md-auth-wordmark{align-items:center!important;filter:none!important;text-shadow:none!important}
+#auth .md-auth-wordmark span{font-family:Arial,Helvetica,sans-serif!important;font-weight:900!important;letter-spacing:2px!important;color:#fff4dc!important;-webkit-text-stroke:0!important;text-shadow:0 0 2px #fff,0 0 12px #f4d58c88,0 0 28px #d99b3f66!important}
+#auth .md-auth-wordmark strong{font-family:Arial,Helvetica,sans-serif!important;font-weight:1000!important;letter-spacing:3px!important;background:linear-gradient(180deg,#fff8df 0%,#f4d58c 42%,#c58a38 100%)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 5px #f1c66c88) drop-shadow(0 0 18px #d69a3c55)!important}
+@media(max-width:850px){#auth .md-auth-form{padding:22px 20px!important}#auth .md-auth-form-heading p{margin-bottom:18px!important}#auth .md-auth-field{margin-bottom:11px!important}}
+@media(max-width:390px){#auth .md-auth-tabs button{min-height:44px!important;font-size:10px!important}#auth #googleSignInButton{min-height:54px!important}}
+</style>
 </head>
 <body translate="no" class="notranslate"><div id="app">
 <section id="auth" class="md-full-auth">
@@ -1461,10 +1484,10 @@ html,body{min-height:100%;margin:0!important;background:#080507!important}
 <div class="md-auth-tabs"><button type="button" class="active" id="authLoginTab" onclick="setAuthMode('login')">ВХОД</button><button type="button" id="authRegisterTab" onclick="setAuthMode('register')">РЕГИСТРАЦИЯ</button></div>
 <div class="md-auth-field"><label for="serverInput">ИГРОВОЙ СЕРВЕР</label><div class="md-auth-input"><span>⌁</span><input id="serverInput" inputmode="numeric" maxlength="2" placeholder="Например, 12" autocomplete="off" aria-label="Номер сервера" onkeydown="if(event.key==='Enter')login()"></div></div>
 <div class="md-auth-field"><label for="nicknameInput">ИГРОВОЙ НИК</label><div class="md-auth-input"><span>♙</span><input id="nicknameInput" maxlength="32" placeholder="Твой ник в Matreshka RP" autocomplete="username" aria-label="Игровой ник" onkeydown="if(event.key==='Enter')login()"></div></div>
-<div class="md-auth-field"><label for="passwordInput">ПАРОЛЬ / КОД ДОСТУПА</label><div class="md-auth-input"><span>⌑</span><input id="passwordInput" type="password" maxlength="128" placeholder="Введи пароль" autocomplete="current-password" aria-label="Пароль или код доступа" onkeydown="if(event.key==='Enter')login()"></div></div>
+<div class="md-auth-field"><label for="passwordInput">ПАРОЛЬ</label><div class="md-auth-input"><span>⌑</span><input id="passwordInput" type="password" maxlength="128" placeholder="Введи пароль" autocomplete="current-password" aria-label="Пароль" onkeydown="if(event.key==='Enter')login()"></div></div>
 <div class="md-auth-field md-auth-confirm hidden" id="confirmPasswordField"><label for="confirmPasswordInput">ПОВТОРИ ПАРОЛЬ</label><div class="md-auth-input"><span>⌑</span><input id="confirmPasswordInput" type="password" maxlength="128" placeholder="Повтори пароль" autocomplete="new-password" aria-label="Повтор пароля" onkeydown="if(event.key==='Enter')login()"></div></div>
 <button class="md-auth-submit" id="loginBtn" type="button" onclick="login()">ВОЙТИ <span>↗</span></button>
-<div class="md-auth-or"><span></span> ИЛИ <span></span></div>
+
 <div id="googleSignInButton" class="md-auth-google-mount"><button id="googleSignInFallback" class="md-auth-google" type="button" onclick="startGoogleLogin()"><span class="md-auth-google-g">G</span><span>Продолжить с Google</span><b>↗</b></button></div>
 </div></div></section>
 <div id="main" class="hidden">
