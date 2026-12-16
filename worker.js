@@ -308,7 +308,7 @@ if(u.pathname==="/api/casino/step"&&req.method==="POST"){
   if(picked.includes(cell))return json({error:"Эта ячейка уже открыта"},409);
   nextPicked=[...picked,cell];mines=JSON.parse(row.mine_layout||"[]");won=!mines.includes(cell);
  }else if(row.game==="nuts"){if(!Number.isInteger(cell)||cell<0||cell>4)return json({error:"Выбери одну из пяти клеток"},400);mines=JSON.parse(row.mine_layout||"[]");won=cell===mines[Number(row.step)||0];nextPicked=[...picked,cell];
- }else if(row.game==="keno"){if(Number(row.step)!==0)return json({error:"Розыгрыш KENO уже проведён"},409);const picks=Array.isArray(picked)?picked:[];mines=JSON.parse(row.mine_layout||"[]");const hits=picks.filter(n=>mines.includes(n)).length;const multipliers=[0,0,0.5,1.5,4,10,25,100,500];const factor=multipliers[hits]||0;won=factor>0;nextPayout=Math.floor(Number(row.stake)*factor);nextPicked={picks,hits,draw:mines};
+ }else if(row.game==="keno"){if(Number(row.step)!==0)return json({error:"Розыгрыш KENO уже проведён"},409);const picks=Array.isArray(picked)?picked:[];mines=JSON.parse(row.mine_layout||"[]");const hits=picks.filter(n=>mines.includes(n)).length;const multipliers=[0,0,0.5,1.5,4,10,25,100,500];const choose=(n,k)=>{if(k<0||k>n)return 0;let v=1;for(let j=1;j<=k;j++)v=v*(n-j+1)/j;return v};let expected=0;for(let h=0;h<=picks.length;h++)expected+=choose(10,h)*choose(30,picks.length-h)/choose(40,picks.length)*(multipliers[h]||0);const factor=(multipliers[hits]||0)*0.95/expected;won=factor>0;nextPayout=Math.floor(Number(row.stake)*factor);nextPicked={picks,hits,draw:mines};
  }else{
   const rng=crypto.getRandomValues(new Uint32Array(1))[0];
   won=row.game==="higher"?rng<2147483648:row.game==="plinko"?rng<2576980378:rng<2791728742;
@@ -319,7 +319,7 @@ if(u.pathname==="/api/casino/step"&&req.method==="POST"){
    let safeProbability=1;
    for(let i=0;i<nextPicked.length;i++)safeProbability*=((25-mines.length-i)/(25-i));
    nextPayout=Math.floor(Number(row.stake)*0.95/safeProbability);
-  }else nextPayout=Math.floor(Number(row.current_payout)*(row.game==="higher"?1.90:row.game==="plinko"?1.58:row.game==="nuts"?1.60:1.45));
+  }else nextPayout=Math.floor(Number(row.current_payout)*(row.game==="higher"?1.90:row.game==="plinko"?1.58:row.game==="nuts"?4.75:1.45));
  }
  const expected=Number(row.step)||0;
  const result=await env.DB.prepare("UPDATE casino_rounds SET current_payout=?,step=step+1,status=CASE WHEN ?=1 THEN 'active' ELSE 'lost' END,picked_cells=? WHERE id=? AND user_id=? AND status='active' AND step=?").bind(nextPayout,won?1:0,JSON.stringify(nextPicked),sid,id,expected).run();
@@ -345,7 +345,7 @@ if(u.pathname==="/api/casino/plinko/drop"&&req.method==="POST"){
  for(let n=0;n<count;n++){
   const bytes=crypto.getRandomValues(new Uint8Array(8));let slot=0;
   for(const byte of bytes)slot+=byte&1;
-  const unit=baseStake+(n<remainder?1:0),multiplier=table[slot],amount=Math.floor(unit*multiplier);
+  const unit=baseStake+(n<remainder?1:0),multiplier=table[slot],riskRtp=risk==="low"?0.98984375:0.9453125,amount=Math.floor(unit*multiplier*0.95/riskRtp);
   payout+=amount;results.push({slot,multiplier,stake:unit,amount});
  }
  const now=new Date().toISOString(),status=payout>0?"active":"lost";
