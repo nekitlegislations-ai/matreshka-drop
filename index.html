@@ -1606,17 +1606,17 @@ async function cashoutCrash(){if(crashBusy||!crashState?.ownBet)return;crashBusy
 function animateCrash(){
  if(currentGame!=='crash'||!$('game')?.classList.contains('active')||!crashState?.round){crashAnimationFrame=0;return;}
  const r=crashState.round,now=Date.now()+crashOffset,value=$('crashValue'),count=$('crashCountdown'),plane=$('crashPlane'),path=$('crashFlightPath'),svg=$('crashFlight')?.querySelector('svg');
- const flight=(elapsed)=>{const t=Math.max(0,elapsed)/16000,m=Math.min(309,Math.exp(t)),altitude=220*t*t;return {m,altitude,y:365-altitude};};
+ const flight=(elapsed)=>{const t=Math.max(0,elapsed)/16000,m=Math.min(309,Math.exp(t)),altitude=220*t*t,drift=Math.min(1,t/0.8),x=450+22*Math.sin(t*.92)*drift+8*Math.sin(t*2.15)*Math.min(1,t/1.5),bank=Math.sin(t*1.08)*6+Math.sin(t*2.35)*2;return {m,altitude,y:365-altitude,x,bank};};
  const camera=altitude=>Math.max(0,altitude-165);
- const setLaunchPad=()=>{svg?.setAttribute('viewBox','0 0 900 520');plane?.setAttribute('transform','translate(450 365) scale(1.3)');if(path)path.setAttribute('d','M450 365');};
- const renderFlight=(elapsed)=>{const pos=flight(elapsed),cam=camera(pos.altitude);svg?.setAttribute('viewBox','0 '+(-cam).toFixed(2)+' 900 520');plane?.setAttribute('transform','translate(450 '+pos.y.toFixed(2)+') scale(1.3)');return {pos,cam};};
+ const setLaunchPad=()=>{svg?.setAttribute('viewBox','0 0 900 520');plane?.setAttribute('transform','translate(450 365) rotate(-3) scale(1.3)');if(path)path.setAttribute('d','M450 365');};
+ const renderFlight=(elapsed)=>{const pos=flight(elapsed),cam=camera(pos.altitude);svg?.setAttribute('viewBox','0 '+(-cam).toFixed(2)+' 900 520');plane?.setAttribute('transform','translate('+pos.x.toFixed(2)+' '+pos.y.toFixed(2)+') rotate('+pos.bank.toFixed(2)+') scale(1.3)');return {pos,cam};};
  if(r.phase==='betting'){
   const left=Math.max(0,10000-(now-Number(r.betting_started_at)));count.textContent='ДО ВЗЛЁТА · '+(left/1000).toFixed(1)+' С';value.textContent='×1.00';setLaunchPad();crashLastPathAt=0;
  }else if(r.phase==='running'){
   const elapsed=Math.max(0,now-Number(r.flight_started_at)),pos=flight(elapsed);count.textContent='НАБОР ВЫСОТЫ';value.textContent='×'+pos.m.toFixed(2);
   if(crashState.ownBet?.status==='active'){const bet=crashState.ownBet,btn=$('gameControls').querySelector('.crash-cashout');if(btn){btn.disabled=pos.m<1.10;btn.textContent=(pos.m<1.10?'ДОСТУПНО ОТ ×1.10 · ТЕКУЩИЙ ':'ЗАБРАТЬ · ×')+pos.m.toFixed(2)+' · '+fmt(Math.floor(Number(bet.stake)*pos.m))+' M'}}
   renderFlight(elapsed);
-  if(now-crashLastPathAt>24){crashLastPathAt=now;let pts=[];for(let i=0;i<=96;i++){const q=flight(elapsed*i/96);pts.push((i?'L':'M')+'450 '+q.y.toFixed(2));}if(path)path.setAttribute('d',pts.join(' '));}
+  if(now-crashLastPathAt>24){crashLastPathAt=now;let pts=[];for(let i=0;i<=96;i++){const q=flight(elapsed*i/96);pts.push((i?'L':'M')+q.x.toFixed(2)+' '+q.y.toFixed(2));}if(path)path.setAttribute('d',pts.join(' '));}
  }else{
   const left=Math.max(0,10000-(now-Number(r.finished_at||now)));count.textContent='СЛЕДУЮЩИЙ ВЗЛЁТ · '+(left/1000).toFixed(1)+' С';value.textContent='×'+Math.max(1,Number(r.crash_multiplier)||1).toFixed(2);setLaunchPad();crashLastPathAt=0;
  }
