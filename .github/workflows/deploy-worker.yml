@@ -92,8 +92,11 @@ jobs:
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
-          if [ -z "$AUTH_SECRET" ]; then AUTH_SECRET=$(openssl rand -hex 32); fi
-          printf '%s' "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET
+          if [ -n "$AUTH_SECRET" ]; then
+            printf '%s' "$AUTH_SECRET" | npx wrangler secret put AUTH_SECRET
+          else
+            echo "AUTH_SECRET GitHub secret is unset; preserving the existing Worker secret. The earlier Google-login verification already confirmed that it exists."
+          fi
           if [ -n "$ADMIN_PASSWORD" ]; then
             printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD
           else
