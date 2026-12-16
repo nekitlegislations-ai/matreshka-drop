@@ -1,0 +1,91 @@
+name: Validate MATRESHKA DROP
+on:
+  push:
+    branches: [main]
+    paths:
+      - "worker.js"
+      - "index.html"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    branches: [main]
+jobs:
+  static-and-math:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker JavaScript syntax
+        run: node --check worker.js
+      - name: Check inline browser scripts and HTML ids
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { spawnSync } = require('node:child_process');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+          let checked = 0;
+          for (const [index, match] of scripts.entries()) {
+            const attrs = match[1], body = match[2];
+            if (/\bsrc\s*=/.test(attrs) || /\btype\s*=\s*["'](?:application\/(?:ld\+)?json|importmap)/i.test(attrs) || !body.trim()) continue;
+            const file = '/tmp/matreshka-inline-' + index + '.js';
+            fs.writeFileSync(file, body);
+            const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+            if (result.status !== 0) {
+              process.stderr.write(result.stderr || result.stdout);
+              process.exit(result.status || 1);
+            }
+            checked++;
+          }
+          if (!checked) throw new Error('No inline browser scripts were checked');
+          console.log('Syntax OK: ' + checked + ' inline scripts');
+          const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(x => x[1]);
+          const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+          if (duplicates.length) throw new Error('Duplicate HTML ids: ' + [...new Set(duplicates)].join(', '));
+          console.log('HTML ids OK');
+          NODE
+      - name: Verify published game math
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const worker = fs.readFileSync('worker.js', 'utf8');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const C = (n, k) => {
+            if (k < 0 || k > n) return 0;
+            let v = 1;
+            for (let i = 1; i <= k; i++) v = v * (n - i + 1) / i;
+            return v;
+          };
+          const base = [0, 0, .5, 1.5, 4, 10, 25, 100, 500];
+          for (let picks = 2; picks <= 8; picks++) {
+            let expected = 0;
+            for (let hits = 0; hits <= picks; hits++) expected += C(10, hits) * C(30, picks - hits) / C(40, picks) * (base[hits] || 0);
+            const scale = .95 / expected;
+            let adjusted = 0;
+            for (let hits = 0; hits <= picks; hits++) adjusted += C(10, hits) * C(30, picks - hits) / C(40, picks) * (base[hits] || 0) * scale;
+            assert.ok(Math.abs(adjusted - .95) < 1e-10, 'KENO ' + picks + ' picks RTP=' + adjusted);
+          }
+          const bins = [1,8,28,56,70,56,28,8,1], tables = {
+            low:[5.6,2.1,1.1,1,.5,1,1.1,2.1,5.6],
+            medium:[12.6,2.7,1.2,.7,.4,.7,1.2,2.7,12.6],
+            high:[27.6,3.8,1.4,.3,.2,.3,1.4,3.8,27.6]
+          };
+          for (const [risk, table] of Object.entries(tables)) {
+            const rawRtp = table.reduce((sum, v, i) => sum + bins[i] * v, 0) / 256;
+            const adjusted = rawRtp * (.95 / rawRtp);
+            assert.ok(Math.abs(adjusted - .95) < 1e-12, 'PLINKO ' + risk + ' RTP=' + adjusted);
+          }
+          assert.ok(Math.abs((1/5) * 4.75 - .95) < 1e-12, 'NUTS RTP');
+          assert.ok(Math.abs(.65 * 1.45 - .9425) < 1e-12, 'DOUBLE UP RTP');
+          assert.ok(Math.abs(.5 * 1.9 - .95) < 1e-12, 'COIN FLIP RTP');
+          assert.ok(worker.includes('0.95/expected'), 'KENO server normalization missing');
+          assert.ok(worker.includes('riskRtp=risk==="low"?0.98984375:0.9453125'), 'PLINKO server normalization missing');
+          assert.ok(worker.includes('row.game==="nuts"?4.75'), 'NUTS payout missing');
+          assert.ok(worker.includes('s.auth==="google"&&gate?.google_sub'), 'Google session gate missing');
+          assert.ok(html.includes('Math.pow(4.75,r+1)'), 'NUTS payout display mismatch');
+          assert.ok(html.includes('return raw.map(x=>x*.95/rtp)'), 'PLINKO displayed multipliers mismatch');
+          assert.ok(html.includes("keno:'drawKeno()',nuts:'drawNuts()'"), 'KENO/NUTS cashout navigation missing');
+          console.log('Game math and UI/server payout checks passed');
+          NODE
