@@ -144,15 +144,17 @@ if(u.pathname==="/api/referrals/claim"&&req.method==="POST"){
  const row=await env.DB.prepare("SELECT COUNT(*) AS qualified FROM referral_links rl JOIN users u ON u.id=rl.invitee_id WHERE rl.inviter_id=? AND julianday('now')-julianday(u.created_at)>=1 AND COALESCE((SELECT SUM(-t.amount) FROM transactions t WHERE t.user_id=u.id AND t.type='game' AND t.amount<0),0)>=10000").bind(id).first();
  if(Number(row?.qualified||0)<milestone)return json({error:"Пока недостаточно активных приглашений"},400);
  const prior=await env.DB.prepare("SELECT MAX(reward) AS reward FROM referral_claims WHERE user_id=?").bind(id).first();
- const delta=reward-Number(prior?.reward||0);if(delta<=0)return json({error:"Эта награда уже получена"},409);
+ const priorReward=Number(prior?.reward||0),delta=reward-priorReward;if(delta<=0)return json({error:"Эта награда уже получена"},409);
  const claimId=crypto.randomUUID(),now=new Date().toISOString(),description="Партнёрская программа · уровень "+milestone+" приглашений";
  await env.DB.batch([
-  env.DB.prepare("INSERT OR IGNORE INTO referral_claims(user_id,milestone,reward,claim_id,claimed_at) VALUES(?,?,?,?,?)").bind(id,milestone,reward,claimId,now),
+  env.DB.prepare("INSERT OR IGNORE INTO referral_claims(user_id,milestone,reward,claim_id,claimed_at) SELECT ?,?,?,?,? WHERE ?=(SELECT COALESCE(MAX(reward),0) FROM referral_claims WHERE user_id=?)").bind(id,milestone,reward,claimId,now,priorReward,id),
   env.DB.prepare("INSERT OR IGNORE INTO transactions(id,user_id,type,amount,description,created_at) SELECT ?,?,'admin',?,?,? WHERE EXISTS(SELECT 1 FROM referral_claims WHERE user_id=? AND milestone=? AND claim_id=?)").bind("referral:"+claimId,id,delta,description,now,id,milestone,claimId),
   env.DB.prepare("UPDATE users SET balance=balance+?,updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM transactions WHERE id=?)").bind(delta,now,id,"referral:"+claimId)
  ]);
+ const credit=await env.DB.prepare("SELECT amount FROM transactions WHERE id=? AND user_id=?").bind("referral:"+claimId,id).first();
+ if(!credit)return json({error:"Награда уже изменилась. Обнови статистику и попробуй ещё раз."},409);
  const bal=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(id).first();
- return json({ok:true,credited:delta,balance:Number(bal?.balance||0)});
+ return json({ok:true,credited:Number(credit.amount||0),balance:Number(bal?.balance||0)});
 }
 if(u.pathname==="/api/presence"&&req.method==="POST"){const now=Date.now();await env.DB.prepare("INSERT INTO casino_presence(user_id,seen_at) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET seen_at=excluded.seen_at").bind(id,now).run();await env.DB.prepare("DELETE FROM casino_presence WHERE seen_at<?").bind(now-300000).run();return json({ok:true});}
 if(u.pathname.startsWith("/api/game/double/")||u.pathname==="/api/game/play")return json({error:"Старая версия игрового движка отключена. Обнови страницу казино."},410);if(!admin){const gate=await env.DB.prepare("SELECT is_banned,password_hash,auth_version,google_sub FROM users WHERE id=?").bind(id).first();if(gate?.is_banned)return json({error:"Аккаунт заблокирован администратором"},403);if(!gate?.password_hash&&!gate?.google_sub)return json({error:"Для аккаунта нужно завершить активацию входа."},401);if(Number(s.ver||0)!==Number(gate.auth_version||1))return json({error:"Сессия устарела. Войди снова."},401)}
