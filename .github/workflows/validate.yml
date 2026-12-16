@@ -83,7 +83,7 @@ jobs:
           assert.ok(worker.includes('0.95/expected'), 'KENO server normalization missing');
           assert.ok(worker.includes('riskRtp=risk==="low"?0.98984375:0.9453125'), 'PLINKO server normalization missing');
           assert.ok(worker.includes('row.game==="nuts"?4.75'), 'NUTS payout missing');
-          assert.ok(worker.includes('s.auth==="google"&&gate?.google_sub'), 'Google session gate missing');
+          assert.ok(worker.includes('!gate?.password_hash&&!gate?.google_sub'), 'Google session gate missing');
           assert.ok(html.includes('Math.pow(4.75,r+1)'), 'NUTS payout display mismatch');
           assert.ok(html.includes('return raw.map(x=>x*.95/rtp)'), 'PLINKO displayed multipliers mismatch');
           assert.ok(html.includes("keno:'drawKeno()',nuts:'drawNuts()'"), 'KENO/NUTS cashout navigation missing');
