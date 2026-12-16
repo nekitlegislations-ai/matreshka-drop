@@ -8,6 +8,9 @@ on:
       - "schema.sql"
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
+concurrency:
+  group: matreshka-drop-worker-deploy
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
