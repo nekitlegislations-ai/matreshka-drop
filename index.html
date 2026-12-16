@@ -2990,5 +2990,23 @@ button:focus-visible,input:focus-visible{outline:2px solid #9ddcff!important;out
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Winter details for the actual lobby components */
+.md-cap-body{font-size:0!important;inset:8px 12px 13px 10px;background:linear-gradient(145deg,#f65c67,#a91f3d);clip-path:polygon(5% 100%,24% 16%,100% 78%,100% 100%);border-radius:8px 20px 4px 4px;box-shadow:inset 7px 0 10px #ffffff28}
+.md-cap-body:after{content:"";position:absolute;left:-4px;right:-5px;bottom:-4px;height:13px;border-radius:99px;background:linear-gradient(90deg,#d9e8f4,#fff,#b6cfe1);box-shadow:0 3px 8px #06142688}
+.md-cap-pom{right:1px!important;top:0!important;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,#d7e9f8 70%);color:#fff!important;font-size:10px!important;text-shadow:none!important;box-shadow:0 0 12px #dff4ff88}
+.md-red-luxury-hero{position:relative;overflow:hidden;border:1px solid #b8dfff30!important;border-radius:26px!important;background:radial-gradient(ellipse at 50% 110%,#28628a66,transparent 50%),linear-gradient(125deg,#183a55,#101e34 58%,#24243b)!important;box-shadow:0 24px 60px #02091488,inset 0 1px #ffffff1b!important}
+.md-red-luxury-hero:before{content:"";position:absolute;inset:-40% -20%;pointer-events:none;background:repeating-linear-gradient(118deg,transparent 0 46px,#d8efff08 47px 48px,transparent 49px 94px);transform:translateX(-20%);animation:winterSweep 18s linear infinite}
+.md-red-luxury-hero:after{content:"❄     ✦       ❄        ✧      ❄";position:absolute;inset:14px 0 auto;text-align:center;white-space:pre;color:#d9efff55;font-size:17px;letter-spacing:clamp(12px,4vw,36px);pointer-events:none;animation:winterTwinkle 4s ease-in-out infinite alternate}
+@keyframes winterSweep{to{transform:translateX(20%)}}
+@keyframes winterTwinkle{to{opacity:.35;transform:translateY(5px)}}
+.md-red-luxury-welcome,.md-red-luxury-title,.md-red-luxury-signature,.md-hero-orbit{position:relative;z-index:1}
+.md-red-luxury-title strong{color:#f4f8ff!important;text-shadow:0 8px 36px #a5dfff55!important}
+.md-red-luxury-signature{color:#b8d1e5!important}
+.md-hero-orbit{background:radial-gradient(circle,#244d6c,#0d2034)!important;border-color:#c3e8ff55!important;box-shadow:0 0 40px #7cc9f533,inset 0 0 25px #bde8ff18!important}
+.avatar-btn{border:1px solid #b9dfff44!important;background:linear-gradient(145deg,#244561,#11263c)!important;box-shadow:0 6px 18px #02091466!important}
+.md-online-pill{color:#9fe8c9!important}
+footer{color:#819ab1!important}
+
 </style>
 </body></html>
