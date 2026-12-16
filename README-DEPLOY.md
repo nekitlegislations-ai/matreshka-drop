@@ -11,7 +11,7 @@ Never commit secret values. Configure:
 - `CF_API_TOKEN` — Cloudflare API token with Workers and D1 permissions.
 - `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID.
 - `CF_D1_DATABASE_ID` — ID of the D1 database named `matreshka-drop-db`.
-- `AUTH_SECRET` — long random signing secret (at least 32 random bytes).
+- `AUTH_SECRET` — long random signing secret (at least 32 random bytes). If this GitHub secret is unset after initial setup, the deployment workflow preserves the already-configured Cloudflare Worker secret instead of rotating it. On a brand-new deployment, set this secret before deploying.
 - `ADMIN_PASSWORD` — unique administrator password.
 
 The `Deploy MATRESHKA DROP API` workflow deploys `worker.js` and configures the Worker secrets. It requires the D1 database to exist first.
