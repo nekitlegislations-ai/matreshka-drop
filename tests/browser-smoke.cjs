@@ -95,7 +95,7 @@ const path = require('node:path');
     assert.equal(postLogin.authDisplay, 'none', 'Auth overlay must be removed after login');
     assert.equal(postLogin.authVisibility, 'hidden', 'Auth overlay must not cover the app');
     assert.equal(postLogin.authPointerEvents, 'none', 'Auth overlay must not intercept clicks');
-    assert.match(postLogin.balance, /100\\s?000/, 'Balance must render immediately after login');
+    assert.equal(postLogin.balance.replace(/[\\s\\u00a0]/g, ''), '100000', 'Balance must render immediately after login');
     assert.equal(postLogin.navVisible, true, 'Bottom navigation must be visible after login');
     await page.locator('#nav [data-page="games"]').click();
     await page.locator('#games.active').waitFor();
