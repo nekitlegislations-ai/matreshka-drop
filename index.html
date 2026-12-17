@@ -1612,58 +1612,7 @@ body.md-quality-high #main .md-profile-identity,body.md-quality-high #main .md-b
 #main .md-profile-avatar-tools{display:flex;gap:9px;margin-top:12px}#main .md-profile-avatar-tools label{display:inline-flex;align-items:center;cursor:pointer}
 @media(max-width:420px){#main .md-profile-editor-card{padding:17px}#main .md-profile-edit-row{flex-direction:column}#main .md-profile-edit-row button{min-height:42px}}
 </style><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style id="matreshka-winter-grey-unified-v1">
-:root{--bg:#777d84;--panel:#666d75;--panel2:#555d66;--gold:#e8edf2;--gold2:#fff;--purple:#dce4ec;--muted:#e0e5ea;--line:#ffffff35;--green:#a9e3c5;--red:#f0b5bb;--winter-shadow:0 16px 42px #20283038}
-html,body{background:#777d84!important;color:#f8fafc!important;font-family:"Cormorant Garamond",Georgia,serif!important}
-body{min-height:100vh;overflow-x:hidden;background:linear-gradient(145deg,#8b9198 0%,#747b83 45%,#626a73 100%)!important}
-body:before,body:after{content:"";position:fixed;inset:-12vh -5vw;display:block;pointer-events:none;z-index:0;background-image:radial-gradient(2px 2px at 24px 36px,#fff 96%,transparent),radial-gradient(1.5px 1.5px at 100px 120px,#f8fbff 96%,transparent),radial-gradient(2.5px 2.5px at 180px 70px,#fff 96%,transparent),radial-gradient(1.5px 1.5px at 250px 190px,#f4f8fc 96%,transparent),radial-gradient(2px 2px at 320px 30px,#fff 96%,transparent);background-size:360px 240px;opacity:.5;animation:mdGreySnowFall 22s linear infinite}
-body:after{background-size:260px 190px;opacity:.3;filter:blur(.35px);animation:mdGreySnowFall 34s linear infinite reverse}
-@keyframes mdGreySnowFall{from{background-position:0 -240px}to{background-position:90px 100vh}}
-#app,#main,#nav,#toast,#casinoDialog{position:relative;z-index:1}
-#nav,.bottom-nav{z-index:20!important;background:linear-gradient(180deg,#555d66ed,#424a53f5)!important;border-color:#ffffff45!important;backdrop-filter:blur(16px)}
-#app,#main{background:transparent!important}
-button,input,textarea,select{font-family:"Cormorant Garamond",Georgia,serif!important}
-body,body *{font-family:"Cormorant Garamond",Georgia,serif}
-h1,h2,h3,h4,.page-title,.section-head h2,.brand-name,.md-red-luxury-title,.admin-title,.md-promo-title{font-family:"Cormorant Garamond",Georgia,serif!important;font-weight:700!important;letter-spacing:.015em}
-p,small,label,.eyebrow,.sub,.muted,.brand-sub,.nav-btn,.tab,.admin-overline{font-family:"Manrope",Arial,sans-serif!important}
-input,textarea,select{font-size:18px!important;color:#fff!important;background:linear-gradient(145deg,#3e464f,#515a64)!important;border:1px solid #ffffff55!important;border-radius:14px!important;box-shadow:inset 0 2px 8px #1c232b38!important}
-input::placeholder,textarea::placeholder{color:#d5dce3!important;opacity:.9}
-button{color:#fff!important;transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease!important}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #fff!important;outline-offset:3px}
-.primary,.auth-submit,.stage-enter,.play-btn,.md-bonus-button{background:linear-gradient(135deg,#f5f7f9,#c8d0d8 55%,#eef2f5)!important;color:#303942!important;border:1px solid #fff!important;box-shadow:0 8px 24px #26313c42,inset 0 1px #fff!important}
-.primary:hover,.auth-submit:hover,.stage-enter:hover,.play-btn:hover,.md-bonus-button:hover{transform:translateY(-2px);box-shadow:0 12px 28px #26313c55!important}
-.panel,.game-screen,.game-card,.profile-menu-card,.profile-premium-card,.admin-tool-card,.support-panel,.security-panel,.notification-empty,.wallet-total,.casino-dialog-card,.md-profile-drawer-panel,.md-profile-editor-card,.md-promo-card-refined,.md-ref-link-card,.md-ref-total,.md-ref-tier,.feature-card,.lobby-game,.home-stage,.hero,.promo,.admin-stat,.admin-nav,.admin-sidebar,.admin-masthead,.game-recent-history,.support-ticket-row,.history-item,.setting-cell,.security-status,.security-tip{background:linear-gradient(145deg,#69717aee,#515a64f2)!important;border:1px solid #ffffff48!important;box-shadow:var(--winter-shadow)!important;color:#fff!important}
-.hero,.home-stage,.md-red-luxury-hero,.neon-casino,.casino-hero,.lobby-hero,.winter-season-banner,.md-promo-stage,.md-ref-hero{background:linear-gradient(135deg,#8a929a,#626b74 58%,#505a64)!important;border:1px solid #ffffff55!important;box-shadow:var(--winter-shadow)!important}
-.game-board,.crash-flight,.crash-scene,.crash-shell,.plinko-stage,.keno-table,.casino-table,.game-stage,.game-canvas-wrap{background:linear-gradient(145deg,#454e58,#343d47)!important;border-color:#ffffff3d!important}
-.game-card,.feature-card,.lobby-game{border-radius:20px!important}
-.game-card:hover,.feature-card:hover,.lobby-game:hover{border-color:#fff!important;box-shadow:0 18px 38px #27313b55!important}
-.balance-pill,.avatar-btn,.brand-icon,.notifications-btn,.back,.tab,.nav-btn,.row-action,.game-controls button,.table-settings button,.admin-nav button,.md-profile-drawer-links button,.support-new-btn{background:linear-gradient(145deg,#626b75,#48515b)!important;border:1px solid #ffffff45!important;color:#fff!important}
-.balance-pill b,.gold,.amount,.drop-currency-value,.game-balance b,.wallet-total strong{color:#fff!important}
-.tabs .tab.active,.nav-btn.active,.history-tabs .tab.active{background:linear-gradient(135deg,#eef2f5,#b9c3cc)!important;color:#303943!important;border-color:#fff!important}
-.bottom-nav .nav-btn.active{color:#303943!important}
-.section-head span,.hero p,.game-card p,.feature-meta p,.page .sub,.profile-top small,.row-action small,.wallet-total span,.wallet-total small{color:#e5e9ed!important}
-.toast{background:#48515b!important;border:1px solid #fff8!important;color:#fff!important;box-shadow:0 12px 35px #20283055!important}
-.auth-card,.winter-auth-card,.md-auth-form,.md-auth-showcase{background:linear-gradient(145deg,#747d86f5,#505963f5)!important;border:1px solid #ffffff65!important;box-shadow:0 24px 75px #20283066!important;color:#fff!important}
-#auth,.winter-auth,.winter-auth-scene,.md-auth-layout,.md-auth-redesign,.md-red-bg{background:transparent!important}
-.md-auth-fx,.md-snow-layer{opacity:.55}
-#auth .md-red-wordmark,#auth .md-red-wordmark strong,#auth .md-auth-brand-name,#auth .md-auth-brand-name b{color:#fff!important;-webkit-text-fill-color:#fff!important}
-#auth .md-red-tabs button,#auth .md-auth-tabs button{background:#525b65!important;color:#fff!important;border:1px solid #ffffff55!important}
-#auth .md-red-tabs button.active,#auth .md-auth-tabs button.active{background:#edf1f4!important;color:#303943!important}
-.md-profile-drawer{background:#20283099!important;backdrop-filter:blur(9px)}
-.md-profile-drawer-panel{background:linear-gradient(145deg,#747d86,#4c555f)!important}
-.profile-avatar,.profile-avatar-image,.profile-card-chip{border-color:#ffffff66!important}
-.game-controls button:disabled,.primary:disabled{opacity:.55!important}
-footer{color:#e0e5ea!important}
-#game .game-screen h2,#game .game-screen h3,#game .game-screen p,#game .game-screen .eyebrow{color:#fff!important}
-#game .game-result-good{color:#b9f1d3!important}#game .game-result-bad{color:#ffd0d4!important}
-#game .mine-cell{background:linear-gradient(145deg,#69737d,#46515b)!important;border-color:#ffffff55!important;color:#fff!important}
-#game .mine-cell.open{background:#426c60!important}#game .mine-cell.boom{background:#80545a!important}
-.md-promo-stage:before,.md-promo-stage:after{opacity:.28!important}
-.md-promo-title{background:linear-gradient(180deg,#fff,#dce5ed)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
-.md-promo-card-refined .md-promo-row input{background:#424b55!important;color:#fff!important}
-@media(max-width:600px){body:before,body:after{background-size:280px 210px,280px 210px;opacity:.32}.panel,.game-screen,.game-card,.feature-card{box-shadow:0 10px 28px #20283030!important}}
-@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
-</style>
+
 </head>
 <body translate="no" class="notranslate"><div id="app">
 <section id="auth" class="md-full-auth md-auth-redesign"><div class="md-red-bg" aria-hidden="true"><div class="md-snow-layer"></div><i class="md-color-dot dot1"></i><i class="md-color-dot dot2"></i><i class="md-color-dot dot3"></i><i class="md-color-dot dot4"></i><i class="md-color-dot dot5"></i><i class="md-color-dot dot6"></i><i class="md-color-dot dot7"></i><i class="md-color-dot dot8"></i><i class="md-color-dot dot9"></i><i class="md-color-dot dot10"></i></div><div class="md-auth-shell"><header class="md-red-brand"><div class="md-red-wordmark"><span>MATRESHKA</span><strong>DROP</strong></div></header><main class="md-red-card"><div class="md-red-online"><i></i><span>ONLINE</span><b id="authOnlineCount">—</b></div><h1 id="authHeading" hidden>Вход</h1><p id="authDescription" hidden></p><div class="md-red-tabs"><button type="button" class="active" id="authLoginTab" onclick="setAuthMode('login')">ВХОД</button><button type="button" id="authRegisterTab" onclick="setAuthMode('register')">РЕГИСТРАЦИЯ</button></div><div class="md-red-fields"><div class="md-red-field"><label for="serverInput">ИГРОВОЙ СЕРВЕР</label><input id="serverInput" inputmode="numeric" maxlength="2" placeholder="Например, 12" autocomplete="off" aria-label="Номер сервера" onkeydown="if(event.key==='Enter')login()"></div><div class="md-red-field"><label for="nicknameInput">ИГРОВОЙ НИК</label><input id="nicknameInput" maxlength="32" placeholder="Твой ник в Matreshka RP" autocomplete="username" aria-label="Игровой ник" onkeydown="if(event.key==='Enter')login()"></div><div class="md-red-field"><label for="passwordInput">ПАРОЛЬ</label><input id="passwordInput" type="password" maxlength="128" placeholder="Введи пароль" autocomplete="current-password" aria-label="Пароль" onkeydown="if(event.key==='Enter')login()"></div><div class="md-red-field md-auth-confirm hidden" id="confirmPasswordField"><label for="confirmPasswordInput">ПОВТОРИ ПАРОЛЬ</label><input id="confirmPasswordInput" type="password" maxlength="128" placeholder="Повтори пароль" autocomplete="new-password" aria-label="Повтор пароля" onkeydown="if(event.key==='Enter')login()"></div></div><button class="md-red-submit" id="loginBtn" type="button" onclick="login()">ВОЙТИ</button><div class="md-red-separator"><span>ИЛИ</span></div><div id="googleSignInButton" class="md-red-google" role="group" aria-label="Вход через Google"><div id="googleSignInNativeButton" style="display:flex;width:100%;justify-content:center"></div><button id="googleSignInFallback" type="button" onclick="startGoogleLogin()"><span class="md-red-google-g">G</span><span>Продолжить с Google</span></button></div><div id="googleAuthDiagnostic" role="alert" aria-live="polite" hidden></div></main></div></section>
