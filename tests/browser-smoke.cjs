@@ -85,6 +85,28 @@ const path = require('node:path');
     await page.locator('#mockGoogleButton').click();
     await page.locator('#main:not(.hidden)').waitFor();
     await page.locator('#home.active').waitFor();
+    const postLogin = await page.evaluate(() => ({
+      authDisplay: getComputedStyle(document.querySelector('#auth')).display,
+      authVisibility: getComputedStyle(document.querySelector('#auth')).visibility,
+      authPointerEvents: getComputedStyle(document.querySelector('#auth')).pointerEvents,
+      balance: document.querySelector('#balance')?.innerText || '',
+      navVisible: getComputedStyle(document.querySelector('#nav')).display !== 'none'
+    }));
+    assert.equal(postLogin.authDisplay, 'none', 'Auth overlay must be removed after login');
+    assert.equal(postLogin.authVisibility, 'hidden', 'Auth overlay must not cover the app');
+    assert.equal(postLogin.authPointerEvents, 'none', 'Auth overlay must not intercept clicks');
+    assert.match(postLogin.balance, /100\\s?000/, 'Balance must render immediately after login');
+    assert.equal(postLogin.navVisible, true, 'Bottom navigation must be visible after login');
+    await page.locator('#nav [data-page="games"]').click();
+    await page.locator('#games.active').waitFor();
+    await page.locator('#nav [data-page="bonuses"]').click();
+    await page.locator('#bonuses.active').waitFor();
+    await page.locator('#nav [data-page="profile"]').click();
+    await page.locator('#profile.active').waitFor();
+    await page.locator('.md-header-balance').click();
+    await page.locator('#wallet.active').waitFor();
+    await page.locator('#nav [data-page="home"]').click();
+    await page.locator('#home.active').waitFor();
 
     const fallbackPage = await browser.newPage();
     let popupCount = 0;
