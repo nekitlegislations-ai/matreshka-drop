@@ -1326,6 +1326,27 @@ header .header-actions{gap:9px!important}header .balance-pill{border-radius:16px
 #auth.md-full-auth:not(.hidden) .md-auth-submit{cursor:pointer!important}
 </style>
 
+
+<style id="md-google-iframe-tap-fix-v1">
+/* Keep Google's cross-origin button iframe in the topmost tappable auth layer. */
+#auth.md-full-auth:not(.hidden) #googleSignInButton,
+#auth.md-full-auth:not(.hidden) #googleSignInNativeButton{
+  position:relative!important;z-index:2147483600!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;touch-action:auto!important;
+  transform:none!important;filter:none!important;
+}
+#auth.md-full-auth:not(.hidden) #googleSignInNativeButton iframe{
+  position:relative!important;z-index:2147483601!important;
+  display:block!important;visibility:visible!important;opacity:1!important;
+  pointer-events:auto!important;touch-action:auto!important;
+  width:100%!important;max-width:100%!important;
+}
+#auth.md-full-auth:not(.hidden) #googleSignInNativeButton>div,
+#auth.md-full-auth:not(.hidden) #googleSignInNativeButton>div>div{
+  pointer-events:auto!important;touch-action:auto!important;
+}
+</style>
 <style id="md-auth-final-hit-test-repair-v4">
 /* Explicitly keep all real auth controls in the hit-testing layer. */
 #auth.md-full-auth:not(.hidden){pointer-events:auto!important;touch-action:pan-y!important}
