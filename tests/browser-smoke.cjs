@@ -18,6 +18,16 @@ const path = require('node:path');
     });
     const authProbe = await authProbeResponse.json();
     assert.equal(authProbeResponse.status, 400, 'Google auth endpoint or AUTH_SECRET is not configured: ' + JSON.stringify(authProbe));
+    const liveGooglePage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await liveGooglePage.goto('https://nekitlegislations-ai.github.io/matreshka-drop/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await liveGooglePage.locator('#auth:not(.hidden)').waitFor({ timeout: 15000 });
+    const liveGoogleFrame = liveGooglePage.locator('#googleSignInNativeButton iframe');
+    await liveGoogleFrame.waitFor({ timeout: 20000 });
+    const liveGoogleBox = await liveGoogleFrame.boundingBox();
+    assert.ok(liveGoogleBox && liveGoogleBox.width > 150 && liveGoogleBox.height > 30, 'Real Google Sign-In iframe did not render at a clickable size');
+    assert.equal(await liveGooglePage.evaluate(() => googleSignInReady), true, 'Real Google Sign-In did not initialize on the published site');
+    await liveGooglePage.close();
+
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     page.on('pageerror', error => errors.push(error.message));
     await page.route('https://accounts.google.com/gsi/client', route => route.fulfill({
