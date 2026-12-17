@@ -1524,7 +1524,7 @@ async function api(path,method='GET',body){const headers={'Content-Type':method=
 let googleSignInReady=false,googleSignInLoadError=false;
 async function finishGoogleLogin(credential){const diagnostic=$("googleAuthDiagnostic");if(diagnostic){diagnostic.hidden=false;diagnostic.textContent="Google подтвердил аккаунт. Отправляем запрос на сервер…"}const progressTimer=setTimeout(()=>{if(diagnostic)diagnostic.textContent="Сервер ещё не ответил. Продолжаем проверку соединения…"},5000);try{const data=await api("/api/auth/google-login","POST",{credential,referral_code:localStorage.getItem("md_referral_code")||""});if(!data?.token||!data?.user)throw new Error(data?.error||"Google не вернул данные аккаунта");authToken=data.token;localStorage.setItem("md_auth_token",authToken);player=data.user;enterApp()}catch(e){const message=e?.message||"Не удалось войти через Google";if(diagnostic){diagnostic.hidden=false;diagnostic.textContent="Вход не выполнен: "+message}toast(message)}finally{clearTimeout(progressTimer)}}
 function googleSignInLoadFailed(){googleSignInLoadError=true;const fallback=$("googleSignInFallback");if(fallback){fallback.disabled=false;fallback.querySelector("span:nth-child(2)").textContent="Google временно недоступен"}}
-function initGoogleSignIn(){const mount=$("googleSignInButton"),nativeButton=$("googleSignInNativeButton"),fallback=$("googleSignInFallback");if(googleSignInReady||!mount||!nativeButton||!fallback||!window.google?.accounts?.id)return false;try{google.accounts.id.initialize({client_id:"830312669737-4v3vnu6oe5ode1a76dviki05u892boug.apps.googleusercontent.com",callback:response=>{if(response?.credential)finishGoogleLogin(response.credential);else{const d=$("googleAuthDiagnostic");if(d){d.hidden=false;d.textContent="Google не передал данные авторизации. Попробуй ещё раз."}toast("Google не вернул данные для входа.")}},auto_select:false,cancel_on_tap_outside:true,use_fedcm_for_button:true});nativeButton.innerHTML="";nativeButton.style.display="flex";google.accounts.id.renderButton(nativeButton,{type:"standard",theme:"filled_white",size:"large",text:"continue_with",shape:"pill",logo_alignment:"left",width:Math.min(400,Math.max(200,Math.floor(mount.getBoundingClientRect().width||390)))});fallback.hidden=true;mount.dataset.googleReady="button";googleSignInReady=true;return true}catch(e){googleSignInReady=false;googleSignInLoadError=true;nativeButton.style.display="none";fallback.hidden=false;mount.dataset.googleReady="error";return false}}
+function initGoogleSignIn(){const mount=$("googleSignInButton"),nativeButton=$("googleSignInNativeButton"),fallback=$("googleSignInFallback");if(googleSignInReady||!mount||!nativeButton||!fallback||!window.google?.accounts?.id)return false;try{google.accounts.id.initialize({client_id:"830312669737-4v3vnu6oe5ode1a76dviki05u892boug.apps.googleusercontent.com",callback:response=>{if(response?.credential)finishGoogleLogin(response.credential);else{const d=$("googleAuthDiagnostic");if(d){d.hidden=false;d.textContent="Google не передал данные авторизации. Попробуй ещё раз."}toast("Google не вернул данные для входа.")}},auto_select:false,cancel_on_tap_outside:true,use_fedcm_for_button:true});nativeButton.innerHTML="";nativeButton.style.display="flex";google.accounts.id.renderButton(nativeButton,{type:"standard",theme:"filled_black",size:"large",text:"continue_with",shape:"pill",logo_alignment:"left",width:Math.min(400,Math.max(200,Math.floor(mount.getBoundingClientRect().width||390)))});fallback.hidden=true;mount.dataset.googleReady="button";googleSignInReady=true;return true}catch(e){googleSignInReady=false;googleSignInLoadError=true;nativeButton.style.display="none";fallback.hidden=false;mount.dataset.googleReady="error";return false}}
 function startGoogleLogin(){if(!googleSignInReady&&!initGoogleSignIn()){toast("Google ещё загружается или заблокирован браузером. Обнови страницу и попробуй снова.");return}toast("Нажми встроенную кнопку Google для выбора аккаунта.")}window.addEventListener("load",()=>{initGoogleSignIn();setTimeout(initGoogleSignIn,700);setTimeout(initGoogleSignIn,1800)});if(document.readyState==="complete")setTimeout(initGoogleSignIn,0);
 function enterApp(){renderUser();$('auth').classList.add('hidden');$('auth').style.display='none';$('main').classList.remove('hidden');$('nav').classList.remove('hidden');showPage('home');if(player?.id!=='local-admin-preview'){refreshWallet();sendPresence();if(!window.mdPresenceTimer)window.mdPresenceTimer=setInterval(sendPresence,30000)}}
 function toggleNicknameEditor(){const editor=$('nicknameEditor'),input=$('profileNicknameInput');if(!editor)return;editor.classList.toggle('hidden');if(!editor.classList.contains('hidden')){input.value=player?.nickname||player?.first_name||'';input.focus()}}async function saveProfileNickname(){const input=$('profileNicknameInput'),button=$('saveNicknameButton'),nickname=String(input?.value||'').trim().replace(/\s+/g,' ');if(!nickname){toast('Введи игровой ник');return}button.disabled=true;try{const data=await api('/api/profile/nickname','POST',{nickname});player.nickname=data.nickname;renderUser();input.value=data.nickname;$('nicknameEditor').classList.add('hidden');toast('Ник сохранён')}catch(e){toast(e.message)}finally{button.disabled=false}}
@@ -3293,6 +3293,46 @@ body:has(#auth:not(.hidden)){margin:0!important}
 @media(max-width:520px){
  #auth.md-auth-redesign:not(.hidden){padding-top:22px!important;padding-bottom:max(30px,env(safe-area-inset-bottom))!important}
  #auth.md-auth-redesign:not(.hidden) .md-auth-shell{margin:auto!important}
+}
+
+/* Integrated Google sign-in: the Google-rendered iframe remains the real click target */
+#auth.md-auth-redesign #googleSignInButton{
+ display:flex!important;position:relative!important;isolation:isolate!important;
+ width:100%!important;min-height:76px!important;box-sizing:border-box!important;
+ align-items:center!important;justify-content:center!important;
+ padding:10px!important;margin:18px 0 0!important;overflow:hidden!important;
+ border:1px solid #ffffff36!important;border-radius:18px!important;
+ background:linear-gradient(135deg,#25262c 0%,#111216 55%,#292a30 100%)!important;
+ box-shadow:0 12px 26px #0005,inset 0 1px #ffffff20,0 0 18px #d9274930!important;
+ pointer-events:auto!important
+}
+#auth.md-auth-redesign #googleSignInButton::before{
+ content:"G";display:flex!important;position:absolute!important;left:15px!important;top:50%!important;
+ transform:translateY(-50%)!important;width:34px!important;height:34px!important;
+ align-items:center!important;justify-content:center!important;border-radius:50%!important;
+ background:#fff!important;color:#4285f4!important;font:800 21px/1 Arial,sans-serif!important;
+ box-shadow:0 3px 10px #0005!important;pointer-events:none!important;z-index:0!important
+}
+#auth.md-auth-redesign #googleSignInNativeButton{
+ display:flex!important;position:relative!important;z-index:1!important;
+ width:100%!important;min-height:52px!important;align-items:center!important;
+ justify-content:center!important;pointer-events:auto!important
+}
+#auth.md-auth-redesign #googleSignInNativeButton iframe{
+ display:block!important;max-width:100%!important;pointer-events:auto!important
+}
+#auth.md-auth-redesign #googleSignInFallback[hidden]{display:none!important}
+#auth.md-auth-redesign #googleSignInFallback{
+ position:relative!important;z-index:2!important;width:100%!important;min-height:52px!important;
+ background:linear-gradient(135deg,#24252b,#101115)!important;color:#fff!important;
+ border:1px solid #ffffff30!important;border-radius:13px!important;
+ font-family:'Cinzel',Georgia,serif!important;font-weight:800!important;
+ letter-spacing:.04em!important;box-shadow:0 5px 16px #0005!important;
+ pointer-events:auto!important;cursor:pointer!important
+}
+#auth.md-auth-redesign #googleSignInButton:active{filter:brightness(.94)!important}
+@media(hover:hover){
+ #auth.md-auth-redesign #googleSignInButton:hover{border-color:#e9a1b0!important;box-shadow:0 14px 30px #0006,inset 0 1px #ffffff24,0 0 22px #d9274940!important}
 }
 </style>
 </body></html>
