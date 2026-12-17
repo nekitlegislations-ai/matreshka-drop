@@ -6,6 +6,18 @@ const path = require('node:path');
   const browser = await chromium.launch({ headless: true });
   const errors = [];
   try {
+    const workerUrl = 'https://matreshka-drop.nekit-legislations.workers.dev';
+    const healthResponse = await fetch(workerUrl + '/health', { signal: AbortSignal.timeout(10000), cache: 'no-store' });
+    const health = await healthResponse.json();
+    assert.ok(healthResponse.ok && health.ok && health.db, 'Live Worker/D1 health check failed: ' + JSON.stringify(health));
+    const authProbeResponse = await fetch(workerUrl + '/api/auth/google-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ credential: '' }),
+      signal: AbortSignal.timeout(10000)
+    });
+    const authProbe = await authProbeResponse.json();
+    assert.equal(authProbeResponse.status, 400, 'Google auth endpoint or AUTH_SECRET is not configured: ' + JSON.stringify(authProbe));
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     page.on('pageerror', error => errors.push(error.message));
     await page.route('https://accounts.google.com/gsi/client', route => route.fulfill({
