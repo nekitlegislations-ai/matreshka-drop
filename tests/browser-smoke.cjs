@@ -89,7 +89,7 @@ const path = require('node:path');
       authDisplay: getComputedStyle(document.querySelector('#auth')).display,
       authVisibility: getComputedStyle(document.querySelector('#auth')).visibility,
       authPointerEvents: getComputedStyle(document.querySelector('#auth')).pointerEvents,
-      balance: document.querySelector('#balance')?.innerText || '',
+      balance: document.querySelector('#balance .drop-currency-value')?.textContent || '',
       navVisible: getComputedStyle(document.querySelector('#nav')).display !== 'none'
     }));
     assert.equal(postLogin.authDisplay, 'none', 'Auth overlay must be removed after login');
