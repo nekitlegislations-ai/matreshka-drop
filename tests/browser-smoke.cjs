@@ -108,6 +108,14 @@ const path = require('node:path');
     await page.locator('#nav [data-page="home"]').click();
     await page.locator('#home.active').waitFor();
 
+    await page.locator('.avatar-btn').click();
+    await page.locator('#profileDrawer:not(.hidden)').waitFor();
+    await page.locator('.md-profile-drawer-user').click();
+    await page.locator('#profileDrawer.hidden').waitFor();
+    await page.locator('#profile.active .md-profile-editor-card').waitFor();
+    await page.locator('#profile .profile-avatar-options button').nth(1).click();
+    assert.equal((await page.locator('#profileAvatar').innerText()).trim(), '🐼', 'Profile avatar selection must update');
+
     const fallbackPage = await browser.newPage();
     let popupCount = 0;
     fallbackPage.on('popup', () => popupCount++);
