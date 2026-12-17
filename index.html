@@ -3137,5 +3137,34 @@ footer{color:#819ab1!important}
 #auth.md-auth-redesign #googleSignInNativeButton{min-height:44px!important}
 #auth.md-auth-redesign #googleSignInFallback{min-height:44px!important;border-radius:9px!important;font:700 13px/1 'Manrope',Arial,sans-serif!important}
 @media(max-width:520px){#auth.md-auth-redesign{padding:24px 14px 32px!important}#auth.md-auth-redesign .md-red-card{padding:16px 15px 19px!important}}
+
+/* Refined gray / soft-red auth theme */
+#auth.md-auth-redesign{background:linear-gradient(145deg,#aeb0b5 0%,#858991 48%,#656971 100%)!important;color:#fff!important}
+#auth.md-auth-redesign .md-red-bg{background:radial-gradient(ellipse at 50% 8%,#ffffff55 0%,transparent 42%),linear-gradient(145deg,#b8bbc0 0%,#888c94 52%,#666a73 100%)!important}
+#auth.md-auth-redesign .md-snow-layer{opacity:.82!important;filter:drop-shadow(0 1px 2px #3338)!important;animation:mdSnowFall 15s linear infinite!important}
+#auth.md-auth-redesign .md-color-dot{opacity:.58!important}
+#auth.md-auth-redesign .md-red-card{background:linear-gradient(160deg,#292a30f2,#17181df5)!important;border:1px solid #ffffff3d!important;box-shadow:0 20px 55px #25272d55,inset 0 1px #ffffff18!important}
+#auth.md-auth-redesign .md-red-online{background:#24252b!important;border-color:#ffffff32!important;color:#f5f5f6!important;font-size:9px!important;letter-spacing:.1em!important;min-height:32px!important;padding:4px 10px!important;margin-bottom:15px!important}
+#auth.md-auth-redesign .md-red-tabs button,#auth.md-auth-redesign .md-red-tabs button.active{background:#26272d!important;border:1px solid #ffffff36!important;color:#fff!important;border-radius:12px!important;transition:transform .18s ease,background .18s ease,box-shadow .18s ease!important}
+#auth.md-auth-redesign .md-red-field label{color:#ffb6c1!important;font-size:11px!important;letter-spacing:.1em!important}
+#auth.md-auth-redesign .md-red-field input{background:#ffdce2!important;border:1px solid #ffb6c3!important;color:#38242a!important;box-shadow:inset 0 1px 3px #8f425222,0 4px 12px #0002!important;transition:background .18s ease,box-shadow .18s ease,transform .18s ease!important}
+#auth.md-auth-redesign .md-red-field input::placeholder{color:#9e737c!important}
+#auth.md-auth-redesign .md-red-field input:focus{background:#fff0f2!important;border-color:#ff8da2!important;box-shadow:0 0 0 3px #ff9aab44!important}
+#auth.md-auth-redesign .md-red-submit{background:linear-gradient(135deg,#d92749,#a90e31)!important;border:1px solid #ff9eb0!important;color:#fff!important;border-radius:12px!important;box-shadow:0 8px 20px #9f123b55,inset 0 1px #ffffff55!important;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important}
+#auth.md-auth-redesign .md-red-separator{color:#f7dce1!important}
+#auth.md-auth-redesign .md-red-google{min-height:56px!important;padding:4px!important;border:1px solid #ffffffa8!important;border-radius:13px!important;background:linear-gradient(135deg,#fff,#e9eaff)!important;box-shadow:0 7px 18px #0003!important;transition:transform .18s ease,box-shadow .18s ease!important}
+#auth.md-auth-redesign #googleSignInNativeButton{min-height:46px!important}
+#auth.md-auth-redesign #googleSignInFallback{min-height:46px!important;background:linear-gradient(135deg,#fff,#ecebff)!important;color:#252638!important;border-radius:10px!important}
+#auth.md-auth-redesign .md-red-tabs button:hover,#auth.md-auth-redesign .md-red-submit:hover,#auth.md-auth-redesign .md-red-google:hover{filter:brightness(1.08)!important;box-shadow:0 10px 24px #0004!important}
+#auth.md-auth-redesign .md-red-tabs button:active,#auth.md-auth-redesign .md-red-submit:active,#auth.md-auth-redesign .md-red-google:active{transform:translateY(2px) scale(.975)!important;filter:brightness(.92)!important;box-shadow:0 2px 7px #0005!important}
+#auth.md-auth-redesign .md-red-field input:active{transform:scale(.995)!important}
+@keyframes mdSoftSnow{from{transform:translateY(-28%)}to{transform:translateY(38%)}}
+@media(prefers-reduced-motion:no-preference){
+#auth.md-auth-redesign .md-snow-layer{animation:mdSoftSnow 17s linear infinite!important}
+#auth.md-auth-redesign .md-red-tabs button,#auth.md-auth-redesign .md-red-submit,#auth.md-auth-redesign .md-red-google{will-change:transform}
+}
+@media(prefers-reduced-motion:reduce){
+#auth.md-auth-redesign .md-red-tabs button,#auth.md-auth-redesign .md-red-submit,#auth.md-auth-redesign .md-red-google,#auth.md-auth-redesign .md-red-field input{transition:none!important}
+}
 </style>
 </body></html>
