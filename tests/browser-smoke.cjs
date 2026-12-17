@@ -8,7 +8,15 @@ const path = require('node:path');
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     page.on('pageerror', error => errors.push(error.message));
-    await page.route('https://accounts.google.com/**', route => route.abort());
+    await page.route('https://accounts.google.com/gsi/client', route => route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `window.google={accounts:{id:{
+        initialize(config){window.__googleCredentialCallback=config.callback},
+        renderButton(target){const button=document.createElement('button');button.id='mockGoogleButton';button.type='button';button.textContent='Continue with Google';button.addEventListener('click',()=>window.__googleCredentialCallback({credential:'mock-google-credential'}));target.appendChild(button)},
+        prompt(callback){window.__googlePromptCalled=true;callback?.({isNotDisplayed:()=>false,isSkippedMoment:()=>false})}
+      }}}`
+    }));
     await page.route('https://matreshka-drop.nekit-legislations.workers.dev/**', async route => {
       const url = new URL(route.request().url());
       const now = Date.now();
@@ -28,22 +36,45 @@ const path = require('node:path');
     });
 
     await page.goto('file://' + path.join(process.cwd(), 'index.html'), { waitUntil: 'domcontentloaded' });
-    await page.locator('.md-auth-form').waitFor();
-    assert.equal(await page.locator('.md-auth-santa-cap').count(), 1, 'Christmas cap should render on auth card');
-    assert.equal(await page.locator('#googleSignInFallback').isVisible(), true, 'Google sign-in fallback should be visible');
+    await page.locator('.md-red-card').waitFor();
+    await page.locator('#mockGoogleButton').waitFor();
+    assert.equal(await page.locator('#googleSignInFallback').isVisible(), false, 'Fallback should hide only after a Google button is rendered');
+    assert.equal(await page.evaluate(() => googleSignInReady), true, 'Google button should initialize');
+    const authButtons = await page.evaluate(() => ({
+      login: getComputedStyle(document.querySelector('#loginBtn')).backgroundColor,
+      loginTab: getComputedStyle(document.querySelector('#authLoginTab')).backgroundColor,
+      registerTab: getComputedStyle(document.querySelector('#authRegisterTab')).backgroundColor
+    }));
+    assert.deepEqual(authButtons, {
+      login: 'rgb(5, 5, 6)',
+      loginTab: 'rgb(5, 5, 6)',
+      registerTab: 'rgb(5, 5, 6)'
+    }, 'Auth buttons should remain black');
 
     await page.setViewportSize({ width: 390, height: 844 });
     const authLayout = await page.evaluate(() => ({
       width: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
-      card: document.querySelector('.md-auth-form')?.getBoundingClientRect().width
+      card: document.querySelector('.md-red-card')?.getBoundingClientRect().width
     }));
     assert.ok(authLayout.scrollWidth <= authLayout.width + 1, 'Auth screen overflows horizontally on mobile');
     assert.ok(authLayout.card > 0 && authLayout.card <= authLayout.width, 'Auth card does not fit mobile viewport');
 
-    await page.evaluate(() => finishGoogleLogin('mock-google-credential'));
+    await page.locator('#mockGoogleButton').click();
     await page.locator('#main:not(.hidden)').waitFor();
     await page.locator('#home.active').waitFor();
+
+    const fallbackPage = await browser.newPage();
+    let popupCount = 0;
+    fallbackPage.on('popup', () => popupCount++);
+    await fallbackPage.route('https://accounts.google.com/**', route => route.abort());
+    await fallbackPage.goto('file://' + path.join(process.cwd(), 'index.html'), { waitUntil: 'domcontentloaded' });
+    await fallbackPage.locator('#googleSignInFallback').waitFor();
+    await fallbackPage.locator('#googleSignInFallback').click();
+    await fallbackPage.locator('#googleAuthDiagnostic:not([hidden])').waitFor();
+    assert.match(await fallbackPage.locator('#googleAuthDiagnostic').innerText(), /не удалось загрузить Google/i);
+    assert.equal(popupCount, 0, 'Fallback must not open a blank popup when Google SDK is unavailable');
+    await fallbackPage.close();
 
     const games = [
       ['mines', '.premium-mine-cell', 25],
@@ -69,7 +100,7 @@ const path = require('node:path');
     }));
     assert.ok(gameLayout.scrollWidth <= gameLayout.width + 1, 'Game screen overflows horizontally on mobile');
     assert.deepEqual(errors, [], 'Browser runtime errors detected');
-    console.log('Browser smoke passed: Google auth shell, mobile layout, and all 7 game boards.');
+    console.log('Browser smoke passed: Google button render/callback, SDK fallback, mobile layout, and all 7 game boards.');
   } finally {
     await browser.close();
   }
