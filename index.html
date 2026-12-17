@@ -3259,5 +3259,40 @@ footer{color:#819ab1!important}
 }
 #auth.md-auth-redesign .md-red-tabs button:active,
 #auth.md-auth-redesign .md-red-submit:active{transform:scale(.975)!important}
+
+/* Prevent legacy background from showing below the auth screen */
+html:has(#auth:not(.hidden)),body:has(#auth:not(.hidden)){
+ background:#858991!important;min-height:100%!important
+}
+body:has(#auth:not(.hidden)){margin:0!important}
+#auth.md-auth-redesign:not(.hidden){
+ display:flex!important;position:relative!important;isolation:isolate!important;
+ width:100%!important;min-height:100vh!important;min-height:100svh!important;
+ height:auto!important;box-sizing:border-box!important;overflow:hidden!important;
+ background:linear-gradient(145deg,#b8bbc0 0%,#888c94 52%,#666a73 100%)!important;
+ padding:26px 16px max(34px,env(safe-area-inset-bottom))!important
+}
+#auth.md-auth-redesign:not(.hidden) .md-red-bg{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ z-index:-1!important;pointer-events:none!important;
+ background:radial-gradient(ellipse at 50% 8%,#ffffff55 0%,transparent 42%),linear-gradient(145deg,#b8bbc0 0%,#888c94 52%,#666a73 100%)!important
+}
+#auth.md-auth-redesign:not(.hidden) .md-auth-shell{
+ position:relative!important;z-index:1!important;margin:auto!important;
+ width:min(100%,560px)!important;max-width:560px!important
+}
+#auth.md-auth-redesign .md-red-field input,
+#auth.md-auth-redesign .md-red-field input::placeholder{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font-family:'Cinzel',Georgia,serif!important;font-weight:600!important;
+ letter-spacing:.025em!important
+}
+#auth.md-auth-redesign .md-red-field input{caret-color:#fff!important}
+#auth.md-auth-redesign .md-red-field input:focus::placeholder{opacity:.72!important}
+#auth.md-auth-redesign .md-red-field input::placeholder{opacity:1!important}
+@media(max-width:520px){
+ #auth.md-auth-redesign:not(.hidden){padding-top:22px!important;padding-bottom:max(30px,env(safe-area-inset-bottom))!important}
+ #auth.md-auth-redesign:not(.hidden) .md-auth-shell{margin:auto!important}
+}
 </style>
 </body></html>
