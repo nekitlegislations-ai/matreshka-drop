@@ -2859,3 +2859,42 @@ footer{color:#819ab1!important}
 @media(max-width:520px){#auth.md-auth-redesign{align-items:flex-start!important;padding:22px 14px max(28px,env(safe-area-inset-bottom))!important}#auth.md-auth-redesign .md-red-brand{margin-bottom:18px!important}#auth.md-auth-redesign .md-red-card{padding:18px 4px 20px!important}}
 @media(prefers-reduced-motion:reduce){#auth.md-auth-redesign .md-snow-layer{animation:none!important}#auth.md-auth-redesign button{transition:none!important}}
 </style>
+
+<style id="md-auth-final-polish">
+/* Restore the clean wordmark and the original black auth tabs. */
+#auth.md-auth-redesign .md-red-brand,
+#auth.md-auth-redesign .md-red-wordmark,
+#auth.md-auth-redesign .md-red-wordmark span,
+#auth.md-auth-redesign .md-red-wordmark strong{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
+#auth.md-auth-redesign .md-red-wordmark{
+  display:flex!important;
+  width:100%!important;
+  min-height:0!important;
+  align-items:baseline!important;
+  justify-content:center!important;
+  overflow:visible!important;
+}
+#auth.md-auth-redesign .md-red-wordmark span{color:#fff!important}
+#auth.md-auth-redesign .md-red-wordmark strong{color:#080608!important}
+#auth.md-auth-redesign .md-red-tabs button,
+#auth.md-auth-redesign .md-red-tabs button.active,
+#auth.md-auth-redesign #authLoginTab,
+#auth.md-auth-redesign #authRegisterTab{
+  background:#050506!important;
+  color:#fff!important;
+  border:0!important;
+  box-shadow:0 6px 16px #0003!important;
+}
+#auth.md-auth-redesign .md-red-tabs button:hover{
+  background:#050506!important;
+  color:#fff!important;
+  filter:brightness(1.12)!important;
+}
+</style>
