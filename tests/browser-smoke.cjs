@@ -85,6 +85,7 @@ const path = require('node:path');
     await page.locator('#mockGoogleButton').click();
     await page.locator('#main:not(.hidden)').waitFor();
     await page.locator('#home.active').waitFor();
+    await page.waitForFunction(() => (document.querySelector('#balance .drop-currency-value')?.textContent || '').replace(/[\\s\\u00a0]/g, '') === '100000', { timeout: 10000 });
     const postLogin = await page.evaluate(() => ({
       authDisplay: getComputedStyle(document.querySelector('#auth')).display,
       authVisibility: getComputedStyle(document.querySelector('#auth')).visibility,
